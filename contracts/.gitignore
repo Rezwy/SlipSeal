@@ -1,0 +1,15 @@
+# Compiler files
+cache/
+out/
+
+# Dependencies
+dependencies/
+
+# Env
+.env
+.env.*
+!.env.example
+broadcast/
+
+# Misc
+.DS_Store

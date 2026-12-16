@@ -1,0 +1,19 @@
+# Env
+.env
+.env.*
+!.env.example
+
+# Foundry
+contracts/cache/
+contracts/out/
+contracts/dependencies/
+contracts/broadcast/
+
+# Node / Frontend (Fase 3)
+node_modules/
+.next/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
