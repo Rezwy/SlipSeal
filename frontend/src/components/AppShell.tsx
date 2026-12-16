@@ -36,6 +36,7 @@ import {
 import { shortHex } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { ExplorerComparisonBanner } from "./ExplorerComparisonBanner";
+import { SlipSealLogo } from "./SlipSealLogo";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -44,32 +45,6 @@ const NAV_ITEMS = [
   { href: "/employee", label: "Employee Vault", roleLabel: "Employee Portal", icon: FileCheck2 },
   { href: "/auditor", label: "Auditor View", roleLabel: "Selective Auditor", icon: ShieldCheck },
 ] as const;
-
-export function SealShieldMark({ size = 28 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <path
-        d="M16 3L27 7.5V15.5C27 22.1 22.3 27.6 16 29.5C9.7 27.6 5 22.1 5 15.5V7.5L16 3Z"
-        fill="#09090B"
-      />
-      <rect x="12.2" y="14.5" width="7.6" height="6.2" rx="1.2" fill="#FFFFFF" />
-      <path
-        d="M13.6 14.5V12.8C13.6 11.4745 14.6745 10.4 16 10.4C17.3255 10.4 18.4 11.4745 18.4 12.8V14.5"
-        stroke="#FFFFFF"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-      />
-      <circle cx="16" cy="17.6" r="1.15" fill="#10B981" />
-    </svg>
-  );
-}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -209,9 +184,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-8">
-              <Link href="/" className="flex items-center gap-2.5">
-                <SealShieldMark size={26} />
-                <span className="text-base font-semibold tracking-tight text-ink">SlipSeal</span>
+              <Link href="/" className="flex items-center">
+                <SlipSealLogo markSize={28} />
               </Link>
 
               <nav className="hidden items-center gap-6 text-sm text-ink-secondary sm:flex">
@@ -264,13 +238,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-3 px-5 py-5"
+          className="flex items-center px-5 py-5"
         >
-          <SealShieldMark size={28} />
-          <div className="leading-tight">
-            <p className="text-base font-semibold tracking-tight text-ink">SlipSeal</p>
-            <p className="text-[11px] text-ink-muted">Confidential Treasury</p>
-          </div>
+          <SlipSealLogo markSize={28} subtitle="Confidential Treasury" />
         </Link>
 
         <nav className="mt-2 space-y-1 px-3" aria-label="Main navigation">
