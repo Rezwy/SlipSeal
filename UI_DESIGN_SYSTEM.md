@@ -127,7 +127,12 @@ Banner ringkas yang bisa di-dismiss di bagian atas jika saldo `USDCMock` atau `c
 
 ---
 
-## 6. Wireframe & Struktur 4 Halaman
+## 6. Wireframe, Referensi Visual & Struktur 4 Halaman
+
+* **Referensi Ilustrasi Mockup (tersimpan di `./design-references/`):**
+  1. [`01-landing-explorer-comparison.jpg`](./design-references/01-landing-explorer-comparison.jpg) — Landing page (`/`) + perbandingan *What BscScan Sees vs What You See*.
+  2. [`02-employer-console.jpg`](./design-references/02-employer-console.jpg) — Employer Console (`/employer`) dengan 3 metric cards & tabel batch payroll.
+  3. [`03-employee-vault-unshield-modal.jpg`](./design-references/03-employee-vault-unshield-modal.jpg) — Employee Payslip Vault (`/employee`) dengan modal *2-Step Unshield Tracker*.
 
 ### 6.1 `/` — Landing & Interactive Privacy Demo
 * **Top Nav Minimalis:** Logo SlipSeal, link cepat ke `Employer`, `Employee`, `Auditor`, dan tombol `Launch App / Connect Wallet`.

@@ -10,6 +10,7 @@ import { bscTestnet as fheBscTestnet, type FheChain } from "@zama-fhe/sdk/chains
 import { wagmiConfig } from "@/lib/wagmi";
 import { BSC_TESTNET_CHAIN_ID, BSC_TESTNET_RPC_URL } from "@/lib/contracts";
 import { SessionPrivacyProvider } from "@/lib/session-decrypt";
+import { DemoStoreProvider } from "@/lib/demo-store";
 
 function makeZamaConfig() {
   const origin = typeof window === "undefined" ? "http://localhost:3000" : window.location.origin;
@@ -48,7 +49,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <ZamaProvider config={zamaConfig}>
-          <SessionPrivacyProvider>{children}</SessionPrivacyProvider>
+          <SessionPrivacyProvider>
+            <DemoStoreProvider>{children}</DemoStoreProvider>
+          </SessionPrivacyProvider>
         </ZamaProvider>
       </QueryClientProvider>
     </WagmiProvider>

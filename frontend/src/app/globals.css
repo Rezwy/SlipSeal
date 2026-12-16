@@ -84,6 +84,26 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Subtle obsidian grid backdrop matching 01-landing-explorer-comparison.jpg */
+.obsidian-grid {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 60% 42% at 50% 0%, rgba(240, 185, 11, 0.055), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  55%,
+  100% {
+    transform: translateX(140%);
+  }
+}
+
 .sealed-badge {
   background-color: var(--privacy-sealed-bg);
   color: var(--privacy-sealed-text);

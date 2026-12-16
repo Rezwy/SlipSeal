@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
-import { Lock, ShieldCheck } from "lucide-react";
+import { ExternalLink, Lock, ShieldCheck } from "lucide-react";
 import type { Address } from "viem";
-import { ADDRESSES, IS_PAYROLL_DEPLOYED } from "@/lib/contracts";
+import { ADDRESSES, IS_PAYROLL_DEPLOYED, bscScanTxUrl } from "@/lib/contracts";
 import { slipSealPayrollAbi } from "@/lib/abis/slipSealPayroll";
 import { formatTimestamp, shortHex } from "@/lib/format";
 import { SealedValue } from "@/components/SealedValue";
-import { DeploymentNotice } from "@/components/DeploymentNotice";
+import { useDemoStore } from "@/lib/demo-store";
 
 const PAYROLL_ADDR = (IS_PAYROLL_DEPLOYED
   ? ADDRESSES.payroll
@@ -67,15 +67,17 @@ const PRIVACY_MATRIX = [
 
 export default function AuditorPage() {
   const { address, isConnected } = useAccount();
+  const demo = useDemoStore();
+  const isLive = IS_PAYROLL_DEPLOYED && isConnected;
+
   const [pickedOrgId, setSelectedOrgId] = useState<bigint | null>(null);
-  const [manualOrgInput, setManualOrgInput] = useState("");
 
   const { data: auditorOrgIds } = useReadContract({
     address: PAYROLL_ADDR,
     abi: slipSealPayrollAbi,
     functionName: "getAuditorOrgIds",
     args: address ? [address] : undefined,
-    query: { enabled: IS_PAYROLL_DEPLOYED && Boolean(address) },
+    query: { enabled: isLive },
   });
 
   const selectedOrgId =
@@ -86,27 +88,27 @@ export default function AuditorPage() {
     abi: slipSealPayrollAbi,
     functionName: "getOrganization",
     args: selectedOrgId ? [selectedOrgId] : undefined,
-    query: { enabled: IS_PAYROLL_DEPLOYED && Boolean(selectedOrgId) },
+    query: { enabled: isLive && Boolean(selectedOrgId) },
   });
 
   const periodCount = Number(orgData?.[3] ?? 0n);
 
   const summaryCalls = useMemo(() => {
-    if (!selectedOrgId || periodCount <= 0) return [];
+    if (!isLive || !selectedOrgId || periodCount <= 0) return [];
     return Array.from({ length: periodCount }, (_, idx) => ({
       address: PAYROLL_ADDR,
       abi: slipSealPayrollAbi,
       functionName: "getPeriodSummary" as const,
       args: [selectedOrgId, BigInt(idx + 1)] as const,
     }));
-  }, [periodCount, selectedOrgId]);
+  }, [isLive, periodCount, selectedOrgId]);
 
   const { data: summaryResults } = useReadContracts({
     contracts: summaryCalls,
-    query: { enabled: IS_PAYROLL_DEPLOYED && summaryCalls.length > 0 },
+    query: { enabled: isLive && summaryCalls.length > 0 },
   });
 
-  const periods = useMemo(() => {
+  const livePeriods = useMemo(() => {
     const items: {
       periodId: bigint;
       label: string;
@@ -132,151 +134,166 @@ export default function AuditorPage() {
 
   return (
     <div className="space-y-6">
-      {!IS_PAYROLL_DEPLOYED ? (
-        <DeploymentNotice />
-      ) : (
-        <section className="rounded-xl border border-line bg-surface p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-pending-text/30 bg-pending-bg text-pending-text">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
-                <h2 className="text-lg font-semibold text-ink">Selective-Disclosure Audit</h2>
-              </div>
-              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-ink-secondary">
-                Verify total payroll outflow per period.{" "}
-                <strong className="font-medium text-ink">
-                  Auditor only has ACL permission for period aggregates. Individual salaries remain
-                  inaccessible.
-                </strong>
-              </p>
-            </div>
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-mono text-xs text-ink-muted">/auditor</p>
+          <h2 className="mt-0.5 text-2xl font-semibold tracking-tight text-ink">
+            Selective Audit &amp; Privacy Matrix
+          </h2>
+        </div>
+        {!isLive && (
+          <span className="rounded-full border border-gold/25 bg-gold-tint px-3 py-1 text-xs font-medium text-gold">
+            Interactive Preview
+          </span>
+        )}
+      </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {auditorOrgIds && auditorOrgIds.length > 0 && (
-                <select
-                  value={selectedOrgId?.toString() ?? ""}
-                  onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
-                  aria-label="Select organization"
-                  className="h-10 rounded-lg border border-line bg-muted-surface px-3 text-xs font-medium text-ink"
-                >
-                  {auditorOrgIds.map((id) => (
-                    <option key={id.toString()} value={id.toString()}>
-                      Org #{id.toString()}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const num = Number(manualOrgInput);
-                  if (Number.isInteger(num) && num > 0) setSelectedOrgId(BigInt(num));
-                }}
-                className="flex gap-2"
-              >
-                <input
-                  type="number"
-                  min={1}
-                  value={manualOrgInput}
-                  onChange={(e) => setManualOrgInput(e.target.value)}
-                  placeholder="Org ID"
-                  className="h-10 w-24 rounded-lg border border-line bg-muted-surface px-3 font-mono text-xs text-ink outline-none focus:border-gold"
-                />
-                <button
-                  type="submit"
-                  className="h-10 rounded-lg border border-line-strong bg-elevated px-3.5 text-xs font-medium text-ink hover:border-gold/50 hover:text-gold"
-                >
-                  Load
-                </button>
-              </form>
-            </div>
-          </div>
+      {/* 3 Metric Cards */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <p className="text-xs font-medium text-ink-secondary">Assigned Organization</p>
+          <p className="mt-2.5 text-lg font-semibold text-ink">
+            {isLive ? orgData?.[2] ?? "None selected" : "SlipSeal Labs"}
+          </p>
+          <p className="mt-2 font-mono text-xs text-ink-muted">
+            Auditor: {shortHex(isLive ? orgData?.[1] : demo.auditorAddress, 6, 4)}
+          </p>
+        </div>
 
-          {!isConnected && (
-            <p className="mt-4 rounded-lg border border-line bg-muted-surface px-3.5 py-2.5 text-xs text-ink-secondary">
-              Connect an authorized Auditor wallet to decrypt period totals.
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <p className="text-xs font-medium text-ink-secondary">Auditable Periods</p>
+          <p className="mt-2.5 font-mono text-3xl font-semibold tabular-nums text-ink">
+            {isLive ? livePeriods.length : demo.periods.length}
+          </p>
+          <p className="mt-2 text-xs text-ink-muted">Aggregate expenditure handles only</p>
+        </div>
+
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <p className="text-xs font-medium text-ink-secondary">Individual Salaries</p>
+          <p className="mt-2.5 inline-flex items-center gap-2 text-lg font-semibold text-danger-text">
+            <Lock className="h-4 w-4" />
+            <span>Inaccessible</span>
+          </p>
+          <p className="mt-2 text-xs text-ink-muted">Enforced by FHEVM on-chain ACL</p>
+        </div>
+      </div>
+
+      {/* Aggregate Period Verification Table */}
+      <section className="rounded-xl border border-line bg-surface p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-pending-text" />
+              <h3 className="text-base font-semibold text-ink">Period Expenditure Verification</h3>
+            </div>
+            <p className="mt-1 text-xs text-ink-secondary">
+              Auditor only has ACL permission for period aggregates. Individual salaries remain
+              inaccessible.
             </p>
+          </div>
+          {isLive && auditorOrgIds && auditorOrgIds.length > 0 && (
+            <select
+              value={selectedOrgId?.toString() ?? ""}
+              onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
+              className="h-9 rounded-lg border border-line bg-muted-surface px-3 text-xs text-ink"
+            >
+              {auditorOrgIds.map((id) => (
+                <option key={id.toString()} value={id.toString()}>
+                  Org #{id.toString()}
+                </option>
+              ))}
+            </select>
           )}
+        </div>
 
-          {orgData && (
-            <div className="mt-5 flex flex-wrap gap-6 rounded-lg border border-line bg-muted-surface px-4 py-3 text-xs">
-              <div>
-                <p className="uppercase tracking-wider text-ink-muted">Organization</p>
-                <p className="mt-0.5 font-semibold text-ink">
-                  {orgData[2]} (#{selectedOrgId?.toString()})
-                </p>
-              </div>
-              <div>
-                <p className="uppercase tracking-wider text-ink-muted">Assigned Auditor</p>
-                <p className="mt-0.5 font-mono text-ink">
-                  {orgData[1] !== "0x0000000000000000000000000000000000000000"
-                    ? shortHex(orgData[1], 8, 6)
-                    : "None"}
-                </p>
-              </div>
-              <div>
-                <p className="uppercase tracking-wider text-ink-muted">Individual Salaries</p>
-                <p className="mt-0.5 inline-flex items-center gap-1 font-medium text-danger-text">
-                  <Lock className="h-3 w-3" />
-                  <span>Blocked by FHEVM ACL</span>
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="mt-5 overflow-x-auto rounded-lg border border-line">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-muted-surface">
-                <tr className="border-b border-line text-xs uppercase tracking-wider text-ink-muted">
-                  <th className="px-4 py-3 font-medium">Period</th>
-                  <th className="px-4 py-3 font-medium">Total Recipients (Public)</th>
-                  <th className="px-4 py-3 font-medium">Executed</th>
-                  <th className="px-4 py-3 font-medium">Total Payroll Outflow</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {periods.length === 0 ? (
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-line text-xs font-medium uppercase tracking-wider text-ink-muted">
+                <th className="py-3 pr-4">Period</th>
+                <th className="py-3 pr-4">Total Recipients (Public)</th>
+                <th className="py-3 pr-4">Executed</th>
+                <th className="py-3 pr-4">Total Payroll Outflow</th>
+                <th className="py-3 text-right">Explorer</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {isLive ? (
+                livePeriods.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-10 text-center text-xs text-ink-muted">
-                      {selectedOrgId
-                        ? "No payroll periods have been executed for this organization yet."
-                        : "Select or enter an organization ID to inspect aggregate period totals."}
+                    <td colSpan={5} className="py-10 text-center text-xs text-ink-muted">
+                      No payroll periods found for this auditor wallet yet.
                     </td>
                   </tr>
                 ) : (
-                  periods.map((p) => (
-                    <tr key={p.periodId.toString()} className="hover:bg-elevated/40">
-                      <td className="px-4 py-3 font-medium text-ink">
+                  livePeriods.map((p) => (
+                    <tr key={p.periodId.toString()} className="hover:bg-elevated/35">
+                      <td className="py-3.5 pr-4 font-medium text-ink">
                         #{p.periodId.toString()} {p.label}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs tabular-nums text-ink-secondary">
+                      <td className="py-3.5 pr-4 font-mono text-xs tabular-nums text-ink-secondary">
                         {p.recipientCount.toString()}
                       </td>
-                      <td className="px-4 py-3 text-xs text-ink-secondary">
+                      <td className="py-3.5 pr-4 text-xs text-ink-secondary">
                         {formatTimestamp(p.timestamp)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="py-3.5 pr-4">
                         <SealedValue
                           handle={p.totalHandle}
                           contractAddress={PAYROLL_ADDR}
                           size="sm"
+                          inline
                           buttonLabel="Verify Period Total"
                         />
                       </td>
+                      <td className="py-3.5 text-right font-mono text-xs text-ink-muted">
+                        {shortHex(p.totalHandle, 6, 4)}
+                      </td>
                     </tr>
                   ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+                )
+              ) : (
+                demo.periods.map((p) => (
+                  <tr key={p.id} className="hover:bg-elevated/35">
+                    <td className="py-3.5 pr-4 font-medium text-ink">
+                      #{p.id} {p.label}
+                    </td>
+                    <td className="py-3.5 pr-4 font-mono text-xs tabular-nums text-ink-secondary">
+                      {p.recipientCount}
+                    </td>
+                    <td className="py-3.5 pr-4 text-xs text-ink-secondary">{p.date}</td>
+                    <td className="py-3.5 pr-4">
+                      <SealedValue
+                        handle={p.totalHandle}
+                        demoValue={p.totalAmount}
+                        size="sm"
+                        inline
+                        buttonLabel="Verify Period Total"
+                      />
+                    </td>
+                    <td className="py-3.5 text-right">
+                      <a
+                        href={bscScanTxUrl(p.txHash)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-gold"
+                      >
+                        <span>BscScan</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-      {/* Privacy & ACL Matrix Card */}
+      {/* Privacy & ACL Matrix */}
       <section className="rounded-xl border border-line bg-surface p-6">
-        <h3 className="text-base font-medium text-ink">Privacy &amp; ACL Matrix</h3>
+        <h3 className="text-base font-semibold text-ink">Privacy &amp; ACL Matrix</h3>
         <p className="mt-1 text-xs text-ink-secondary">
           Transparent access-control boundaries enforced on BNB Smart Chain by Zama FHEVM ACL.
         </p>
@@ -295,7 +312,7 @@ export default function AuditorPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {PRIVACY_MATRIX.map((row) => (
-                <tr key={row.data} className="hover:bg-elevated/40">
+                <tr key={row.data} className="hover:bg-elevated/35">
                   <td className="px-4 py-3 font-medium text-ink">{row.data}</td>
                   <td className="px-4 py-3 font-mono text-ink-secondary">{row.onChain}</td>
                   <td className="px-4 py-3">
