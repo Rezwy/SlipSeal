@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #f6f7f4;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #eff2ed;
+  --color-line: #dce1db;
+  --color-line-strong: #c5ccc4;
+  --color-ink: #101c18;
+  --color-ink-muted: #4e5e57;
+  --color-seal: #0b6b4f;
+  --color-seal-hover: #08553e;
+  --color-seal-soft: #e6f2ee;
+  --color-brass: #94660a;
+  --color-brass-soft: #f9f2e1;
+  --color-brass-line: #e4d2a4;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceb;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle diagonal hatching exclusively for sealed ciphertext surfaces */
+.sealed-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 102, 10, 0.045),
+    rgba(148, 102, 10, 0.045) 5px,
+    rgba(249, 242, 225, 0.55) 5px,
+    rgba(249, 242, 225, 0.55) 10px
+  );
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-seal);
+  outline-offset: 2px;
+}

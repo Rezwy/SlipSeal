@@ -186,6 +186,20 @@ Karena UX menjadi salah satu poin penilaian utama Zama, desain SlipSeal harus me
    * Tabel audit per periode: Auditor mengklik **Verify Period Total** untuk mendekripsi hanya total agregat pengeluaran tanpa melihat rincian per karyawan.
    * Tabel statis/interaktif **Privacy & ACL Matrix** yang menjelaskan desain keamanan SlipSeal secara transparan.
 
+### 7.3 Referensi UI/UX & Starter Frontend (Siap Dipoles)
+* **Referensi Kode & Hook Resmi Zama (Pondasi Integrasi):**
+  * [`zama-ai/fhevm-react-template`](https://github.com/zama-ai/fhevm-react-template) — Starter React + Next.js dengan Zama provider, Wagmi/RainbowKit, serta pola baca/tulis/dekripsi state terenkripsi.
+  * [`zama-ai/dapps` (`./packages/erc7984example`)](https://github.com/zama-ai/dapps) — Contoh resmi UI React berinteraksi dengan token konfidensial **ERC-7984** (standar `cUSDCMock`).
+  * [`zama-ai/sdk`](https://github.com/zama-ai/sdk) — Menyediakan `@zama-fhe/sdk` dan `@zama-fhe/react-sdk` (`ZamaProvider`, `useConfidentialBalance`, `useConfidentialBalances`, `useConfidentialTransfer`).
+* **Inspirasi Layout & Alur Produk Web3 Payroll Nyata:**
+  * **Request Finance** (`requestfinance.com`) — Inspirasi halaman `/employer` & `/auditor`: posisi kas di atas, tabel batch payout rapi, serta alur approval & audit trail bergaya B2B SaaS.
+  * **LlamaPay** — Inspirasi halaman `/employee`: pemisahan peran ringkas antara deposit vault oleh Employer dan portal *self-serve* untuk Employee.
+  * **Sablier** (`sablier.com`) — Inspirasi visualisasi kartu status saldo (*Sealed vs Unsealed* dan *2-Step Unshield Tracker*).
+* **Starter Dashboard Next.js + shadcn/ui (Tinggal Poles Tampilan):**
+  * `arhamkhnz/next-shadcn-admin-dashboard` (*Studio Admin*) — Memiliki layout multi-dashboard siap pakai termasuk varian **Finance**, sidebar bersih, dan preset tema yang mudah disesuaikan.
+  * `kiranism/next-shadcn-dashboard-starter` — Boilerplate Next.js App Router + shadcn/ui + TanStack Table + Recharts untuk tabel tim, riwayat slip gaji, dan form.
+  * `21st.dev` / shadcn/ui blocks — Referensi komponen UI modern (kartu metrik, stepper modal, tabel responsif).
+
 ---
 
 ## 8. Non-Functional Requirements & Keamanan
@@ -217,6 +231,7 @@ Karena UX menjadi salah satu poin penilaian utama Zama, desain SlipSeal harus me
 * **Zama Protocol Docs:** [docs.zama.org/protocol](https://docs.zama.org/protocol)
 * **Foundry Guide & Template:** [Foundry Quickstart](https://docs.zama.org/protocol/solidity-guides/foundry/quickstart) | [fhevm-foundry-template](https://github.com/zama-ai/fhevm-foundry-template)
 * **Hardhat Guide & Template:** [Hardhat Tutorial](https://docs.zama.org/protocol/solidity-guides/hardhat/tutorial) | [fhevm-hardhat-template](https://github.com/zama-ai/fhevm-hardhat-template)
-* **Zama SDK & Confidential Contracts:** [Zama SDK](https://docs.zama.org/protocol/sdk) | [OpenZeppelin Confidential Contracts](https://github.com/OpenZeppelin/openzeppelin-confidential-contracts) | [Zama Coding Agent Skills](https://github.com/zama-ai/skills)
+* **Zama SDK & Confidential Contracts:** [Zama SDK](https://docs.zama.org/protocol/sdk) | [zama-ai/sdk](https://github.com/zama-ai/sdk) | [OpenZeppelin Confidential Contracts](https://github.com/OpenZeppelin/openzeppelin-confidential-contracts) | [Zama Coding Agent Skills](https://github.com/zama-ai/skills)
+* **Frontend Templates & Examples:** [fhevm-react-template](https://github.com/zama-ai/fhevm-react-template) | [ERC-7984 React Example](https://github.com/zama-ai/dapps) | [awesome-zama](https://github.com/zama-ai/awesome-zama)
 * **BSC Testnet Config & Explorers:** [Zama BSC Testnet Config](https://docs.zama.org/protocol/solidity-guides/foundry/reference/chains-and-rpc#testnet-bnb_smart_chain_testnet) | [cUSDCMock](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | [USDCMock](https://testnet.bscscan.com/token/0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc#transactions) | [Confidential Token Registry](https://testnet.bscscan.com/address/0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43)
 * **Indexing & Komunitas:** [Goldsky Decrypted Transfers](https://docs.goldsky.com/turbo-pipelines/sources/zama-decrypted-transfers) | [BNB Hack Telegram](https://t.me/+MhiOLT0YUnlmNWFk) | [BNB Chain Discord](https://discord.gg/bnbchain)
