@@ -16,7 +16,6 @@ interface ExplorerComparisonCardProps {
   txUrl?: string;
   txLabel?: string;
   authorizedValue: string;
-  /** Optional numeric value for interactive Unseal / Hide preview on landing page */
   interactiveAmount?: number;
   recipientLabel?: string;
   departmentLabel?: string;
@@ -57,7 +56,7 @@ export function ExplorerComparisonCard({
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-surface/95 p-5 sm:p-6">
+    <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="mx-auto flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-ink-secondary">
           <Lock className="h-3.5 w-3.5 text-ink-muted" />
@@ -68,7 +67,7 @@ export function ExplorerComparisonCard({
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss comparison card"
-            className="rounded-lg p-1 text-ink-muted hover:bg-elevated hover:text-ink"
+            className="rounded-lg p-1 text-ink-muted hover:bg-muted-surface hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -76,8 +75,8 @@ export function ExplorerComparisonCard({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {/* Left: Public Explorer · BscScan */}
-        <div className="rounded-xl border border-line bg-muted-surface p-5">
+        {/* Left: Public Explorer · BscScan (#FAFAFA / #F4F4F5 monochrome muted) */}
+        <div className="rounded-xl border border-line bg-elevated p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-medium text-ink">Public Explorer · BscScan</span>
             {txUrl && (
@@ -85,7 +84,7 @@ export function ExplorerComparisonCard({
                 href={txUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-ink-secondary transition-colors hover:text-gold"
+                className="inline-flex items-center gap-1 text-xs text-ink-muted transition-colors hover:text-ink"
                 title={txLabel}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -119,19 +118,19 @@ export function ExplorerComparisonCard({
           </dl>
         </div>
 
-        {/* Right: SlipSeal Authorized View with Emerald BorderBeam */}
-        <div className="relative overflow-hidden rounded-xl border border-unsealed-border bg-gradient-to-br from-unsealed-bg via-surface to-muted-surface p-5">
+        {/* Right: SlipSeal Authorized View (#FFFFFF with subtle Emerald border + BorderBeam) */}
+        <div className="relative overflow-hidden rounded-xl border border-unsealed-border bg-surface p-5">
           <BorderBeam
-            size={120}
+            size={125}
             duration={7}
             colorFrom="#10B981"
             colorTo="#34D399"
-            borderWidth={1.25}
+            borderWidth={1.5}
           />
 
           <div className="relative z-10">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-unsealed-text">
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-accent">
                 <span>SlipSeal Authorized View</span>
               </span>
               {isInteractive && (
@@ -139,14 +138,14 @@ export function ExplorerComparisonCard({
                   type="button"
                   onClick={toggleUnseal}
                   disabled={previewState === "decrypting"}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-line-strong bg-elevated/90 px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-unsealed-border hover:text-unsealed-text disabled:opacity-60"
+                  className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[11px] font-medium text-ink transition-colors hover:bg-muted-surface disabled:opacity-60"
                 >
                   {previewState === "decrypting" ? (
                     <Loader2 className="h-3 w-3 animate-spin text-pending-text" />
                   ) : previewState === "unsealed" ? (
-                    <EyeOff className="h-3 w-3" />
+                    <EyeOff className="h-3 w-3 text-ink-secondary" />
                   ) : (
-                    <Eye className="h-3 w-3" />
+                    <Eye className="h-3 w-3 text-ink-secondary" />
                   )}
                   <span>
                     {previewState === "decrypting"
@@ -180,7 +179,7 @@ export function ExplorerComparisonCard({
                     exit={{ opacity: 0 }}
                     className="flex w-full items-center justify-between gap-2"
                   >
-                    <span className="font-mono text-2xl font-semibold tracking-[0.18em] text-ink-secondary">
+                    <span className="font-mono text-2xl font-semibold tracking-[0.18em] text-ink-muted">
                       •••••• cUSDC
                     </span>
                     <span className="sealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium">
@@ -196,7 +195,7 @@ export function ExplorerComparisonCard({
                     exit={{ opacity: 0, y: -2 }}
                     className="flex w-full flex-wrap items-center justify-between gap-2"
                   >
-                    <span className="font-mono text-2xl font-semibold tracking-tight text-ink sm:text-[26px]">
+                    <span className="font-mono text-2xl font-semibold tracking-tight text-emerald-accent sm:text-[26px]">
                       {isInteractive ? (
                         <NumberTicker
                           value={interactiveAmount}
@@ -218,11 +217,11 @@ export function ExplorerComparisonCard({
             </div>
 
             {recipientLabel || departmentLabel || statusLabel ? (
-              <dl className="mt-5 space-y-2 border-t border-unsealed-border/60 pt-4 text-xs">
+              <dl className="mt-5 space-y-2 border-t border-line pt-4 text-xs">
                 {recipientLabel && (
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-ink-muted">Recipient</dt>
-                    <dd className="text-ink">{recipientLabel}</dd>
+                    <dd className="font-medium text-ink">{recipientLabel}</dd>
                   </div>
                 )}
                 {departmentLabel && (
@@ -234,12 +233,12 @@ export function ExplorerComparisonCard({
                 {statusLabel && (
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-ink-muted">Status</dt>
-                    <dd className="text-unsealed-text">{statusLabel}</dd>
+                    <dd className="font-medium text-emerald-accent">{statusLabel}</dd>
                   </div>
                 )}
               </dl>
             ) : (
-              <p className="mt-5 border-t border-unsealed-border/60 pt-4 text-xs text-ink-secondary">
+              <p className="mt-5 border-t border-line pt-4 text-xs text-ink-secondary">
                 {roleNote}
               </p>
             )}

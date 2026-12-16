@@ -10,22 +10,21 @@ export interface ShimmerButtonProps extends React.ButtonHTMLAttributes<HTMLButto
 
 export function ShimmerButton({
   className,
-  shimmerColor = "rgba(255, 255, 255, 0.45)",
+  shimmerColor = "rgba(255, 255, 255, 0.22)",
   children,
   ...props
 }: ShimmerButtonProps) {
   return (
     <button
       className={cn(
-        "group relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-lg bg-gold px-6 text-sm font-semibold text-on-gold transition-colors hover:bg-gold-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-60",
+        "group relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-lg bg-cta px-6 text-sm font-semibold text-cta-text transition-colors hover:bg-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}
     >
-      {/* Subtle diagonal shimmer pass */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -translate-x-full animate-[shimmer-sweep_3.2s_ease-in-out_infinite]"
+        className="pointer-events-none absolute inset-0 -translate-x-full animate-[shimmer-sweep_3.4s_ease-in-out_infinite]"
         style={{
           background: `linear-gradient(110deg, transparent 20%, ${shimmerColor} 50%, transparent 80%)`,
         }}

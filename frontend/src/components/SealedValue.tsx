@@ -12,9 +12,7 @@ import { cn } from "@/lib/utils";
 interface SealedValueProps {
   handle: string | undefined;
   contractAddress?: Address;
-  /** Optional preview value (6 decimals) when running in interactive preview mode without live contract. */
   demoValue?: bigint;
-  /** If true in preview mode, starts visually unsealed (matching mockup mix of Sealed & Unsealed rows). */
   defaultUnsealed?: boolean;
   prefix?: string;
   unit?: string;
@@ -93,7 +91,12 @@ export function SealedValue({
     unsealedValue !== undefined ? Number(unsealedValue) / 1_000_000 : undefined;
 
   return (
-    <div className={cn(inline ? "inline-flex items-center gap-2.5" : "inline-flex flex-col gap-1.5", className)}>
+    <div
+      className={cn(
+        inline ? "inline-flex items-center gap-2.5" : "inline-flex flex-col gap-1.5",
+        className,
+      )}
+    >
       <AnimatePresence mode="wait" initial={false}>
         {busy ? (
           <motion.div
@@ -124,7 +127,7 @@ export function SealedValue({
             <div className="flex flex-wrap items-baseline gap-2">
               <span
                 className={cn(
-                  "font-mono font-semibold tracking-tight text-unsealed-text",
+                  "font-mono font-semibold tracking-tight text-emerald-accent",
                   size === "lg"
                     ? "text-3xl leading-none sm:text-[34px]"
                     : size === "sm"
@@ -137,7 +140,7 @@ export function SealedValue({
               {unit && (
                 <span
                   className={cn(
-                    "font-mono text-unsealed-text/80",
+                    "font-mono text-emerald-accent/80",
                     size === "lg" ? "text-sm" : "text-xs",
                   )}
                 >
@@ -153,7 +156,7 @@ export function SealedValue({
               <button
                 type="button"
                 onClick={handleHide}
-                className="inline-flex h-6 items-center gap-1 rounded-md border border-line bg-elevated px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:bg-muted-surface hover:text-ink"
               >
                 <EyeOff className="h-3 w-3" />
                 <span>Hide</span>
@@ -188,7 +191,7 @@ export function SealedValue({
             <div className="flex flex-wrap items-center gap-2.5">
               <span
                 className={cn(
-                  "select-none font-mono font-semibold tracking-[0.2em] text-ink-secondary tabular-nums",
+                  "select-none font-mono font-semibold tracking-[0.2em] text-ink-muted tabular-nums",
                   size === "lg"
                     ? "text-2xl leading-none"
                     : size === "sm"
@@ -212,11 +215,11 @@ export function SealedValue({
                 type="button"
                 onClick={handleUnseal}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-elevated font-medium text-ink transition-colors hover:border-gold/60 hover:text-gold",
+                  "inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface font-medium text-ink transition-colors hover:bg-muted-surface",
                   size === "sm" ? "h-7 px-2.5 text-[11px]" : "h-8 px-3 text-xs",
                 )}
               >
-                <Eye className="h-3 w-3" />
+                <Eye className="h-3 w-3 text-ink-secondary" />
                 <span>{buttonLabel}</span>
               </button>
             </div>

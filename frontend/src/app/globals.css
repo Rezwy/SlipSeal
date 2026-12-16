@@ -1,40 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  /* Base & Surfaces (60%) */
-  --bg-canvas: #0b0f17;
-  --bg-surface: #111827;
-  --bg-elevated: #1a2234;
-  --bg-muted: #0f1522;
+  /* Solid White + Monochrome Surfaces */
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-elevated: #fafafa;
+  --bg-muted: #f4f4f5;
 
-  /* Borders */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  /* Hairline Zinc Borders */
+  --border-subtle: #e4e4e7;
+  --border-strong: #d4d4d8;
 
-  /* Typography */
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  /* Monochrome Typography */
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
 
-  /* Brand Accent (30% — Seal Gold & BNB Chain Harmony) */
-  --brand-primary: #f0b90b;
-  --brand-hover: #e5a93c;
-  --brand-tint: rgba(240, 185, 11, 0.12);
-  --brand-text-on-gold: #0b0f17;
+  /* Primary Monochrome CTA */
+  --cta-primary-bg: #09090b;
+  --cta-primary-hover: #27272a;
+  --cta-primary-text: #ffffff;
 
-  /* Semantic Privacy States (10%) */
-  --privacy-sealed-bg: rgba(100, 116, 139, 0.16);
-  --privacy-sealed-text: #94a3b8;
+  /* Emerald Accent & Semantic Privacy */
+  --emerald-primary: #059669;
+  --emerald-highlight: #10b981;
+  --emerald-tint: rgba(16, 185, 129, 0.1);
+  --emerald-border: rgba(16, 185, 129, 0.25);
 
-  --privacy-unsealed-bg: rgba(16, 185, 129, 0.12);
-  --privacy-unsealed-text: #34d399;
-  --privacy-unsealed-border: rgba(16, 185, 129, 0.3);
+  --privacy-sealed-bg: #f4f4f5;
+  --privacy-sealed-text: #71717a;
 
-  --privacy-pending-bg: rgba(56, 189, 248, 0.12);
-  --privacy-pending-text: #38bdf8;
+  --privacy-pending-bg: rgba(2, 132, 199, 0.08);
+  --privacy-pending-text: #0284c7;
+  --privacy-pending-border: rgba(2, 132, 199, 0.22);
 
-  --status-danger-bg: rgba(244, 63, 94, 0.12);
-  --status-danger-text: #fb7185;
+  --status-danger-bg: rgba(225, 29, 72, 0.08);
+  --status-danger-text: #e11d48;
+  --status-danger-border: rgba(225, 29, 72, 0.22);
 }
 
 @theme inline {
@@ -50,23 +52,26 @@
   --color-ink-secondary: var(--text-secondary);
   --color-ink-muted: var(--text-muted);
 
-  --color-gold: var(--brand-primary);
-  --color-gold-hover: var(--brand-hover);
-  --color-gold-tint: var(--brand-tint);
-  --color-on-gold: var(--brand-text-on-gold);
+  --color-cta: var(--cta-primary-bg);
+  --color-cta-hover: var(--cta-primary-hover);
+  --color-cta-text: var(--cta-primary-text);
+
+  --color-emerald-accent: var(--emerald-primary);
+  --color-emerald-beam: var(--emerald-highlight);
+  --color-unsealed-bg: var(--emerald-tint);
+  --color-unsealed-text: var(--emerald-primary);
+  --color-unsealed-border: var(--emerald-border);
 
   --color-sealed-bg: var(--privacy-sealed-bg);
   --color-sealed-text: var(--privacy-sealed-text);
 
-  --color-unsealed-bg: var(--privacy-unsealed-bg);
-  --color-unsealed-text: var(--privacy-unsealed-text);
-  --color-unsealed-border: var(--privacy-unsealed-border);
-
   --color-pending-bg: var(--privacy-pending-bg);
   --color-pending-text: var(--privacy-pending-text);
+  --color-pending-border: var(--privacy-pending-border);
 
   --color-danger-bg: var(--status-danger-bg);
   --color-danger-text: var(--status-danger-text);
+  --color-danger-border: var(--status-danger-border);
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
@@ -76,7 +81,7 @@ html,
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  color-scheme: dark;
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -84,14 +89,38 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle obsidian grid backdrop matching 01-landing-explorer-comparison.jpg */
-.obsidian-grid {
-  background-color: var(--bg-canvas);
+/* Subtle Vercel/MagicUI style hairline grid over Solid Pure White */
+.light-grid {
+  background-color: #ffffff;
   background-image:
-    radial-gradient(ellipse 60% 42% at 50% 0%, rgba(240, 185, 11, 0.055), transparent 70%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    radial-gradient(ellipse 55% 40% at 50% 0%, rgba(16, 185, 129, 0.055), transparent 72%),
+    linear-gradient(to right, rgba(9, 9, 11, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.032) 1px, transparent 1px);
   background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+.sealed-badge {
+  background-color: var(--privacy-sealed-bg);
+  color: var(--privacy-sealed-text);
+  border: 1px solid var(--border-subtle);
+}
+
+.unsealed-badge {
+  background-color: var(--emerald-tint);
+  color: var(--emerald-primary);
+  border: 1px solid var(--emerald-border);
+}
+
+.pending-badge {
+  background-color: var(--privacy-pending-bg);
+  color: var(--privacy-pending-text);
+  border: 1px solid var(--privacy-pending-border);
+}
+
+.danger-badge {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border: 1px solid var(--status-danger-border);
 }
 
 @keyframes shimmer-sweep {
@@ -104,24 +133,6 @@ body {
   }
 }
 
-.sealed-badge {
-  background-color: var(--privacy-sealed-bg);
-  color: var(--privacy-sealed-text);
-  border: 1px solid var(--border-subtle);
-}
-
-.unsealed-badge {
-  background-color: var(--privacy-unsealed-bg);
-  color: var(--privacy-unsealed-text);
-  border: 1px solid var(--privacy-unsealed-border);
-}
-
-.pending-badge {
-  background-color: var(--privacy-pending-bg);
-  color: var(--privacy-pending-text);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -132,11 +143,6 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--emerald-primary);
   outline-offset: 2px;
-}
-
-option {
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
 }

@@ -58,7 +58,6 @@ export default function EmployerPage() {
   const [shieldOpen, setShieldOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
 
-  // Preview unseal toggles per member row (for bonus column sync with salary column)
   const [demoRevealedIds, setDemoRevealedIds] = useState<Record<string, boolean>>({
     "emp-1": true,
     "emp-3": true,
@@ -66,25 +65,21 @@ export default function EmployerPage() {
   });
   const [demoDecryptingId, setDemoDecryptingId] = useState<string | null>(null);
 
-  // Add employee modal form
   const [empName, setEmpName] = useState("");
   const [empDept, setEmpDept] = useState("Core Protocol");
   const [empAddress, setEmpAddress] = useState("");
   const [empSalary, setEmpSalary] = useState("");
   const [empBusy, setEmpBusy] = useState(false);
 
-  // Auditor settings
   const [newAuditor, setNewAuditor] = useState("");
   const [grantPeriodId, setGrantPeriodId] = useState("1");
   const [auditorBusy, setAuditorBusy] = useState(false);
 
-  // Batch payroll execution
   const [periodLabel, setPeriodLabel] = useState("January 2027");
   const [payrollBusy, setPayrollBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Live contract queries (only enabled when contract deployed + wallet connected)
   const { data: adminOrgIds, refetch: refetchOrgIds } = useReadContract({
     address: PAYROLL_ADDR,
     abi: slipSealPayrollAbi,
@@ -308,7 +303,13 @@ export default function EmployerPage() {
         ],
       });
       if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
-      await Promise.all([refetchOrg(), refetchOrgIds(), refetchEmpDetails(), refetchUsdc(), refetchOperator()]);
+      await Promise.all([
+        refetchOrg(),
+        refetchOrgIds(),
+        refetchEmpDetails(),
+        refetchUsdc(),
+        refetchOperator(),
+      ]);
       setStatusMsg(`Batch payroll confirmed for ${targets.length} recipient(s).`);
       recordProof({
         action: `Run Batch Payroll (${periodLabel.trim()})`,
@@ -368,35 +369,25 @@ export default function EmployerPage() {
 
   return (
     <div className="space-y-6">
-      {/* Subtle Preview Notice when contract not yet deployed */}
       {!isLive && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/25 bg-gold-tint px-4 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-elevated px-4 py-2.5 text-xs">
           <p className="text-ink-secondary">
-            <span className="font-semibold text-gold">Interactive Preview</span> — exploring
-            realistic seeded payroll data locally. Set{" "}
+            <span className="font-semibold text-emerald-accent">Interactive Preview</span> —
+            exploring realistic seeded payroll data locally. Set{" "}
             <code className="font-mono text-ink">NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS</code> to
-            switch to live BSC Testnet contracts.
+            connect live BSC Testnet contracts.
           </p>
           <span className="font-mono text-[11px] text-ink-muted">
-            {isOperator === true ? "Operator ready" : "Mock state in memory"}
+            {isOperator === true ? "Operator ready" : "Session memory only"}
           </span>
         </div>
       )}
 
-      {error && (
-        <div className="rounded-xl border border-danger-text/30 bg-danger-bg px-4 py-3 text-xs text-danger-text">
-          {error}
-        </div>
-      )}
-      {statusMsg && (
-        <div className="rounded-xl border border-pending-text/30 bg-pending-bg px-4 py-3 text-xs text-pending-text">
-          {statusMsg}
-        </div>
-      )}
+      {error && <div className="danger-badge rounded-xl px-4 py-3 text-xs">{error}</div>}
+      {statusMsg && <div className="pending-badge rounded-xl px-4 py-3 text-xs">{statusMsg}</div>}
 
-      {/* Top 3 Metric Cards (matches 02-employer-console.jpg) */}
+      {/* Top 3 Metric Cards */}
       <div className="grid gap-4 lg:grid-cols-3">
-        {/* Card 1: Vault Balance */}
         <div className="rounded-xl border border-line bg-surface p-5">
           <p className="text-xs font-medium text-ink-secondary">Vault Balance</p>
           <div className="mt-2.5">
@@ -418,14 +409,13 @@ export default function EmployerPage() {
           <button
             type="button"
             onClick={() => setShieldOpen(true)}
-            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-ink transition-colors hover:border-gold/50 hover:text-gold"
+            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
           >
-            <Shield className="h-3.5 w-3.5 text-ink-secondary" />
+            <Shield className="h-3.5 w-3.5 text-emerald-accent" />
             <span>Shield USDCMock</span>
           </button>
         </div>
 
-        {/* Card 2: Active Team Members */}
         <div className="rounded-xl border border-line bg-surface p-5">
           <p className="text-xs font-medium text-ink-secondary">Active Team Members</p>
           <p className="mt-2.5 font-mono text-3xl font-semibold tabular-nums text-ink">
@@ -434,7 +424,6 @@ export default function EmployerPage() {
           <p className="mt-4 text-xs text-ink-muted">All wallets verified</p>
         </div>
 
-        {/* Card 3: Last Payroll Period */}
         <div className="rounded-xl border border-line bg-surface p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-ink-secondary">Last Payroll Period</p>
@@ -470,8 +459,8 @@ export default function EmployerPage() {
             className={cn(
               "border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
               activeTab === "team"
-                ? "border-gold text-gold"
-                : "border-transparent text-ink-secondary hover:text-ink",
+                ? "border-ink text-ink"
+                : "border-transparent text-ink-muted hover:text-ink",
             )}
           >
             Team &amp; Payroll Batch
@@ -482,8 +471,8 @@ export default function EmployerPage() {
             className={cn(
               "border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
               activeTab === "auditor"
-                ? "border-gold text-gold"
-                : "border-transparent text-ink-secondary hover:text-ink",
+                ? "border-ink text-ink"
+                : "border-transparent text-ink-muted hover:text-ink",
             )}
           >
             Auditor &amp; ACL
@@ -506,7 +495,6 @@ export default function EmployerPage() {
       </div>
 
       {activeTab === "team" ? (
-        /* Team & Payroll Batch Card (matches 02-employer-console.jpg) */
         <section className="rounded-xl border border-line bg-surface p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -522,12 +510,12 @@ export default function EmployerPage() {
                 value={periodLabel}
                 onChange={(e) => setPeriodLabel(e.target.value)}
                 placeholder="Period label"
-                className="h-10 w-36 rounded-lg border border-line bg-muted-surface px-3 text-xs text-ink outline-none focus:border-gold"
+                className="h-10 w-36 rounded-lg border border-line bg-elevated px-3 text-xs text-ink outline-none focus:border-emerald-accent"
               />
               <button
                 type="button"
                 onClick={() => setAddModalOpen(true)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 text-xs font-medium text-ink hover:border-gold/50 hover:text-gold"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 text-xs font-medium text-ink hover:bg-muted-surface"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Employee</span>
@@ -536,7 +524,7 @@ export default function EmployerPage() {
                 type="button"
                 onClick={handleRunBatchPayroll}
                 disabled={payrollBusy || (isLive && wrongNetwork)}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-gold px-4 text-xs font-semibold text-on-gold transition-colors hover:bg-gold-hover disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text transition-colors hover:bg-cta-hover disabled:opacity-60"
               >
                 {payrollBusy ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -548,33 +536,33 @@ export default function EmployerPage() {
             </div>
           </div>
 
-          <div className="mt-5 overflow-x-auto">
+          <div className="mt-5 overflow-x-auto rounded-lg border border-line">
             <table className="w-full text-left text-sm">
-              <thead>
+              <thead className="bg-muted-surface">
                 <tr className="border-b border-line text-xs font-medium uppercase tracking-wider text-ink-muted">
-                  <th className="py-3 pr-4">Member</th>
-                  <th className="py-3 pr-4">Wallet Address</th>
-                  <th className="py-3 pr-4">Base Salary</th>
-                  <th className="py-3 pr-4">Bonus / Adjustment</th>
-                  <th className="py-3 text-right">Status</th>
+                  <th className="px-4 py-3">Member</th>
+                  <th className="px-4 py-3">Wallet Address</th>
+                  <th className="px-4 py-3">Base Salary</th>
+                  <th className="px-4 py-3">Bonus / Adjustment</th>
+                  <th className="px-4 py-3 text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {isLive ? (
                   liveRows.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-10 text-center text-xs text-ink-muted">
+                      <td colSpan={5} className="px-4 py-10 text-center text-xs text-ink-muted">
                         No employees yet. Click &ldquo;+ Add Employee&rdquo; to encrypt a salary.
                       </td>
                     </tr>
                   ) : (
                     liveRows.map((row) => (
-                      <tr key={row.wallet} className="hover:bg-elevated/40">
-                        <td className="py-3.5 pr-4 text-xs font-medium text-ink">Member</td>
-                        <td className="py-3.5 pr-4 font-mono text-xs text-ink-secondary">
+                      <tr key={row.wallet} className="hover:bg-elevated">
+                        <td className="px-4 py-3.5 text-xs font-medium text-ink">Member</td>
+                        <td className="px-4 py-3.5 font-mono text-xs text-ink-secondary">
                           {shortHex(row.wallet, 6, 4)}
                         </td>
-                        <td className="py-3.5 pr-4">
+                        <td className="px-4 py-3.5">
                           <SealedValue
                             handle={row.salaryHandle}
                             contractAddress={PAYROLL_ADDR}
@@ -582,8 +570,8 @@ export default function EmployerPage() {
                             inline
                           />
                         </td>
-                        <td className="py-3.5 pr-4 font-mono text-xs text-ink-muted">••••••</td>
-                        <td className="py-3.5 text-right">
+                        <td className="px-4 py-3.5 font-mono text-xs text-ink-muted">••••••</td>
+                        <td className="px-4 py-3.5 text-right">
                           <span
                             className={cn(
                               "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
@@ -593,7 +581,7 @@ export default function EmployerPage() {
                             <span
                               className={cn(
                                 "h-1.5 w-1.5 rounded-full",
-                                row.active ? "bg-unsealed-text" : "bg-ink-muted",
+                                row.active ? "bg-emerald-beam" : "bg-ink-muted",
                               )}
                             />
                             {row.active ? "Active" : "Inactive"}
@@ -608,10 +596,10 @@ export default function EmployerPage() {
                     const busy = demoDecryptingId === emp.id;
 
                     return (
-                      <tr key={emp.id} className="transition-colors hover:bg-elevated/35">
-                        <td className="py-3.5 pr-4">
+                      <tr key={emp.id} className="transition-colors hover:bg-elevated">
+                        <td className="px-4 py-3.5">
                           <div className="flex items-center gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-strong bg-elevated font-mono text-[11px] font-semibold text-ink-secondary">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-muted-surface font-mono text-[11px] font-semibold text-ink-secondary">
                               {emp.initials}
                             </span>
                             <div>
@@ -620,10 +608,10 @@ export default function EmployerPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 pr-4 font-mono text-xs text-ink-secondary">
+                        <td className="px-4 py-3.5 font-mono text-xs text-ink-secondary">
                           {shortHex(emp.wallet, 6, 4)}
                         </td>
-                        <td className="py-3.5 pr-4">
+                        <td className="px-4 py-3.5">
                           <div className="inline-flex flex-wrap items-center gap-2">
                             {busy ? (
                               <span className="pending-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px]">
@@ -632,7 +620,7 @@ export default function EmployerPage() {
                               </span>
                             ) : revealed ? (
                               <>
-                                <span className="font-mono text-sm font-medium tabular-nums text-ink">
+                                <span className="font-mono text-sm font-semibold tabular-nums text-emerald-accent">
                                   ${formatUsdc(emp.salaryAmount)}
                                 </span>
                                 <button
@@ -653,7 +641,7 @@ export default function EmployerPage() {
                                 <button
                                   type="button"
                                   onClick={() => toggleDemoRow(emp.id)}
-                                  className="sealed-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium hover:border-gold/50 hover:text-gold"
+                                  className="sealed-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium hover:border-line-strong hover:text-ink"
                                 >
                                   <Lock className="h-2.5 w-2.5" />
                                   <span>Sealed</span>
@@ -663,7 +651,7 @@ export default function EmployerPage() {
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 pr-4 font-mono text-xs tabular-nums">
+                        <td className="px-4 py-3.5 font-mono text-xs tabular-nums">
                           {revealed ? (
                             <span className="text-ink-secondary">
                               ${formatUsdc(emp.bonusAmount)}
@@ -672,7 +660,7 @@ export default function EmployerPage() {
                             <span className="tracking-widest text-ink-muted">••••••</span>
                           )}
                         </td>
-                        <td className="py-3.5 text-right">
+                        <td className="px-4 py-3.5 text-right">
                           <button
                             type="button"
                             onClick={() => demo.toggleEmployee(emp.id)}
@@ -684,7 +672,7 @@ export default function EmployerPage() {
                             <span
                               className={cn(
                                 "h-1.5 w-1.5 rounded-full",
-                                emp.active ? "bg-unsealed-text" : "bg-ink-muted",
+                                emp.active ? "bg-emerald-beam" : "bg-ink-muted",
                               )}
                             />
                             <span>{emp.active ? "Active" : "Inactive"}</span>
@@ -703,14 +691,14 @@ export default function EmployerPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-xl border border-line bg-surface p-6">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-5 w-5 text-gold" />
+              <ShieldCheck className="h-5 w-5 text-emerald-accent" />
               <h2 className="text-base font-semibold text-ink">Assigned Auditor</h2>
             </div>
             <p className="mt-1 text-xs text-ink-secondary">
               Active auditor receives ACL rights for future period aggregate totals only. Individual
               salaries stay permanently sealed from auditors.
             </p>
-            <div className="mt-4 rounded-lg border border-line bg-muted-surface p-3.5">
+            <div className="mt-4 rounded-lg border border-line bg-elevated p-3.5">
               <p className="text-[11px] uppercase tracking-wider text-ink-muted">Current Auditor</p>
               <p className="mt-1 font-mono text-sm text-ink">
                 {currentAuditor ? shortHex(currentAuditor, 12, 10) : "Not assigned"}
@@ -722,12 +710,12 @@ export default function EmployerPage() {
                 value={newAuditor}
                 onChange={(e) => setNewAuditor(e.target.value)}
                 placeholder="New auditor wallet 0x…"
-                className="h-10 w-full rounded-lg border border-line bg-muted-surface px-3 font-mono text-xs text-ink outline-none focus:border-gold"
+                className="h-10 w-full rounded-lg border border-line bg-elevated px-3 font-mono text-xs text-ink outline-none focus:border-emerald-accent"
               />
               <button
                 type="submit"
                 disabled={auditorBusy}
-                className="h-10 w-full rounded-lg bg-gold px-4 text-xs font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
+                className="h-10 w-full rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
               >
                 Update Auditor
               </button>
@@ -746,7 +734,7 @@ export default function EmployerPage() {
                 min={1}
                 value={grantPeriodId}
                 onChange={(e) => setGrantPeriodId(e.target.value)}
-                className="h-10 w-28 rounded-lg border border-line bg-muted-surface px-3 font-mono text-sm tabular-nums text-ink outline-none focus:border-gold"
+                className="h-10 w-28 rounded-lg border border-line bg-elevated px-3 font-mono text-sm tabular-nums text-ink outline-none focus:border-emerald-accent"
               />
               <button
                 type="button"
@@ -755,7 +743,7 @@ export default function EmployerPage() {
                     `Granted current auditor ACL access to period #${grantPeriodId} aggregate total${!isLive ? " (Preview)" : ""}.`,
                   )
                 }
-                className="h-10 flex-1 rounded-lg border border-line-strong bg-elevated px-4 text-xs font-medium text-ink hover:border-gold/50 hover:text-gold"
+                className="h-10 flex-1 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface"
               >
                 Grant Period Total
               </button>
@@ -767,14 +755,14 @@ export default function EmployerPage() {
         </div>
       )}
 
-      {/* + Add Employee Modal (Adaptive motion dialog) */}
+      {/* + Add Employee Modal */}
       <AnimatePresence>
         {addModalOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-xs"
           >
             <motion.div
               layout
@@ -782,7 +770,7 @@ export default function EmployerPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 6 }}
               transition={{ type: "spring", stiffness: 360, damping: 32 }}
-              className="w-full max-w-md rounded-2xl border border-line-strong bg-surface p-6"
+              className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -795,7 +783,7 @@ export default function EmployerPage() {
                   type="button"
                   onClick={() => setAddModalOpen(false)}
                   aria-label="Close modal"
-                  className="rounded-lg p-1.5 text-ink-muted hover:bg-elevated hover:text-ink"
+                  className="rounded-lg p-1.5 text-ink-muted hover:bg-muted-surface hover:text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -809,7 +797,7 @@ export default function EmployerPage() {
                     value={empName}
                     onChange={(e) => setEmpName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-muted-surface px-3 text-sm text-ink outline-none focus:border-gold"
+                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 text-sm text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
                 <div>
@@ -819,7 +807,7 @@ export default function EmployerPage() {
                     value={empDept}
                     onChange={(e) => setEmpDept(e.target.value)}
                     placeholder="Core Protocol"
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-muted-surface px-3 text-sm text-ink outline-none focus:border-gold"
+                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 text-sm text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
                 <div>
@@ -830,7 +818,7 @@ export default function EmployerPage() {
                     onChange={(e) => setEmpAddress(e.target.value)}
                     placeholder="0x…"
                     required
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-muted-surface px-3 font-mono text-xs text-ink outline-none focus:border-gold"
+                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 font-mono text-xs text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
                 <div>
@@ -844,7 +832,7 @@ export default function EmployerPage() {
                     onChange={(e) => setEmpSalary(e.target.value)}
                     placeholder="4500"
                     required
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-muted-surface px-3 font-mono text-sm tabular-nums text-ink outline-none focus:border-gold"
+                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 font-mono text-sm tabular-nums text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
 
@@ -852,14 +840,14 @@ export default function EmployerPage() {
                   <button
                     type="button"
                     onClick={() => setAddModalOpen(false)}
-                    className="h-10 rounded-lg border border-line bg-elevated px-4 text-xs font-medium text-ink-secondary hover:text-ink"
+                    className="h-10 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={empBusy}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-gold px-4 text-xs font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
                   >
                     {empBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>Encrypt &amp; Save</span>

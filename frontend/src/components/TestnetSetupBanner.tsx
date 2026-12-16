@@ -28,14 +28,13 @@ export function TestnetSetupBanner({
   const [dismissed, setDismissed] = useState(false);
 
   if (dismissed) return null;
-  // Hide automatically once user is ready on BSC Testnet with both tokens
   if (isConnected && onRightNetwork && hasUsdc && hasCusdc) return null;
 
   return (
-    <div className="rounded-xl border border-gold/25 bg-surface p-4">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-gold">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink">
             Quick Testnet Setup
           </p>
           <p className="mt-0.5 text-xs text-ink-secondary">
@@ -46,27 +45,26 @@ export function TestnetSetupBanner({
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Dismiss setup banner"
-          className="rounded-lg p-1 text-ink-muted hover:bg-elevated hover:text-ink"
+          className="rounded-lg p-1 text-ink-muted hover:bg-muted-surface hover:text-ink"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
       <div className="mt-3.5 grid gap-2.5 md:grid-cols-3">
-        {/* Step 1 */}
         <div
           className={cn(
             "flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs",
             isConnected && onRightNetwork
-              ? "border-unsealed-border bg-unsealed-bg text-unsealed-text"
-              : "border-line bg-muted-surface text-ink-secondary",
+              ? "unsealed-badge"
+              : "border-line bg-elevated text-ink-secondary",
           )}
         >
           <div className="flex items-center gap-2">
             {isConnected && onRightNetwork ? (
               <CheckCircle2 className="h-4 w-4 shrink-0" />
             ) : (
-              <span className="font-mono font-semibold text-gold">1.</span>
+              <span className="font-mono font-semibold text-ink">1.</span>
             )}
             <span className="font-medium">BSC Testnet (97)</span>
           </div>
@@ -74,27 +72,24 @@ export function TestnetSetupBanner({
             <button
               type="button"
               onClick={onSwitchNetwork}
-              className="rounded-md bg-gold px-2 py-1 text-[11px] font-semibold text-on-gold hover:bg-gold-hover"
+              className="rounded-md bg-cta px-2.5 py-1 text-[11px] font-semibold text-cta-text hover:bg-cta-hover"
             >
               Switch
             </button>
           )}
         </div>
 
-        {/* Step 2 */}
         <div
           className={cn(
             "flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs",
-            hasUsdc
-              ? "border-unsealed-border bg-unsealed-bg text-unsealed-text"
-              : "border-line bg-muted-surface text-ink-secondary",
+            hasUsdc ? "unsealed-badge" : "border-line bg-elevated text-ink-secondary",
           )}
         >
           <div className="flex items-center gap-2">
             {hasUsdc ? (
               <CheckCircle2 className="h-4 w-4 shrink-0" />
             ) : (
-              <span className="font-mono font-semibold text-gold">2.</span>
+              <span className="font-mono font-semibold text-ink">2.</span>
             )}
             <span className="font-medium">Get USDCMock</span>
           </div>
@@ -103,7 +98,7 @@ export function TestnetSetupBanner({
               type="button"
               onClick={onMint}
               disabled={minting}
-              className="inline-flex items-center gap-1 rounded-md bg-gold px-2.5 py-1 text-[11px] font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-md bg-cta px-2.5 py-1 text-[11px] font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
             >
               {minting ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -115,20 +110,17 @@ export function TestnetSetupBanner({
           )}
         </div>
 
-        {/* Step 3 */}
         <div
           className={cn(
             "flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs",
-            hasCusdc
-              ? "border-unsealed-border bg-unsealed-bg text-unsealed-text"
-              : "border-line bg-muted-surface text-ink-secondary",
+            hasCusdc ? "unsealed-badge" : "border-line bg-elevated text-ink-secondary",
           )}
         >
           <div className="flex items-center gap-2">
             {hasCusdc ? (
               <CheckCircle2 className="h-4 w-4 shrink-0" />
             ) : (
-              <span className="font-mono font-semibold text-gold">3.</span>
+              <span className="font-mono font-semibold text-ink">3.</span>
             )}
             <span className="font-medium">Shield to cUSDCMock</span>
           </div>
@@ -136,9 +128,9 @@ export function TestnetSetupBanner({
             <button
               type="button"
               onClick={onOpenShield}
-              className="inline-flex items-center gap-1 rounded-md border border-line-strong bg-elevated px-2.5 py-1 text-[11px] font-medium text-ink hover:border-gold/50 hover:text-gold"
+              className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-muted-surface"
             >
-              <Shield className="h-3 w-3" />
+              <Shield className="h-3 w-3 text-emerald-accent" />
               <span>Shield</span>
             </button>
           )}

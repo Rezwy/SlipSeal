@@ -40,7 +40,6 @@ export default function EmployeePage() {
   const [pickedOrgId, setSelectedOrgId] = useState<bigint | null>(null);
   const [unshieldOpen, setUnshieldOpen] = useState(false);
 
-  // Demo payslip unseal states
   const [demoRevealed, setDemoRevealed] = useState<Record<string, boolean>>({});
   const [demoDecryptingId, setDemoDecryptingId] = useState<string | null>(null);
 
@@ -71,7 +70,8 @@ export default function EmployeePage() {
     query: { enabled: isLive && Boolean(selectedOrgId) },
   });
 
-  const orgName = orgData?.[2] ?? (selectedOrgId ? `Org #${selectedOrgId.toString()}` : "SlipSeal Labs");
+  const orgName =
+    orgData?.[2] ?? (selectedOrgId ? `Org #${selectedOrgId.toString()}` : "SlipSeal Labs");
   const periodCount = Number(orgData?.[3] ?? 0n);
 
   const payslipCalls = useMemo(() => {
@@ -128,7 +128,6 @@ export default function EmployeePage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Title */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-xs text-ink-muted">/employee</p>
@@ -137,13 +136,13 @@ export default function EmployeePage() {
           </h2>
         </div>
         {!isLive && (
-          <span className="rounded-full border border-gold/25 bg-gold-tint px-3 py-1 text-xs font-medium text-gold">
+          <span className="unsealed-badge rounded-full px-3 py-1 text-xs font-medium">
             Interactive Preview
           </span>
         )}
       </div>
 
-      {/* Hero Personal Balance Card (matches 03-employee-vault-unshield-modal.jpg) */}
+      {/* Hero Personal Balance Card */}
       <section className="rounded-xl border border-line bg-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div>
@@ -170,23 +169,19 @@ export default function EmployeePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setUnshieldOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-gold px-5 text-sm font-semibold text-on-gold transition-colors hover:bg-gold-hover"
-            >
-              <ArrowDownToLine className="h-4 w-4" />
-              <span>Unshield to Public USDC</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setUnshieldOpen(true)}
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-5 text-sm font-semibold text-cta-text transition-colors hover:bg-cta-hover"
+          >
+            <ArrowDownToLine className="h-4 w-4" />
+            <span>Unshield to Public USDC</span>
+          </button>
         </div>
       </section>
 
       {decryptError && (
-        <p className="rounded-lg border border-danger-text/30 bg-danger-bg px-4 py-2.5 text-xs text-danger-text">
-          {decryptError}
-        </p>
+        <p className="danger-badge rounded-lg px-4 py-2.5 text-xs">{decryptError}</p>
       )}
 
       {/* My Sealed Payslips Table */}
@@ -197,7 +192,7 @@ export default function EmployeePage() {
             <select
               value={selectedOrgId?.toString() ?? ""}
               onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
-              className="h-8 rounded-lg border border-line bg-muted-surface px-2.5 text-xs text-ink"
+              className="h-8 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink"
             >
               {employeeOrgIds.map((id) => (
                 <option key={id.toString()} value={id.toString()}>
@@ -208,23 +203,23 @@ export default function EmployeePage() {
           )}
         </div>
 
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-line">
           <table className="w-full text-left text-sm">
-            <thead>
+            <thead className="bg-muted-surface">
               <tr className="border-b border-line text-xs font-medium uppercase tracking-wider text-ink-muted">
-                <th className="py-3 pr-4">Period</th>
-                <th className="py-3 pr-4">Date</th>
-                <th className="py-3 pr-4">Organization</th>
-                <th className="py-3 pr-4">Net Pay</th>
-                <th className="py-3 pr-4 text-right">Action</th>
-                <th className="py-3 text-right">Tx / BscScan</th>
+                <th className="px-4 py-3">Period</th>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Organization</th>
+                <th className="px-4 py-3">Net Pay</th>
+                <th className="px-4 py-3 text-right">Action</th>
+                <th className="px-4 py-3 text-right">Tx / BscScan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {isLive ? (
                 livePayslips.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-xs text-ink-muted">
+                    <td colSpan={6} className="px-4 py-10 text-center text-xs text-ink-muted">
                       No sealed payslips recorded yet for this wallet on BSC Testnet.
                     </td>
                   </tr>
@@ -234,15 +229,15 @@ export default function EmployeePage() {
                     const unsealed = net !== undefined;
                     const busy = pendingKey === slip.net;
                     return (
-                      <tr key={slip.periodId.toString()} className="hover:bg-elevated/35">
-                        <td className="py-3.5 pr-4 font-medium text-ink">
+                      <tr key={slip.periodId.toString()} className="hover:bg-elevated">
+                        <td className="px-4 py-3.5 font-medium text-ink">
                           Period #{slip.periodId.toString()}
                         </td>
-                        <td className="py-3.5 pr-4 text-xs text-ink-secondary">
+                        <td className="px-4 py-3.5 text-xs text-ink-secondary">
                           {formatTimestamp(slip.timestamp)}
                         </td>
-                        <td className="py-3.5 pr-4 text-xs text-ink-secondary">{orgName}</td>
-                        <td className="py-3.5 pr-4">
+                        <td className="px-4 py-3.5 text-xs text-ink-secondary">{orgName}</td>
+                        <td className="px-4 py-3.5">
                           {unsealed ? (
                             <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
                               <LockOpen className="h-3 w-3" />${formatUsdc(net)} cUSDC
@@ -257,7 +252,7 @@ export default function EmployeePage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 pr-4 text-right">
+                        <td className="px-4 py-3.5 text-right">
                           <button
                             type="button"
                             disabled={busy}
@@ -272,18 +267,22 @@ export default function EmployeePage() {
                                 slip.net,
                               )
                             }
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gold/40 bg-gold-tint px-3 text-xs font-medium text-gold hover:bg-gold hover:text-on-gold"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface"
                           >
-                            {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Eye className="h-3 w-3" />}
+                            {busy ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Eye className="h-3 w-3" />
+                            )}
                             <span>{unsealed ? "Re-seal" : "Unseal"}</span>
                           </button>
                         </td>
-                        <td className="py-3.5 text-right">
+                        <td className="px-4 py-3.5 text-right">
                           <a
                             href={bscScanAddressUrl(PAYROLL_ADDR)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-gold"
+                            className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-ink"
                           >
                             <span>BscScan</span>
                             <ExternalLink className="h-3 w-3" />
@@ -298,13 +297,13 @@ export default function EmployeePage() {
                   const revealed = Boolean(demoRevealed[slip.id]);
                   const busy = demoDecryptingId === slip.id;
                   return (
-                    <tr key={slip.id} className="transition-colors hover:bg-elevated/35">
-                      <td className="py-3.5 pr-4 font-medium text-ink">{slip.periodLabel}</td>
-                      <td className="py-3.5 pr-4 text-xs text-ink-secondary">{slip.date}</td>
-                      <td className="py-3.5 pr-4 text-xs text-ink-secondary">
+                    <tr key={slip.id} className="transition-colors hover:bg-elevated">
+                      <td className="px-4 py-3.5 font-medium text-ink">{slip.periodLabel}</td>
+                      <td className="px-4 py-3.5 text-xs text-ink-secondary">{slip.date}</td>
+                      <td className="px-4 py-3.5 text-xs text-ink-secondary">
                         {slip.organization}
                       </td>
-                      <td className="py-3.5 pr-4">
+                      <td className="px-4 py-3.5">
                         {busy ? (
                           <span className="pending-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px]">
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -324,33 +323,32 @@ export default function EmployeePage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 pr-4 text-right">
+                      <td className="px-4 py-3.5 text-right">
                         <button
                           type="button"
                           onClick={() => toggleDemoPayslip(slip.id)}
                           disabled={busy}
-                          className={
-                            revealed
-                              ? "inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-ink-secondary hover:text-ink"
-                              : "inline-flex h-8 items-center gap-1.5 rounded-lg border border-gold/45 bg-gold-tint px-3.5 text-xs font-medium text-gold transition-colors hover:bg-gold hover:text-on-gold"
-                          }
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
                         >
                           {revealed ? (
                             <>
-                              <EyeOff className="h-3 w-3" />
+                              <EyeOff className="h-3 w-3 text-ink-secondary" />
                               <span>Hide</span>
                             </>
                           ) : (
-                            <span>Unseal</span>
+                            <>
+                              <Eye className="h-3 w-3 text-ink-secondary" />
+                              <span>Unseal</span>
+                            </>
                           )}
                         </button>
                       </td>
-                      <td className="py-3.5 text-right">
+                      <td className="px-4 py-3.5 text-right">
                         <a
                           href={bscScanTxUrl(slip.txHash)}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-gold"
+                          className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-ink"
                         >
                           <span>BscScan</span>
                           <ExternalLink className="h-3 w-3" />

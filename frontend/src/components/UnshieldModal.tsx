@@ -34,7 +34,12 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
   const [finalizeTxHash, setFinalizeTxHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const busy = isPending || isResuming || step === "submitting" || step === "awaiting_proof" || step === "finalizing";
+  const busy =
+    isPending ||
+    isResuming ||
+    step === "submitting" ||
+    step === "awaiting_proof" ||
+    step === "finalizing";
   const parsedPreview = parseUsdc(amountInput);
 
   const resetAndClose = () => {
@@ -54,7 +59,6 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
       return;
     }
 
-    // Clean interactive simulation when running preview mode without deployed SlipSealPayroll
     if (demoMode && !IS_PAYROLL_DEPLOYED) {
       setStep("submitting");
       window.setTimeout(() => {
@@ -143,7 +147,7 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-xs"
         >
           <motion.div
             layout
@@ -151,9 +155,8 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ type: "spring", stiffness: 360, damping: 32 }}
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-line-strong bg-surface p-6"
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm"
           >
-            {/* Header */}
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold text-ink">Unshield to Public USDC</h2>
@@ -165,14 +168,14 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
                 type="button"
                 onClick={resetAndClose}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-ink-muted hover:bg-elevated hover:text-ink"
+                className="rounded-lg p-1.5 text-ink-muted hover:bg-muted-surface hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Conversion Amount Box (matches 03-employee-vault-unshield-modal.jpg) */}
-            <div className="mt-5 rounded-xl border border-line bg-muted-surface p-4">
+            {/* Conversion Amount Box */}
+            <div className="mt-5 rounded-xl border border-line bg-elevated p-4">
               <label
                 htmlFor="unshield-amount"
                 className="text-[11px] font-medium uppercase tracking-wider text-ink-muted"
@@ -188,11 +191,11 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
                   onChange={(e) => setAmountInput(e.target.value)}
                   disabled={busy || step === "done"}
                   placeholder="1500"
-                  className="w-32 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-base font-medium tabular-nums text-ink outline-none focus:border-gold disabled:opacity-70"
+                  className="w-32 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-base font-medium tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-70"
                 />
                 <span className="font-mono text-sm text-ink-secondary">cUSDC</span>
                 <span className="text-ink-muted">→</span>
-                <span className="font-mono text-sm font-medium tabular-nums text-ink">
+                <span className="font-mono text-sm font-semibold tabular-nums text-ink">
                   {parsedPreview ? formatUsdc(parsedPreview) : "0.00"} USDCMock
                 </span>
                 <span className="font-mono text-xs text-ink-muted">(1:1)</span>
@@ -201,8 +204,8 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
 
             {/* Pending unwrap recovery */}
             {!demoMode && pendingUnshield && step === "idle" && (
-              <div className="mt-4 rounded-xl border border-pending-text/30 bg-pending-bg p-3.5">
-                <p className="text-xs font-semibold text-pending-text">Pending unwrap detected</p>
+              <div className="pending-badge mt-4 rounded-xl p-3.5">
+                <p className="text-xs font-semibold">Pending unwrap detected</p>
                 <p className="mt-0.5 text-xs text-ink-secondary">
                   Resume step 2 to complete your interrupted USDCMock withdrawal.
                 </p>
@@ -210,7 +213,7 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
                   type="button"
                   onClick={handleResume}
                   disabled={busy}
-                  className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg bg-pending-text px-3 text-xs font-semibold text-canvas"
+                  className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg bg-pending-text px-3 text-xs font-semibold text-white"
                 >
                   <RefreshCw className={cn("h-3.5 w-3.5", isResuming && "animate-spin")} />
                   <span>Resume Finalization</span>
@@ -218,14 +221,13 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
               </div>
             )}
 
-            {/* Vertical 2-Step Progress Stepper */}
+            {/* Vertical 2-Step Stepper */}
             <div className="relative mt-5 space-y-5 pl-1">
-              {/* Vertical connector line */}
               <div
                 aria-hidden="true"
                 className={cn(
                   "absolute left-[17px] top-6 h-10 w-[2px] transition-colors",
-                  step1Done ? "bg-emerald-500/60" : "bg-line-strong",
+                  step1Done ? "bg-emerald-beam" : "bg-line",
                 )}
               />
 
@@ -235,7 +237,7 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
                   className={cn(
                     "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors",
                     step1Done
-                      ? "border-emerald-400 bg-emerald-500 text-canvas"
+                      ? "border-emerald-accent bg-emerald-accent text-white"
                       : step === "submitting"
                         ? "border-pending-text bg-pending-bg text-pending-text"
                         : "border-line-strong bg-muted-surface text-ink-muted",
@@ -274,7 +276,7 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
                   className={cn(
                     "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors",
                     step2Done
-                      ? "border-emerald-400 bg-emerald-500 text-canvas"
+                      ? "border-emerald-accent bg-emerald-accent text-white"
                       : step2Active
                         ? "border-pending-text bg-pending-bg text-pending-text"
                         : "border-line-strong bg-muted-surface text-ink-muted",
@@ -316,7 +318,7 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
                       href={bscScanTxUrl(finalizeTxHash)}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-unsealed-text hover:underline"
+                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-emerald-accent hover:underline"
                     >
                       <span>View on BscScan</span>
                       <ExternalLink className="h-3 w-3" />
@@ -330,18 +332,13 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
               FHE decryption proof is validated by decentralized threshold key-shares.
             </p>
 
-            {error && (
-              <p className="mt-3 rounded-lg border border-danger-text/30 bg-danger-bg px-3 py-2 text-xs text-danger-text">
-                {error}
-              </p>
-            )}
+            {error && <p className="danger-badge mt-3 rounded-lg px-3 py-2 text-xs">{error}</p>}
 
-            {/* Footer */}
             <div className="mt-5 flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="h-10 rounded-lg border border-line-strong bg-elevated px-4 text-xs font-medium text-ink-secondary hover:text-ink"
+                className="h-10 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface"
               >
                 {step === "done" ? "Close" : "Cancel"}
               </button>
@@ -350,7 +347,7 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
                 <button
                   type="button"
                   onClick={resetAndClose}
-                  className="h-10 rounded-lg bg-gold px-5 text-xs font-semibold text-on-gold hover:bg-gold-hover"
+                  className="h-10 rounded-lg bg-cta px-5 text-xs font-semibold text-cta-text hover:bg-cta-hover"
                 >
                   Done
                 </button>
@@ -362,14 +359,12 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
                     className={cn(
                       "inline-flex h-10 items-center gap-2 rounded-lg px-5 text-xs font-semibold transition-colors",
                       busy
-                        ? "border border-gold/30 bg-gold-tint text-gold"
-                        : "bg-gold text-on-gold hover:bg-gold-hover",
+                        ? "pending-badge cursor-wait"
+                        : "bg-cta text-cta-text hover:bg-cta-hover",
                     )}
                   >
                     {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    <span>
-                      {busy ? "Processing FHE Proof…" : "Start Unshield"}
-                    </span>
+                    <span>{busy ? "Processing FHE Proof…" : "Start Unshield"}</span>
                   </button>
                 </form>
               )}

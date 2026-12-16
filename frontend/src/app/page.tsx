@@ -116,18 +116,23 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-12">
-      {/* Centered Hero (matches 01-landing-explorer-comparison.jpg) */}
+      {/* Centered Hero */}
       <section className="pt-4 text-center sm:pt-8">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto max-w-3xl"
         >
-          <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl lg:text-[56px] lg:leading-[1.08]">
+          <span className="unsealed-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium">
+            <Lock className="h-3 w-3" />
+            <span>Powered by Zama FHEVM on BNB Smart Chain</span>
+          </span>
+
+          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
             Confidential Web3 Payroll.
             <br />
-            Sealed on BNB Chain.
+            Sealed on <span className="text-emerald-accent">BNB Chain</span>.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base">
             End-to-end encrypted salary disbursements with zero-leakage on-chain verification.
@@ -142,19 +147,19 @@ export default function OverviewPage() {
             </Link>
             <Link
               href="/employee"
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-line-strong bg-surface/80 px-5 text-sm font-medium text-ink transition-colors hover:border-gold/50 hover:text-gold"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-5 text-sm font-medium text-ink transition-colors hover:bg-muted-surface"
             >
-              <FileCheck2 className="h-4 w-4" />
+              <FileCheck2 className="h-4 w-4 text-ink-secondary" />
               <span>View My Payslip</span>
             </Link>
           </div>
         </motion.div>
 
-        {/* Interactive Explorer Comparison Card with BorderBeam */}
+        {/* Interactive Explorer Comparison Card */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.44, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto mt-12 max-w-4xl text-left"
         >
           <ExplorerComparisonCard
@@ -172,18 +177,18 @@ export default function OverviewPage() {
           />
         </motion.div>
 
-        {/* Compact Protocol Strip */}
+        {/* Compact Capability Pills */}
         <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2.5 text-xs text-ink-secondary">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-3 py-1.5">
-            <Shield className="h-3.5 w-3.5 text-ink-muted" />
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5">
+            <Shield className="h-3.5 w-3.5 text-emerald-accent" />
             <span>Zama FHEVM Encrypted</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-3 py-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5">
             <Lock className="h-3.5 w-3.5 text-ink-muted" />
             <span>On-Chain ACL Proofs</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-3 py-1.5">
-            <Layers className="h-3.5 w-3.5 text-gold" />
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5">
+            <Layers className="h-3.5 w-3.5 text-ink-muted" />
             <span>BNB Chain Ecosystem</span>
           </span>
         </div>
@@ -194,7 +199,7 @@ export default function OverviewPage() {
         <ol className="grid gap-4 md:grid-cols-3">
           <li className="rounded-xl border border-line bg-surface p-5">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gold-tint font-mono text-xs font-semibold text-gold">
+              <span className="unsealed-badge inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-semibold">
                 1
               </span>
               <h2 className="text-sm font-semibold text-ink">Shield Treasury</h2>
@@ -206,7 +211,7 @@ export default function OverviewPage() {
           </li>
           <li className="rounded-xl border border-line bg-surface p-5">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gold-tint font-mono text-xs font-semibold text-gold">
+              <span className="unsealed-badge inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-semibold">
                 2
               </span>
               <h2 className="text-sm font-semibold text-ink">Run Sealed Payroll</h2>
@@ -218,7 +223,7 @@ export default function OverviewPage() {
           </li>
           <li className="rounded-xl border border-line bg-surface p-5">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gold-tint font-mono text-xs font-semibold text-gold">
+              <span className="unsealed-badge inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-semibold">
                 3
               </span>
               <h2 className="text-sm font-semibold text-ink">Unseal &amp; Selective Audit</h2>
@@ -247,7 +252,9 @@ export default function OverviewPage() {
         <div className="rounded-xl border border-line bg-surface p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h3 className="text-base font-medium text-ink">Testnet wallet &amp; token controls</h3>
+              <h3 className="text-base font-semibold text-ink">
+                Testnet wallet &amp; token controls
+              </h3>
               <p className="mt-1 text-xs text-ink-secondary">
                 {IS_PAYROLL_DEPLOYED
                   ? "Connected to live SlipSealPayroll on BSC Testnet (Chain ID 97)."
@@ -259,19 +266,19 @@ export default function OverviewPage() {
                 type="button"
                 onClick={handleMintUsdc}
                 disabled={!isConnected || minting}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-ink hover:border-gold/50 hover:text-gold disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface disabled:opacity-50"
               >
                 {minting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Droplets className="h-3.5 w-3.5 text-gold" />
+                  <Droplets className="h-3.5 w-3.5 text-emerald-accent" />
                 )}
                 <span>{minting ? "Minting…" : "Mint 10,000 USDCMock"}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShieldOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gold px-3.5 text-xs font-semibold text-on-gold hover:bg-gold-hover"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-cta px-3.5 text-xs font-semibold text-cta-text hover:bg-cta-hover"
               >
                 <Shield className="h-3.5 w-3.5" />
                 <span>Shield</span>
@@ -279,29 +286,27 @@ export default function OverviewPage() {
               <button
                 type="button"
                 onClick={() => setUnshieldOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-ink hover:border-gold/50 hover:text-gold"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface"
               >
-                <ArrowDownToLine className="h-3.5 w-3.5" />
+                <ArrowDownToLine className="h-3.5 w-3.5 text-ink-secondary" />
                 <span>Unshield</span>
               </button>
             </div>
           </div>
 
           {mintError && (
-            <p className="mt-3 rounded-lg border border-danger-text/30 bg-danger-bg px-3 py-2 text-xs text-danger-text">
-              {mintError}
-            </p>
+            <p className="danger-badge mt-3 rounded-lg px-3 py-2 text-xs">{mintError}</p>
           )}
 
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-line bg-muted-surface p-3.5">
+            <div className="rounded-lg border border-line bg-elevated p-3.5">
               <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-ink-muted">
                 <span>Gas (tBNB)</span>
                 <a
                   href={TBNB_FAUCET_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-gold hover:underline"
+                  className="inline-flex items-center gap-1 text-emerald-accent hover:underline"
                 >
                   <span>Faucet</span>
                   <ExternalLink className="h-2.5 w-2.5" />
@@ -317,14 +322,14 @@ export default function OverviewPage() {
               </p>
             </div>
 
-            <div className="rounded-lg border border-line bg-muted-surface p-3.5">
+            <div className="rounded-lg border border-line bg-elevated p-3.5">
               <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-ink-muted">
                 <span>Public USDCMock</span>
                 <a
                   href={bscScanAddressUrl(ADDRESSES.usdcMock)}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-ink-muted hover:text-gold"
+                  className="text-ink-muted hover:text-ink"
                 >
                   <ExternalLink className="h-3 w-3" />
                 </a>
@@ -335,7 +340,7 @@ export default function OverviewPage() {
               </p>
             </div>
 
-            <div className="rounded-lg border border-line bg-muted-surface p-3.5">
+            <div className="rounded-lg border border-line bg-elevated p-3.5">
               <p className="text-[11px] uppercase tracking-wider text-ink-muted">
                 Confidential cUSDC
               </p>
@@ -361,10 +366,10 @@ export default function OverviewPage() {
         <div className="grid gap-4 md:grid-cols-3">
           <Link
             href="/employer"
-            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-gold/40 hover:bg-elevated/60"
+            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-elevated"
           >
-            <Building2 className="h-5 w-5 text-gold" />
-            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-gold">
+            <Building2 className="h-5 w-5 text-ink" />
+            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-emerald-accent">
               Employer Console
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
@@ -374,10 +379,10 @@ export default function OverviewPage() {
 
           <Link
             href="/employee"
-            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-gold/40 hover:bg-elevated/60"
+            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-elevated"
           >
-            <FileCheck2 className="h-5 w-5 text-unsealed-text" />
-            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-gold">
+            <FileCheck2 className="h-5 w-5 text-emerald-accent" />
+            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-emerald-accent">
               Employee Vault
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
@@ -387,10 +392,10 @@ export default function OverviewPage() {
 
           <Link
             href="/auditor"
-            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-gold/40 hover:bg-elevated/60"
+            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-elevated"
           >
             <ShieldCheck className="h-5 w-5 text-pending-text" />
-            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-gold">
+            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-emerald-accent">
               Auditor View
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-secondary">

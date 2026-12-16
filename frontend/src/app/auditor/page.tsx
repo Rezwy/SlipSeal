@@ -134,7 +134,6 @@ export default function AuditorPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-xs text-ink-muted">/auditor</p>
@@ -143,7 +142,7 @@ export default function AuditorPage() {
           </h2>
         </div>
         {!isLive && (
-          <span className="rounded-full border border-gold/25 bg-gold-tint px-3 py-1 text-xs font-medium text-gold">
+          <span className="unsealed-badge rounded-full px-3 py-1 text-xs font-medium">
             Interactive Preview
           </span>
         )}
@@ -196,7 +195,7 @@ export default function AuditorPage() {
             <select
               value={selectedOrgId?.toString() ?? ""}
               onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
-              className="h-9 rounded-lg border border-line bg-muted-surface px-3 text-xs text-ink"
+              className="h-9 rounded-lg border border-line bg-surface px-3 text-xs text-ink"
             >
               {auditorOrgIds.map((id) => (
                 <option key={id.toString()} value={id.toString()}>
@@ -207,38 +206,38 @@ export default function AuditorPage() {
           )}
         </div>
 
-        <div className="mt-5 overflow-x-auto">
+        <div className="mt-5 overflow-x-auto rounded-lg border border-line">
           <table className="w-full text-left text-sm">
-            <thead>
+            <thead className="bg-muted-surface">
               <tr className="border-b border-line text-xs font-medium uppercase tracking-wider text-ink-muted">
-                <th className="py-3 pr-4">Period</th>
-                <th className="py-3 pr-4">Total Recipients (Public)</th>
-                <th className="py-3 pr-4">Executed</th>
-                <th className="py-3 pr-4">Total Payroll Outflow</th>
-                <th className="py-3 text-right">Explorer</th>
+                <th className="px-4 py-3">Period</th>
+                <th className="px-4 py-3">Total Recipients (Public)</th>
+                <th className="px-4 py-3">Executed</th>
+                <th className="px-4 py-3">Total Payroll Outflow</th>
+                <th className="px-4 py-3 text-right">Explorer</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {isLive ? (
                 livePeriods.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-xs text-ink-muted">
+                    <td colSpan={5} className="px-4 py-10 text-center text-xs text-ink-muted">
                       No payroll periods found for this auditor wallet yet.
                     </td>
                   </tr>
                 ) : (
                   livePeriods.map((p) => (
-                    <tr key={p.periodId.toString()} className="hover:bg-elevated/35">
-                      <td className="py-3.5 pr-4 font-medium text-ink">
+                    <tr key={p.periodId.toString()} className="hover:bg-elevated">
+                      <td className="px-4 py-3.5 font-medium text-ink">
                         #{p.periodId.toString()} {p.label}
                       </td>
-                      <td className="py-3.5 pr-4 font-mono text-xs tabular-nums text-ink-secondary">
+                      <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-ink-secondary">
                         {p.recipientCount.toString()}
                       </td>
-                      <td className="py-3.5 pr-4 text-xs text-ink-secondary">
+                      <td className="px-4 py-3.5 text-xs text-ink-secondary">
                         {formatTimestamp(p.timestamp)}
                       </td>
-                      <td className="py-3.5 pr-4">
+                      <td className="px-4 py-3.5">
                         <SealedValue
                           handle={p.totalHandle}
                           contractAddress={PAYROLL_ADDR}
@@ -247,7 +246,7 @@ export default function AuditorPage() {
                           buttonLabel="Verify Period Total"
                         />
                       </td>
-                      <td className="py-3.5 text-right font-mono text-xs text-ink-muted">
+                      <td className="px-4 py-3.5 text-right font-mono text-xs text-ink-muted">
                         {shortHex(p.totalHandle, 6, 4)}
                       </td>
                     </tr>
@@ -255,15 +254,15 @@ export default function AuditorPage() {
                 )
               ) : (
                 demo.periods.map((p) => (
-                  <tr key={p.id} className="hover:bg-elevated/35">
-                    <td className="py-3.5 pr-4 font-medium text-ink">
+                  <tr key={p.id} className="hover:bg-elevated">
+                    <td className="px-4 py-3.5 font-medium text-ink">
                       #{p.id} {p.label}
                     </td>
-                    <td className="py-3.5 pr-4 font-mono text-xs tabular-nums text-ink-secondary">
+                    <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-ink-secondary">
                       {p.recipientCount}
                     </td>
-                    <td className="py-3.5 pr-4 text-xs text-ink-secondary">{p.date}</td>
-                    <td className="py-3.5 pr-4">
+                    <td className="px-4 py-3.5 text-xs text-ink-secondary">{p.date}</td>
+                    <td className="px-4 py-3.5">
                       <SealedValue
                         handle={p.totalHandle}
                         demoValue={p.totalAmount}
@@ -272,12 +271,12 @@ export default function AuditorPage() {
                         buttonLabel="Verify Period Total"
                       />
                     </td>
-                    <td className="py-3.5 text-right">
+                    <td className="px-4 py-3.5 text-right">
                       <a
                         href={bscScanTxUrl(p.txHash)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-gold"
+                        className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-ink"
                       >
                         <span>BscScan</span>
                         <ExternalLink className="h-3 w-3" />
@@ -312,7 +311,7 @@ export default function AuditorPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {PRIVACY_MATRIX.map((row) => (
-                <tr key={row.data} className="hover:bg-elevated/35">
+                <tr key={row.data} className="hover:bg-elevated">
                   <td className="px-4 py-3 font-medium text-ink">{row.data}</td>
                   <td className="px-4 py-3 font-mono text-ink-secondary">{row.onChain}</td>
                   <td className="px-4 py-3">
@@ -330,7 +329,7 @@ export default function AuditorPage() {
                     <span
                       className={
                         row.employee === "Denied"
-                          ? "rounded-full border border-danger-text/25 bg-danger-bg px-2 py-0.5 text-[11px] text-danger-text"
+                          ? "danger-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
                           : row.employee === "Own only"
                             ? "unsealed-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
                             : "sealed-badge rounded-full px-2 py-0.5 text-[11px]"
@@ -343,7 +342,7 @@ export default function AuditorPage() {
                     <span
                       className={
                         row.auditor === "Denied"
-                          ? "rounded-full border border-danger-text/25 bg-danger-bg px-2 py-0.5 text-[11px] text-danger-text"
+                          ? "danger-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
                           : row.auditor === "Active period"
                             ? "pending-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
                             : "sealed-badge rounded-full px-2 py-0.5 text-[11px]"

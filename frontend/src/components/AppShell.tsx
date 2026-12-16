@@ -45,7 +45,7 @@ const NAV_ITEMS = [
   { href: "/auditor", label: "Auditor View", roleLabel: "Selective Auditor", icon: ShieldCheck },
 ] as const;
 
-export function SealShieldMark({ size = 30 }: { size?: number }) {
+export function SealShieldMark({ size = 28 }: { size?: number }) {
   return (
     <svg
       width={size}
@@ -57,16 +57,16 @@ export function SealShieldMark({ size = 30 }: { size?: number }) {
     >
       <path
         d="M16 3L27 7.5V15.5C27 22.1 22.3 27.6 16 29.5C9.7 27.6 5 22.1 5 15.5V7.5L16 3Z"
-        fill="#F0B90B"
+        fill="#09090B"
       />
-      <rect x="12.2" y="14.5" width="7.6" height="6.2" rx="1.2" fill="#0B0F17" />
+      <rect x="12.2" y="14.5" width="7.6" height="6.2" rx="1.2" fill="#FFFFFF" />
       <path
         d="M13.6 14.5V12.8C13.6 11.4745 14.6745 10.4 16 10.4C17.3255 10.4 18.4 11.4745 18.4 12.8V14.5"
-        stroke="#0B0F17"
+        stroke="#FFFFFF"
         strokeWidth="1.9"
         strokeLinecap="round"
       />
-      <circle cx="16" cy="17.6" r="1" fill="#F0B90B" />
+      <circle cx="16" cy="17.6" r="1.15" fill="#10B981" />
     </svg>
   );
 }
@@ -111,101 +111,102 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const walletControl = isConnected && address ? (
-    <div className="relative">
+  const walletControl =
+    isConnected && address ? (
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setWalletMenuOpen((o) => !o)}
+          className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
+        >
+          <Wallet className="h-3.5 w-3.5 text-ink-secondary" />
+          <span className="font-mono">{shortHex(address, 6, 4)}</span>
+        </button>
+
+        {walletMenuOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-10"
+              onClick={() => setWalletMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-line bg-surface p-2 shadow-sm">
+              <div className="border-b border-line px-2.5 pb-2.5 pt-1.5">
+                <p className="text-[11px] uppercase tracking-wider text-ink-muted">Connected</p>
+                <p className="mt-1 font-mono text-xs font-medium text-ink">
+                  {shortHex(address, 8, 6)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="mt-1 flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-muted-surface hover:text-ink"
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-accent" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                <span>{copied ? "Copied address" : "Copy address"}</span>
+              </button>
+              <a
+                href={bscScanAddressUrl(address)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-muted-surface hover:text-ink"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>View on BscScan</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  clearAll();
+                  setWalletMenuOpen(false);
+                }}
+                className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-muted-surface hover:text-ink"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                <span>Clear local decrypts</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearAll();
+                  disconnect();
+                  setWalletMenuOpen(false);
+                }}
+                className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-danger-text hover:bg-danger-bg"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Disconnect</span>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    ) : (
       <button
         type="button"
-        onClick={() => setWalletMenuOpen((o) => !o)}
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-elevated"
+        onClick={handleConnect}
+        disabled={isConnecting}
+        className={cn(
+          "inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-colors disabled:opacity-60",
+          isLanding
+            ? "border border-line bg-surface text-ink hover:bg-muted-surface"
+            : "bg-cta text-cta-text hover:bg-cta-hover",
+        )}
       >
-        <Wallet className="h-3.5 w-3.5 text-ink-secondary" />
-        <span className="font-mono">{shortHex(address, 6, 4)}</span>
+        <Wallet className="h-3.5 w-3.5" />
+        <span>{isConnecting ? "Connecting…" : "Connect Wallet"}</span>
       </button>
+    );
 
-      {walletMenuOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-10"
-            onClick={() => setWalletMenuOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-line-strong bg-elevated p-2">
-            <div className="border-b border-line px-2.5 pb-2.5 pt-1.5">
-              <p className="text-[11px] uppercase tracking-wider text-ink-muted">Connected</p>
-              <p className="mt-1 font-mono text-xs font-medium text-ink">
-                {shortHex(address, 8, 6)}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="mt-1 flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-surface hover:text-ink"
-            >
-              {copied ? (
-                <Check className="h-3.5 w-3.5 text-unsealed-text" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" />
-              )}
-              <span>{copied ? "Copied address" : "Copy address"}</span>
-            </button>
-            <a
-              href={bscScanAddressUrl(address)}
-              target="_blank"
-              rel="noreferrer"
-              className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-surface hover:text-ink"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span>View on BscScan</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => {
-                clearAll();
-                setWalletMenuOpen(false);
-              }}
-              className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-surface hover:text-ink"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span>Clear local decrypts</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                clearAll();
-                disconnect();
-                setWalletMenuOpen(false);
-              }}
-              className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-danger-text hover:bg-danger-bg"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Disconnect</span>
-            </button>
-          </div>
-        </>
-      )}
-    </div>
-  ) : (
-    <button
-      type="button"
-      onClick={handleConnect}
-      disabled={isConnecting}
-      className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-colors disabled:opacity-60",
-        isLanding
-          ? "border border-line-strong bg-surface text-ink hover:border-gold/50 hover:text-gold"
-          : "bg-gold font-semibold text-on-gold hover:bg-gold-hover",
-      )}
-    >
-      <Wallet className="h-3.5 w-3.5" />
-      <span>{isConnecting ? "Connecting…" : "Connect Wallet"}</span>
-    </button>
-  );
-
-  // Full-bleed Landing Layout (matches 01-landing-explorer-comparison.jpg)
+  // Full-bleed Landing Layout (Solid Pure White + subtle hairline grid)
   if (isLanding) {
     return (
-      <div className="obsidian-grid min-h-screen text-ink">
-        <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-md">
+      <div className="light-grid min-h-screen text-ink">
+        <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-8">
               <Link href="/" className="flex items-center gap-2.5">
@@ -232,14 +233,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => switchChain({ chainId: BSC_TESTNET_CHAIN_ID })}
                   disabled={isSwitching}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-danger-text/30 bg-danger-bg px-3 text-xs font-medium text-danger-text"
+                  className="danger-badge inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   <span>{isSwitching ? "Switching…" : "Switch Network"}</span>
                 </button>
               ) : (
-                <span className="hidden h-9 items-center gap-2 rounded-full border border-gold/30 bg-gold-tint px-3.5 text-xs font-medium text-gold sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                <span className="unsealed-badge hidden h-9 items-center gap-2 rounded-full px-3.5 text-xs font-medium sm:inline-flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-beam" />
                   <span>BSC Testnet · 97</span>
                 </span>
               )}
@@ -256,19 +257,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Dashboard App Shell (240px sidebar, matches 02-employer-console.jpg & 03-employee-vault-unshield-modal.jpg)
+  // Dashboard App Shell (240px sidebar #FAFAFA / #F4F4F5)
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-muted-surface">
+    <div className="flex h-full flex-col justify-between bg-elevated">
       <div>
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-3 px-5 py-5"
         >
-          <SealShieldMark size={30} />
+          <SealShieldMark size={28} />
           <div className="leading-tight">
             <p className="text-base font-semibold tracking-tight text-ink">SlipSeal</p>
-            <p className="text-[11px] text-ink-muted">Institutional Vault</p>
+            <p className="text-[11px] text-ink-muted">Confidential Treasury</p>
           </div>
         </Link>
 
@@ -281,14 +282,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+                  "flex h-10 items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors",
                   active
-                    ? "border border-gold/25 bg-gold-tint text-gold shadow-[inset_2px_0_0_#F0B90B]"
-                    : "border border-transparent text-ink-secondary hover:bg-elevated hover:text-ink",
+                    ? "border border-line bg-surface text-ink shadow-[inset_2.5px_0_0_#059669]"
+                    : "border border-transparent text-ink-secondary hover:bg-muted-surface hover:text-ink",
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{label}</span>
+                <span className="flex items-center gap-3">
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      active ? "text-emerald-accent" : "text-ink-muted",
+                    )}
+                  />
+                  <span>{label}</span>
+                </span>
+                {active && <span className="h-1.5 w-1.5 rounded-full bg-emerald-beam" />}
               </Link>
             );
           })}
@@ -301,7 +310,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href={bscScanAddressUrl(ADDRESSES.cusdcMock)}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between rounded-md px-2 py-1 hover:bg-surface hover:text-gold"
+            className="flex items-center justify-between rounded-md px-2 py-1 hover:bg-muted-surface hover:text-ink"
           >
             <span className="font-mono">cUSDCMock</span>
             <ExternalLink className="h-3 w-3" />
@@ -311,7 +320,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={bscScanAddressUrl(ADDRESSES.payroll)}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between rounded-md px-2 py-1 hover:bg-surface hover:text-gold"
+              className="flex items-center justify-between rounded-md px-2 py-1 hover:bg-muted-surface hover:text-ink"
             >
               <span className="font-mono">SlipSealPayroll</span>
               <ExternalLink className="h-3 w-3" />
@@ -320,12 +329,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex items-center gap-2.5 rounded-lg border border-line bg-surface px-3 py-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-tint font-mono text-[11px] font-semibold text-gold">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cta font-mono text-[11px] font-semibold text-cta-text">
             {activeItem.label.slice(0, 1)}
           </span>
           <div className="min-w-0 leading-tight">
             <p className="truncate text-xs font-medium text-ink">{activeItem.roleLabel}</p>
-            <p className="text-[11px] text-unsealed-text">In-memory decrypt</p>
+            <p className="text-[11px] text-emerald-accent">In-memory decrypt</p>
           </div>
         </div>
       </div>
@@ -334,23 +343,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-muted-surface lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-elevated lg:block">
         {sidebarContent}
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-ink/25 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 border-r border-line bg-muted-surface">
+          <aside className="relative z-10 w-64 border-r border-line bg-elevated">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close menu"
-              className="absolute right-3 top-4 rounded-lg p-1.5 text-ink-secondary hover:bg-elevated hover:text-ink"
+              className="absolute right-3 top-4 rounded-lg p-1.5 text-ink-secondary hover:bg-muted-surface hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -360,13 +369,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex min-h-screen flex-col lg:pl-60">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-lg border border-line bg-surface p-2 text-ink-secondary hover:bg-elevated hover:text-ink lg:hidden"
+              className="rounded-lg border border-line bg-surface p-2 text-ink-secondary hover:bg-muted-surface hover:text-ink lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -385,21 +394,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => switchChain({ chainId: BSC_TESTNET_CHAIN_ID })}
                 disabled={isSwitching}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-danger-text/30 bg-danger-bg px-3 text-xs font-medium text-danger-text"
+                className="danger-badge inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium"
               >
                 <AlertTriangle className="h-3.5 w-3.5" />
                 <span>{isSwitching ? "Switching…" : "Switch Network"}</span>
               </button>
             ) : (
-              <span className="hidden h-9 items-center gap-2 rounded-full border border-unsealed-border bg-unsealed-bg px-3 text-xs font-medium text-unsealed-text sm:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-unsealed-text" />
-                <span>BSC Testnet (97)</span>
+              <span className="unsealed-badge hidden h-9 items-center gap-2 rounded-full px-3 text-xs font-medium sm:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-beam" />
+                <span>BSC Testnet · 97</span>
               </span>
             )}
 
             {isConnected && (
-              <span className="hidden h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 font-mono text-xs tabular-nums text-ink-secondary md:inline-flex">
-                <Fuel className="h-3.5 w-3.5 text-gold" />
+              <span className="hidden h-9 items-center gap-1.5 rounded-full border border-line bg-elevated px-3 font-mono text-xs tabular-nums text-ink-secondary md:inline-flex">
+                <Fuel className="h-3.5 w-3.5 text-emerald-accent" />
                 <span>
                   {bnbBalance ? (Number(bnbBalance.value) / 1e18).toFixed(4) : "0.0000"} tBNB
                 </span>
