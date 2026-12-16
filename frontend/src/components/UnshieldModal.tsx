@@ -18,7 +18,9 @@ interface UnshieldModalProps {
 
 export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) {
   const { mutateAsync: unshield, isPending } = useUnshield(ADDRESSES.cusdcMock);
-  const { mutateAsync: resumeUnshield, isPending: isResuming } = useResumeUnshield(ADDRESSES.cusdcMock);
+  const { mutateAsync: resumeUnshield, isPending: isResuming } = useResumeUnshield(
+    ADDRESSES.cusdcMock,
+  );
   const { data: pendingUnshield } = usePendingUnshield(ADDRESSES.cusdcMock);
   const { recordProof } = useSessionPrivacy();
 
@@ -99,27 +101,31 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
     }
   };
 
-  const step1Done = Boolean(unwrapTxHash) || step === "awaiting_proof" || step === "finalizing" || step === "done";
+  const step1Done =
+    Boolean(unwrapTxHash) || step === "awaiting_proof" || step === "finalizing" || step === "done";
   const step2Done = step === "done";
+  const step2Active = step === "awaiting_proof" || step === "finalizing";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lg">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-xl border border-line-strong bg-surface p-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-seal-soft text-seal">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gold/25 bg-gold-tint text-gold">
               <ArrowDownToLine className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-semibold text-ink">Unshield to public USDC</h2>
-              <p className="text-xs text-ink-muted">Two-step unwrap via Zama KMS decryption proof</p>
+              <h2 className="text-base font-semibold text-ink">Unshield to Public USDC</h2>
+              <p className="text-xs text-ink-secondary">
+                1:1 conversion via Zama KMS decryption proof
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={resetAndClose}
             aria-label="Close modal"
-            className="rounded-md p-1 text-ink-muted hover:bg-surface-subtle hover:text-ink"
+            className="rounded-lg p-1.5 text-ink-muted hover:bg-elevated hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -127,16 +133,17 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
 
         {/* Recovery banner if an earlier unwrap was interrupted */}
         {pendingUnshield && step === "idle" && (
-          <div className="mt-4 rounded-xl border border-brass-line bg-brass-soft/60 p-3.5">
-            <p className="text-xs font-semibold text-ink">Pending unwrap found</p>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              An earlier unwrap request is waiting for finalization. Resume step 2 to receive USDCMock.
+          <div className="mt-4 rounded-xl border border-pending-text/30 bg-pending-bg p-3.5">
+            <p className="text-xs font-semibold text-pending-text">Pending unwrap detected</p>
+            <p className="mt-0.5 text-xs text-ink-secondary">
+              An earlier unwrap request is waiting for finalization. Resume step 2 to receive your
+              USDCMock 1:1.
             </p>
             <button
               type="button"
               onClick={handleResume}
               disabled={busy}
-              className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-brass px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
+              className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg bg-pending-text px-3 text-xs font-semibold text-canvas hover:opacity-90 disabled:opacity-60"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", isResuming && "animate-spin")} />
               <span>Resume finalization</span>
@@ -144,41 +151,47 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
           </div>
         )}
 
-        {/* 2-Step Tracker */}
+        {/* 2-Step Visual Stepper */}
         <ol className="mt-5 space-y-2.5">
           <li
             className={cn(
               "rounded-xl border p-3.5",
-              step1Done ? "border-seal/30 bg-seal-soft/50" : step === "submitting" ? "border-brass-line bg-brass-soft/40" : "border-line bg-canvas",
+              step1Done
+                ? "border-unsealed-border bg-unsealed-bg"
+                : step === "submitting"
+                  ? "border-pending-text/30 bg-pending-bg"
+                  : "border-line bg-muted-surface",
             )}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 {step1Done ? (
-                  <CheckCircle2 className="h-4 w-4 text-seal" />
+                  <CheckCircle2 className="h-4 w-4 text-unsealed-text" />
                 ) : step === "submitting" ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-brass" />
+                  <Loader2 className="h-4 w-4 animate-spin text-pending-text" />
                 ) : (
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full border border-line-strong text-[10px] font-semibold text-ink-muted">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full border border-line-strong font-mono text-[10px] font-semibold text-ink-muted">
                     1
                   </span>
                 )}
-                <span className="text-xs font-semibold text-ink">Submit unwrap request</span>
+                <span className="text-xs font-semibold text-ink">
+                  Step 1 — Request Unwrap (<code className="font-mono text-[11px]">unwrap</code>)
+                </span>
               </div>
               {unwrapTxHash && (
                 <a
                   href={bscScanTxUrl(unwrapTxHash)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-seal hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-unsealed-text hover:underline"
                 >
-                  <span>Tx</span>
+                  <span>BscScan</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               )}
             </div>
-            <p className="mt-1 pl-6 text-xs text-ink-muted">
-              Burns encrypted cUSDCMock and emits an unwrap handle for KMS verification.
+            <p className="mt-1 pl-6 text-xs text-ink-secondary">
+              Waiting for wallet transaction confirmation to emit the unwrap request handle.
             </p>
           </li>
 
@@ -186,29 +199,25 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
             className={cn(
               "rounded-xl border p-3.5",
               step2Done
-                ? "border-seal/30 bg-seal-soft/50"
-                : step === "awaiting_proof" || step === "finalizing"
-                  ? "border-brass-line bg-brass-soft/40"
-                  : "border-line bg-canvas",
+                ? "border-unsealed-border bg-unsealed-bg"
+                : step2Active
+                  ? "border-pending-text/30 bg-pending-bg"
+                  : "border-line bg-muted-surface",
             )}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 {step2Done ? (
-                  <CheckCircle2 className="h-4 w-4 text-seal" />
-                ) : step === "awaiting_proof" || step === "finalizing" ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-brass" />
+                  <CheckCircle2 className="h-4 w-4 text-unsealed-text" />
+                ) : step2Active ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-pending-text" />
                 ) : (
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full border border-line-strong text-[10px] font-semibold text-ink-muted">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full border border-line-strong font-mono text-[10px] font-semibold text-ink-muted">
                     2
                   </span>
                 )}
                 <span className="text-xs font-semibold text-ink">
-                  {step === "awaiting_proof"
-                    ? "Waiting for KMS decryption proof…"
-                    : step === "finalizing"
-                      ? "Finalizing USDCMock payout…"
-                      : "Gateway decryption & finalize"}
+                  Step 2 — Gateway Decryption &amp; Finalize
                 </span>
               </div>
               {finalizeTxHash && (
@@ -216,15 +225,26 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
                   href={bscScanTxUrl(finalizeTxHash)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-seal hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-unsealed-text hover:underline"
                 >
-                  <span>Tx</span>
+                  <span>View on BscScan</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               )}
             </div>
-            <p className="mt-1 pl-6 text-xs text-ink-muted">
-              Verifies the cryptographic proof on-chain and transfers USDCMock 1:1 to your wallet.
+
+            {step2Active && (
+              <div className="mt-2 pl-6">
+                <span className="pending-badge inline-flex animate-pulse items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium">
+                  Verifying FHE decryption proof…
+                </span>
+              </div>
+            )}
+
+            <p className="mt-1 pl-6 text-xs text-ink-secondary">
+              {step2Done
+                ? "Public USDCMock transferred 1:1 to your wallet."
+                : "Calls finalizeUnwrap after Zama KMS verifies the public decryption proof."}
             </p>
           </li>
         </ol>
@@ -234,7 +254,7 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
             <button
               type="button"
               onClick={resetAndClose}
-              className="rounded-lg bg-seal px-4 py-2 text-xs font-medium text-white hover:bg-seal-hover"
+              className="h-10 rounded-lg bg-gold px-5 text-xs font-semibold text-on-gold hover:bg-gold-hover"
             >
               Done
             </button>
@@ -242,10 +262,10 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
         ) : (
           <form onSubmit={handleUnshield} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="unshield-amount" className="text-xs font-medium text-ink">
-                Amount to unshield
+              <label htmlFor="unshield-amount" className="text-xs font-medium text-ink-secondary">
+                Amount to unshield (1:1 ratio)
               </label>
-              <div className="mt-1.5 flex items-center rounded-lg border border-line bg-canvas px-3 focus-within:border-seal">
+              <div className="mt-1.5 flex h-10 items-center rounded-lg border border-line bg-muted-surface px-3 focus-within:border-gold">
                 <input
                   id="unshield-amount"
                   type="text"
@@ -254,17 +274,17 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
                   onChange={(e) => setAmountInput(e.target.value)}
                   placeholder="500"
                   disabled={busy}
-                  className="w-full bg-transparent py-2.5 text-sm font-medium tabular-nums text-ink outline-none disabled:opacity-50"
+                  className="w-full bg-transparent font-mono text-sm tabular-nums text-ink outline-none placeholder:text-ink-muted disabled:opacity-50"
                 />
-                <span className="text-xs font-medium text-ink-muted">cUSDCMock</span>
+                <span className="font-mono text-xs text-ink-muted">cUSDC</span>
               </div>
-              <p className="mt-1 text-xs text-ink-muted">
-                Unshielded amounts become publicly visible as standard USDCMock ERC-20 transfers.
+              <p className="mt-1.5 text-xs text-ink-muted">
+                Unshielded amounts become public ERC-20 USDCMock transfers upon finalization.
               </p>
             </div>
 
             {error && (
-              <p className="rounded-lg border border-danger/20 bg-danger-soft px-3 py-2 text-xs text-danger">
+              <p className="rounded-lg border border-danger-text/30 bg-danger-bg px-3 py-2 text-xs text-danger-text">
                 {error}
               </p>
             )}
@@ -273,17 +293,17 @@ export function UnshieldModal({ open, onClose, onSuccess }: UnshieldModalProps) 
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="rounded-lg border border-line px-4 py-2 text-xs font-medium text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                className="h-10 rounded-lg border border-line bg-elevated px-4 text-xs font-medium text-ink-secondary hover:border-line-strong hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-2 rounded-lg bg-seal px-4 py-2 text-xs font-medium text-white hover:bg-seal-hover disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-gold px-4 text-xs font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
               >
                 {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>{busy ? "Processing…" : "Start unshield"}</span>
+                <span>{busy ? "Processing…" : "Start Unshield"}</span>
               </button>
             </div>
           </form>

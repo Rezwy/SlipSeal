@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   UserCheck,
   UserX,
+  Users,
   Vault,
 } from "lucide-react";
 import {
@@ -34,6 +35,7 @@ import { SealedValue } from "@/components/SealedValue";
 import { ShieldModal } from "@/components/ShieldModal";
 import { DeploymentNotice } from "@/components/DeploymentNotice";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
+import { cn } from "@/lib/utils";
 
 const PAYROLL_ADDR = (IS_PAYROLL_DEPLOYED
   ? ADDRESSES.payroll
@@ -47,6 +49,7 @@ export default function EmployerPage() {
   const { recordProof } = useSessionPrivacy();
 
   const [pickedOrgId, setSelectedOrgId] = useState<bigint | null>(null);
+  const [activeTab, setActiveTab] = useState<"team" | "auditor">("team");
   const [shieldOpen, setShieldOpen] = useState(false);
 
   // Create org form
@@ -81,7 +84,6 @@ export default function EmployerPage() {
 
   const wrongNetwork = isConnected && chainId !== BSC_TESTNET_CHAIN_ID;
 
-  // Read admin's org IDs
   const { data: adminOrgIds, refetch: refetchOrgIds } = useReadContract({
     address: PAYROLL_ADDR,
     abi: slipSealPayrollAbi,
@@ -99,6 +101,16 @@ export default function EmployerPage() {
     functionName: "getOrganization",
     args: selectedOrgId ? [selectedOrgId] : undefined,
     query: { enabled: IS_PAYROLL_DEPLOYED && Boolean(selectedOrgId) },
+  });
+
+  const periodCount = orgData?.[3] ?? 0n;
+
+  const { data: lastPeriodData, refetch: refetchLastPeriod } = useReadContract({
+    address: PAYROLL_ADDR,
+    abi: slipSealPayrollAbi,
+    functionName: "getPeriodSummary",
+    args: selectedOrgId && periodCount > 0n ? [selectedOrgId, periodCount] : undefined,
+    query: { enabled: IS_PAYROLL_DEPLOYED && Boolean(selectedOrgId) && periodCount > 0n },
   });
 
   const { data: employeeList, refetch: refetchEmpList } = useReadContract({
@@ -145,6 +157,7 @@ export default function EmployerPage() {
     await Promise.all([
       refetchOrgIds(),
       refetchOrg(),
+      refetchLastPeriod(),
       refetchEmpList(),
       refetchEmpDetails(),
       refetchUsdc(),
@@ -167,6 +180,8 @@ export default function EmployerPage() {
     });
   }, [employeeDetails, employeeList]);
 
+  const activeRows = useMemo(() => rows.filter((r) => r.active), [rows]);
+
   // Handlers
   const handleCreateOrg = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -186,12 +201,14 @@ export default function EmployerPage() {
 
     setCreatingOrg(true);
     try {
+      setStatusMsg("Signing organization registration…");
       const txHash = await writeContractAsync({
         address: PAYROLL_ADDR,
         abi: slipSealPayrollAbi,
         functionName: "registerOrganization",
         args: [orgName.trim(), auditorAddr],
       });
+      setStatusMsg("Confirming on BSC Testnet…");
       if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
       setOrgName("");
       setOrgAuditor("");
@@ -208,6 +225,7 @@ export default function EmployerPage() {
       });
     } catch (err) {
       setError(friendlyError(err));
+      setStatusMsg(null);
     } finally {
       setCreatingOrg(false);
     }
@@ -227,7 +245,7 @@ export default function EmployerPage() {
     setVaultBusy(true);
     try {
       if (vaultMode === "deposit" && !isOperator) {
-        setStatusMsg("Approving SlipSealPayroll as cUSDCMock operator…");
+        setStatusMsg("Signing operator approval on cUSDCMock…");
         const until = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30;
         const opTx = await writeContractAsync({
           address: ADDRESSES.cusdcMock,
@@ -239,13 +257,14 @@ export default function EmployerPage() {
         await refetchOperator();
       }
 
-      setStatusMsg("Encrypting amount in browser…");
+      setStatusMsg("Encrypting amount locally…");
       const encrypted = await encrypt.mutateAsync({
         values: [{ value: parsed, type: "euint64" }],
         contractAddress: PAYROLL_ADDR,
         userAddress: address,
       });
 
+      setStatusMsg("Confirming on BSC Testnet…");
       const txHash = await writeContractAsync({
         address: PAYROLL_ADDR,
         abi: slipSealPayrollAbi,
@@ -256,16 +275,19 @@ export default function EmployerPage() {
 
       setVaultAmount("");
       await refreshAll();
-      setStatusMsg(vaultMode === "deposit" ? "Vault deposit confirmed." : "Vault withdrawal confirmed.");
+      setStatusMsg(
+        vaultMode === "deposit" ? "Vault deposit confirmed." : "Vault withdrawal confirmed.",
+      );
       recordProof({
         action: vaultMode === "deposit" ? "Vault deposit" : "Vault withdrawal",
         txHash,
         handle: encrypted.encryptedValues[0],
-        localPlaintext: `${formatUsdc(parsed)} cUSDCMock`,
+        localPlaintext: `${formatUsdc(parsed)} cUSDC`,
         roleNote: "Amount stayed encrypted end-to-end. Only Employer Admin can unseal vault balance.",
       });
     } catch (err) {
       setError(friendlyError(err));
+      setStatusMsg(null);
     } finally {
       setVaultBusy(false);
     }
@@ -286,6 +308,7 @@ export default function EmployerPage() {
 
     setAuditorBusy(true);
     try {
+      setStatusMsg("Confirming auditor update on BSC Testnet…");
       const txHash = await writeContractAsync({
         address: PAYROLL_ADDR,
         abi: slipSealPayrollAbi,
@@ -299,11 +322,15 @@ export default function EmployerPage() {
       recordProof({
         action: "Update auditor",
         txHash,
-        localPlaintext: target === "0x0000000000000000000000000000000000000000" ? "Auditor removed" : shortHex(target),
+        localPlaintext:
+          target === "0x0000000000000000000000000000000000000000"
+            ? "Auditor removed"
+            : shortHex(target),
         roleNote: "Previous auditor no longer receives ACL access on future period totals.",
       });
     } catch (err) {
       setError(friendlyError(err));
+      setStatusMsg(null);
     } finally {
       setAuditorBusy(false);
     }
@@ -320,6 +347,7 @@ export default function EmployerPage() {
     }
     setAuditorBusy(true);
     try {
+      setStatusMsg(`Granting ACL access for period #${pid}…`);
       const txHash = await writeContractAsync({
         address: PAYROLL_ADDR,
         abi: slipSealPayrollAbi,
@@ -327,9 +355,10 @@ export default function EmployerPage() {
         args: [selectedOrgId, BigInt(pid)],
       });
       if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
-      setStatusMsg(`Granted active auditor access to period #${pid} total.`);
+      setStatusMsg(`Granted active auditor access to period #${pid} aggregate total.`);
     } catch (err) {
       setError(friendlyError(err));
+      setStatusMsg(null);
     } finally {
       setAuditorBusy(false);
     }
@@ -352,18 +381,24 @@ export default function EmployerPage() {
 
     setEmpBusy(true);
     try {
-      setStatusMsg("Encrypting base salary…");
+      setStatusMsg("Encrypting base salary locally…");
       const encrypted = await encrypt.mutateAsync({
         values: [{ value: parsedSalary, type: "euint64" }],
         contractAddress: PAYROLL_ADDR,
         userAddress: address,
       });
 
+      setStatusMsg("Confirming on BSC Testnet…");
       const txHash = await writeContractAsync({
         address: PAYROLL_ADDR,
         abi: slipSealPayrollAbi,
         functionName: "upsertEmployee",
-        args: [selectedOrgId, empAddress.trim() as Address, encrypted.encryptedValues[0], encrypted.inputProof],
+        args: [
+          selectedOrgId,
+          empAddress.trim() as Address,
+          encrypted.encryptedValues[0],
+          encrypted.inputProof,
+        ],
       });
       if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
 
@@ -371,16 +406,17 @@ export default function EmployerPage() {
       setEmpAddress("");
       setEmpSalary("");
       await refreshAll();
-      setStatusMsg("Employee salary saved on-chain as ciphertext.");
+      setStatusMsg("Employee salary saved as euint64 ciphertext.");
       recordProof({
         action: "Save employee salary",
         txHash,
         handle: encrypted.encryptedValues[0],
-        localPlaintext: `${formatUsdc(parsedSalary)} cUSDCMock for ${shortHex(savedAddr)}`,
+        localPlaintext: `${formatUsdc(parsedSalary)} cUSDC for ${shortHex(savedAddr)}`,
         roleNote: "ACL granted only to Employer Admin and this employee.",
       });
     } catch (err) {
       setError(friendlyError(err));
+      setStatusMsg(null);
     } finally {
       setEmpBusy(false);
     }
@@ -391,6 +427,7 @@ export default function EmployerPage() {
     setStatusMsg(null);
     if (!selectedOrgId) return;
     try {
+      setStatusMsg("Updating employee status on BSC Testnet…");
       const txHash = await writeContractAsync({
         address: PAYROLL_ADDR,
         abi: slipSealPayrollAbi,
@@ -402,6 +439,7 @@ export default function EmployerPage() {
       setStatusMsg(`${shortHex(emp)} marked ${nextActive ? "active" : "inactive"}.`);
     } catch (err) {
       setError(friendlyError(err));
+      setStatusMsg(null);
     }
   };
 
@@ -415,7 +453,7 @@ export default function EmployerPage() {
       return;
     }
 
-    const targets = rows.filter((r) => r.active && selectedRecipients[r.wallet]);
+    const targets = activeRows.filter((r) => selectedRecipients[r.wallet]);
     if (targets.length === 0) {
       setError("Select at least one active employee for this payroll run.");
       return;
@@ -435,7 +473,7 @@ export default function EmployerPage() {
 
     setPayrollBusy(true);
     try {
-      setStatusMsg(`Encrypting ${values.length} adjustment values in one proof…`);
+      setStatusMsg(`Encrypting ${values.length} adjustments in one input proof…`);
       const encrypted = await encrypt.mutateAsync({
         values,
         contractAddress: PAYROLL_ADDR,
@@ -446,26 +484,36 @@ export default function EmployerPage() {
       const deductions = targets.map((_, idx) => encrypted.encryptedValues[idx * 2 + 1]);
       const recipients = targets.map((t) => t.wallet);
 
+      setStatusMsg("Confirming batch payroll on BSC Testnet…");
       const txHash = await writeContractAsync({
         address: PAYROLL_ADDR,
         abi: slipSealPayrollAbi,
         functionName: "runPayroll",
-        args: [selectedOrgId, periodLabel.trim(), recipients, bonuses, deductions, encrypted.inputProof],
+        args: [
+          selectedOrgId,
+          periodLabel.trim(),
+          recipients,
+          bonuses,
+          deductions,
+          encrypted.inputProof,
+        ],
       });
       if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
 
       setBonusInputs({});
       setDeductionInputs({});
       await refreshAll();
-      setStatusMsg(`Payroll "${periodLabel.trim()}" executed for ${targets.length} recipient(s).`);
+      setStatusMsg(`Payroll "${periodLabel.trim()}" confirmed for ${targets.length} recipient(s).`);
       recordProof({
         action: `Run payroll (${periodLabel.trim()})`,
         txHash,
         localPlaintext: `${targets.length} sealed payslip(s) issued`,
-        roleNote: "Individual payslips visible only to each recipient + Admin. Period total visible to Auditor.",
+        roleNote:
+          "Individual payslips visible only to each recipient + Admin. Period total visible to Auditor.",
       });
     } catch (err) {
       setError(friendlyError(err));
+      setStatusMsg(null);
     } finally {
       setPayrollBusy(false);
     }
@@ -475,8 +523,8 @@ export default function EmployerPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h2 className="text-xl font-semibold text-ink">Employer console</h2>
-          <p className="mt-1 text-sm text-ink-muted">
+          <h2 className="text-2xl font-semibold tracking-tight text-ink">Employer Console</h2>
+          <p className="mt-1 text-sm text-ink-secondary">
             Manage treasury vaults, encrypted employee salaries, batch payroll, and auditor access.
           </p>
         </div>
@@ -487,12 +535,14 @@ export default function EmployerPage() {
 
   if (!isConnected) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-8 text-center">
-        <Building2 className="mx-auto h-8 w-8 text-seal" />
-        <h2 className="mt-3 text-lg font-semibold text-ink">Connect your Employer wallet</h2>
-        <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">
+      <div className="rounded-xl border border-line bg-surface p-10 text-center">
+        <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl border border-gold/25 bg-gold-tint text-gold">
+          <Building2 className="h-5 w-5" />
+        </span>
+        <h2 className="mt-4 text-lg font-semibold text-ink">Connect your Employer wallet</h2>
+        <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-secondary">
           Connect a BSC Testnet wallet to create an organization, fund your encrypted vault, and run
-          confidential payroll.
+          confidential batch payroll.
         </p>
       </div>
     );
@@ -500,22 +550,22 @@ export default function EmployerPage() {
 
   const orgAuditorAddr = orgData?.[1];
   const orgDisplayName = orgData?.[2];
-  const periodCount = orgData?.[3] ?? 0n;
   const vaultBalanceHandle = orgData?.[6] as string | undefined;
-  const allTimeHandle = orgData?.[7] as string | undefined;
+  const lastPeriodLabel = lastPeriodData?.[1];
+  const lastPeriodTotalHandle = lastPeriodData?.[4] as string | undefined;
 
   return (
     <div className="space-y-6">
-      {/* Org Header & Selector */}
+      {/* Header & Org Selector */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-ink">
-            {orgDisplayName ? orgDisplayName : "Employer console"}
+          <h2 className="text-2xl font-semibold tracking-tight text-ink">
+            {orgDisplayName ? orgDisplayName : "Employer Console"}
           </h2>
-          <p className="mt-0.5 text-sm text-ink-muted">
+          <p className="mt-0.5 text-sm text-ink-secondary">
             {selectedOrgId
-              ? `Organization #${selectedOrgId.toString()} · ${periodCount.toString()} payroll period(s) executed`
-              : "Create an organization to start managing confidential payroll."}
+              ? `Organization #${selectedOrgId.toString()} · ${periodCount.toString()} period(s) executed`
+              : "Register an organization below to start managing confidential payroll."}
           </p>
         </div>
 
@@ -525,7 +575,7 @@ export default function EmployerPage() {
               value={selectedOrgId?.toString() ?? ""}
               onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
               aria-label="Select organization"
-              className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink"
+              className="h-10 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink"
             >
               {adminOrgIds.map((id) => (
                 <option key={id.toString()} value={id.toString()}>
@@ -538,29 +588,93 @@ export default function EmployerPage() {
             type="button"
             onClick={() => setShieldOpen(true)}
             disabled={wrongNetwork}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-elevated px-3.5 text-xs font-medium text-ink hover:border-gold/50 hover:text-gold disabled:opacity-50"
           >
-            <Shield className="h-3.5 w-3.5 text-seal" />
+            <Shield className="h-3.5 w-3.5 text-gold" />
             <span>Shield USDCMock</span>
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-xs text-danger">
+        <div className="rounded-xl border border-danger-text/30 bg-danger-bg px-4 py-3 text-xs text-danger-text">
           {error}
         </div>
       )}
       {statusMsg && (
-        <div className="rounded-xl border border-seal/25 bg-seal-soft px-4 py-3 text-xs text-seal">
+        <div className="rounded-xl border border-pending-text/30 bg-pending-bg px-4 py-3 text-xs text-pending-text">
           {statusMsg}
         </div>
       )}
 
+      {/* Top 3 Metric Cards (Request Finance inspired) */}
+      {selectedOrgId && (
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1.5 uppercase tracking-wider text-ink-muted">
+                <Vault className="h-3.5 w-3.5 text-gold" />
+                <span>Vault Balance</span>
+              </span>
+              <span className="font-mono text-[11px] text-ink-muted">cUSDCMock</span>
+            </div>
+            <div className="mt-3">
+              <SealedValue
+                handle={vaultBalanceHandle}
+                contractAddress={PAYROLL_ADDR}
+                size="md"
+                buttonLabel="Unseal"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1.5 uppercase tracking-wider text-ink-muted">
+                <Users className="h-3.5 w-3.5 text-gold" />
+                <span>Active Team Members</span>
+              </span>
+              <span className="sealed-badge rounded-full px-2 py-0.5 text-[10px]">Public</span>
+            </div>
+            <p className="mt-3 font-mono text-3xl font-semibold tabular-nums text-ink">
+              {activeRows.length}
+            </p>
+            <p className="mt-1 text-xs text-ink-muted">
+              {rows.length} total registered address(es)
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="uppercase tracking-wider text-ink-muted">Last Payroll Period</span>
+              {lastPeriodLabel && (
+                <span className="font-mono text-[11px] text-gold">{lastPeriodLabel}</span>
+              )}
+            </div>
+            <div className="mt-3">
+              {periodCount > 0n ? (
+                <SealedValue
+                  handle={lastPeriodTotalHandle}
+                  contractAddress={PAYROLL_ADDR}
+                  size="md"
+                  buttonLabel="Unseal"
+                />
+              ) : (
+                <span className="sealed-badge inline-flex rounded-full px-2.5 py-1 text-xs">
+                  No payroll executed yet
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Create Organization Card */}
-      <section className="rounded-2xl border border-line bg-surface p-5">
-        <h3 className="text-sm font-semibold text-ink">
-          {adminOrgIds && adminOrgIds.length > 0 ? "Register another organization" : "Create your organization"}
+      <section className="rounded-xl border border-line bg-surface p-5">
+        <h3 className="text-sm font-medium text-ink">
+          {adminOrgIds && adminOrgIds.length > 0
+            ? "Register another organization"
+            : "Create your organization"}
         </h3>
         <form onSubmit={handleCreateOrg} className="mt-3 grid gap-3 sm:grid-cols-3">
           <input
@@ -569,77 +683,86 @@ export default function EmployerPage() {
             onChange={(e) => setOrgName(e.target.value)}
             placeholder="Organization name (e.g. Acme DAO)"
             maxLength={64}
-            className="rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-seal"
+            className="h-10 rounded-lg border border-line bg-muted-surface px-3 text-sm text-ink outline-none placeholder:text-ink-muted focus:border-gold"
           />
           <input
             type="text"
             value={orgAuditor}
             onChange={(e) => setOrgAuditor(e.target.value)}
-            placeholder="Auditor address (optional)"
-            className="rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-xs text-ink outline-none focus:border-seal"
+            placeholder="Auditor address 0x… (optional)"
+            className="h-10 rounded-lg border border-line bg-muted-surface px-3 font-mono text-xs text-ink outline-none placeholder:text-ink-muted focus:border-gold"
           />
           <button
             type="submit"
             disabled={creatingOrg || wrongNetwork}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-seal px-4 py-2 text-sm font-medium text-white hover:bg-seal-hover disabled:opacity-60"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 text-sm font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
           >
-            {creatingOrg ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-            <span>{creatingOrg ? "Registering…" : "Create organization"}</span>
+            {creatingOrg ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Plus className="h-4 w-4" />
+            )}
+            <span>{creatingOrg ? "Registering…" : "Create Organization"}</span>
           </button>
         </form>
       </section>
 
       {selectedOrgId && (
         <>
-          {/* Treasury & Auditor Row */}
-          <div className="grid gap-6 lg:grid-cols-3">
-            <section className="rounded-2xl border border-line bg-surface p-5 lg:col-span-2">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
-                    <Vault className="h-4 w-4 text-seal" />
-                    <span>Confidential vault balance (Admin only)</span>
-                  </div>
-                  <div className="mt-2.5">
-                    <SealedValue
-                      handle={vaultBalanceHandle}
-                      contractAddress={PAYROLL_ADDR}
-                      size="lg"
-                      buttonLabel="Unseal vault"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-ink-muted">All-time paid (Admin only)</p>
-                  <div className="mt-2">
-                    <SealedValue
-                      handle={allTimeHandle}
-                      contractAddress={PAYROLL_ADDR}
-                      size="sm"
-                      uninitializedLabel="None yet"
-                    />
-                  </div>
-                </div>
-              </div>
+          {/* 2 Tabs */}
+          <div className="flex gap-2 border-b border-line pb-px">
+            <button
+              type="button"
+              onClick={() => setActiveTab("team")}
+              className={cn(
+                "border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                activeTab === "team"
+                  ? "border-gold text-gold"
+                  : "border-transparent text-ink-secondary hover:text-ink",
+              )}
+            >
+              Team &amp; Payroll Batch
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("auditor")}
+              className={cn(
+                "border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                activeTab === "auditor"
+                  ? "border-gold text-gold"
+                  : "border-transparent text-ink-secondary hover:text-ink",
+              )}
+            >
+              Auditor &amp; Access Control
+            </button>
+          </div>
 
-              <form onSubmit={handleVaultSubmit} className="mt-5 border-t border-line pt-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex rounded-lg border border-line bg-canvas p-0.5 text-xs">
+          {activeTab === "team" ? (
+            <div className="space-y-6">
+              {/* Vault Funding Bar */}
+              <section className="rounded-xl border border-line bg-surface p-5">
+                <form
+                  onSubmit={handleVaultSubmit}
+                  className="flex flex-wrap items-center gap-3"
+                >
+                  <div className="inline-flex h-10 rounded-lg border border-line bg-muted-surface p-0.5 text-xs">
                     <button
                       type="button"
                       onClick={() => setVaultMode("deposit")}
-                      className={`rounded-md px-3 py-1.5 font-medium ${
-                        vaultMode === "deposit" ? "bg-surface text-ink shadow-xs" : "text-ink-muted"
-                      }`}
+                      className={cn(
+                        "rounded-md px-3 font-medium transition-colors",
+                        vaultMode === "deposit" ? "bg-elevated text-ink" : "text-ink-muted",
+                      )}
                     >
                       Deposit
                     </button>
                     <button
                       type="button"
                       onClick={() => setVaultMode("withdraw")}
-                      className={`rounded-md px-3 py-1.5 font-medium ${
-                        vaultMode === "withdraw" ? "bg-surface text-ink shadow-xs" : "text-ink-muted"
-                      }`}
+                      className={cn(
+                        "rounded-md px-3 font-medium transition-colors",
+                        vaultMode === "withdraw" ? "bg-elevated text-ink" : "text-ink-muted",
+                      )}
                     >
                       Withdraw
                     </button>
@@ -650,309 +773,343 @@ export default function EmployerPage() {
                     value={vaultAmount}
                     onChange={(e) => setVaultAmount(e.target.value)}
                     placeholder="Amount in cUSDCMock"
-                    className="min-w-44 flex-1 rounded-lg border border-line bg-canvas px-3 py-2 text-sm tabular-nums text-ink outline-none focus:border-seal"
+                    className="h-10 min-w-44 flex-1 rounded-lg border border-line bg-muted-surface px-3 font-mono text-sm tabular-nums text-ink outline-none placeholder:text-ink-muted focus:border-gold"
                   />
                   <button
                     type="submit"
                     disabled={vaultBusy || wrongNetwork}
-                    className="inline-flex items-center gap-2 rounded-lg bg-seal px-4 py-2 text-xs font-medium text-white hover:bg-seal-hover disabled:opacity-60"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-gold px-4 text-xs font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
                   >
                     {vaultBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>
                       {vaultMode === "deposit"
                         ? isOperator
-                          ? "Deposit to vault"
-                          : "Approve & deposit"
-                        : "Withdraw from vault"}
+                          ? "Deposit to Vault"
+                          : "Approve & Deposit"
+                        : "Withdraw from Vault"}
                     </span>
                   </button>
-                </div>
+                </form>
                 <p className="mt-2 text-xs text-ink-muted">
-                  Operator approval: {isOperator ? "Active for SlipSealPayroll" : "Will prompt once before first deposit"}.
+                  Operator permission:{" "}
+                  <span className={isOperator ? "text-unsealed-text" : "text-ink-secondary"}>
+                    {isOperator
+                      ? "Active for SlipSealPayroll"
+                      : "Will request one-time operator approval before deposit"}
+                  </span>
                 </p>
-              </form>
-            </section>
+              </section>
 
-            {/* Auditor Controls */}
-            <section className="rounded-2xl border border-line bg-surface p-5">
-              <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
-                <ShieldCheck className="h-4 w-4 text-seal" />
-                <span>Auditor access</span>
-              </div>
-              <p className="mt-2 font-mono text-xs text-ink">
-                {orgAuditorAddr && orgAuditorAddr !== "0x0000000000000000000000000000000000000000"
-                  ? shortHex(orgAuditorAddr, 10, 8)
-                  : "Not assigned"}
-              </p>
-              <form onSubmit={handleSetAuditor} className="mt-3 space-y-2">
-                <input
-                  type="text"
-                  value={newAuditor}
-                  onChange={(e) => setNewAuditor(e.target.value)}
-                  placeholder="New auditor 0x… (blank clears)"
-                  className="w-full rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-xs text-ink outline-none focus:border-seal"
-                />
-                <button
-                  type="submit"
-                  disabled={auditorBusy || wrongNetwork}
-                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
-                >
-                  Update auditor
-                </button>
-              </form>
+              {/* Team & Base Salaries */}
+              <section className="rounded-xl border border-line bg-surface p-5">
+                <h3 className="text-base font-medium text-ink">
+                  Team &amp; encrypted base salaries
+                </h3>
+                <p className="mt-0.5 text-xs text-ink-secondary">
+                  Base salaries are encrypted client-side. Only Admin and that employee hold ACL access.
+                </p>
 
-              <div className="mt-4 border-t border-line pt-3">
-                <p className="text-xs text-ink-muted">Share an earlier period total with current auditor:</p>
-                <div className="mt-2 flex gap-2">
+                <form onSubmit={handleUpsertEmployee} className="mt-4 grid gap-3 sm:grid-cols-4">
+                  <input
+                    type="text"
+                    value={empAddress}
+                    onChange={(e) => setEmpAddress(e.target.value)}
+                    placeholder="Employee wallet 0x…"
+                    className="h-10 rounded-lg border border-line bg-muted-surface px-3 font-mono text-xs text-ink outline-none placeholder:text-ink-muted focus:border-gold sm:col-span-2"
+                  />
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={empSalary}
+                    onChange={(e) => setEmpSalary(e.target.value)}
+                    placeholder="Base salary (cUSDC)"
+                    className="h-10 rounded-lg border border-line bg-muted-surface px-3 font-mono text-sm tabular-nums text-ink outline-none placeholder:text-ink-muted focus:border-gold"
+                  />
+                  <button
+                    type="submit"
+                    disabled={empBusy || wrongNetwork}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line-strong bg-elevated px-4 text-xs font-medium text-ink hover:border-gold/50 hover:text-gold disabled:opacity-60"
+                  >
+                    {empBusy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Plus className="h-3.5 w-3.5 text-gold" />
+                    )}
+                    <span>Add Employee</span>
+                  </button>
+                </form>
+
+                <div className="mt-5 overflow-x-auto rounded-lg border border-line">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-muted-surface">
+                      <tr className="border-b border-line text-xs uppercase tracking-wider text-ink-muted">
+                        <th className="px-4 py-3 font-medium">Wallet Address</th>
+                        <th className="px-4 py-3 font-medium">Base Salary</th>
+                        <th className="px-4 py-3 font-medium">Last Paid</th>
+                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 text-right font-medium">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {rows.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-10 text-center text-xs text-ink-muted">
+                            No employees added yet. Add a wallet above to encrypt their base salary.
+                          </td>
+                        </tr>
+                      ) : (
+                        rows.map((r) => (
+                          <tr key={r.wallet} className="hover:bg-elevated/40">
+                            <td className="px-4 py-3 font-mono text-xs text-ink">
+                              {shortHex(r.wallet, 8, 6)}
+                            </td>
+                            <td className="px-4 py-3">
+                              <SealedValue
+                                handle={r.salaryHandle}
+                                contractAddress={PAYROLL_ADDR}
+                                size="sm"
+                              />
+                            </td>
+                            <td className="px-4 py-3 font-mono text-xs tabular-nums text-ink-secondary">
+                              {r.lastPaidPeriod > 0n ? `#${r.lastPaidPeriod.toString()}` : "—"}
+                            </td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={cn(
+                                  "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                                  r.active ? "unsealed-badge" : "sealed-badge",
+                                )}
+                              >
+                                {r.active ? "Active" : "Inactive"}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleActive(r.wallet, !r.active)}
+                                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-elevated px-2.5 text-xs text-ink-secondary hover:border-line-strong hover:text-ink"
+                              >
+                                {r.active ? (
+                                  <>
+                                    <UserX className="h-3.5 w-3.5" />
+                                    <span>Deactivate</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserCheck className="h-3.5 w-3.5 text-unsealed-text" />
+                                    <span>Activate</span>
+                                  </>
+                                )}
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Run Batch Payroll */}
+              <section className="rounded-xl border border-line bg-surface p-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-base font-medium text-ink">Run Batch Payroll</h3>
+                    <p className="mt-0.5 text-xs text-ink-secondary">
+                      All bonus and deduction adjustments share one Zama input proof. Insufficient
+                      vault balance pays 0 instead of reverting.
+                    </p>
+                  </div>
+                  <input
+                    type="text"
+                    value={periodLabel}
+                    onChange={(e) => setPeriodLabel(e.target.value)}
+                    placeholder="Period label"
+                    maxLength={64}
+                    className="h-10 rounded-lg border border-line bg-muted-surface px-3 text-xs font-medium text-ink outline-none focus:border-gold"
+                  />
+                </div>
+
+                <form onSubmit={handleRunPayroll} className="mt-4 space-y-4">
+                  <div className="overflow-x-auto rounded-lg border border-line">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-muted-surface">
+                        <tr className="border-b border-line uppercase tracking-wider text-ink-muted">
+                          <th className="px-4 py-3 font-medium">Include</th>
+                          <th className="px-4 py-3 font-medium">Employee</th>
+                          <th className="px-4 py-3 font-medium">Bonus (cUSDC)</th>
+                          <th className="px-4 py-3 font-medium">Deduction (cUSDC)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {activeRows.length === 0 ? (
+                          <tr>
+                            <td colSpan={4} className="px-4 py-8 text-center text-ink-muted">
+                              Add at least one active employee to run batch payroll.
+                            </td>
+                          </tr>
+                        ) : (
+                          activeRows.map((r) => {
+                            const checked = Boolean(selectedRecipients[r.wallet]);
+                            return (
+                              <tr key={r.wallet} className="hover:bg-elevated/40">
+                                <td className="px-4 py-3">
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={(e) =>
+                                      setSelectedRecipients((prev) => ({
+                                        ...prev,
+                                        [r.wallet]: e.target.checked,
+                                      }))
+                                    }
+                                    className="h-4 w-4 rounded border-line accent-gold"
+                                  />
+                                </td>
+                                <td className="px-4 py-3 font-mono text-ink">
+                                  {shortHex(r.wallet, 8, 6)}
+                                </td>
+                                <td className="px-4 py-3">
+                                  <input
+                                    type="text"
+                                    inputMode="decimal"
+                                    disabled={!checked}
+                                    value={bonusInputs[r.wallet] ?? ""}
+                                    onChange={(e) =>
+                                      setBonusInputs((prev) => ({
+                                        ...prev,
+                                        [r.wallet]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder="0"
+                                    className="h-9 w-32 rounded-lg border border-line bg-muted-surface px-2.5 font-mono tabular-nums text-ink outline-none focus:border-gold disabled:opacity-40"
+                                  />
+                                </td>
+                                <td className="px-4 py-3">
+                                  <input
+                                    type="text"
+                                    inputMode="decimal"
+                                    disabled={!checked}
+                                    value={deductionInputs[r.wallet] ?? ""}
+                                    onChange={(e) =>
+                                      setDeductionInputs((prev) => ({
+                                        ...prev,
+                                        [r.wallet]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder="0"
+                                    className="h-9 w-32 rounded-lg border border-line bg-muted-surface px-2.5 font-mono tabular-nums text-ink outline-none focus:border-gold disabled:opacity-40"
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-ink-secondary">
+                      Selected:{" "}
+                      <span className="font-mono font-semibold tabular-nums text-ink">
+                        {activeRows.filter((r) => selectedRecipients[r.wallet]).length}
+                      </span>{" "}
+                      recipient(s) (max 20 per batch)
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={payrollBusy || wrongNetwork}
+                      className="inline-flex h-10 items-center gap-2 rounded-lg bg-gold px-5 text-xs font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
+                    >
+                      {payrollBusy ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Play className="h-3.5 w-3.5" />
+                      )}
+                      <span>{payrollBusy ? "Executing Payroll…" : "Run Batch Payroll"}</span>
+                    </button>
+                  </div>
+                </form>
+              </section>
+            </div>
+          ) : (
+            /* Tab 2: Auditor & Access Control */
+            <div className="grid gap-6 lg:grid-cols-2">
+              <section className="rounded-xl border border-line bg-surface p-6">
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="h-5 w-5 text-gold" />
+                  <h3 className="text-base font-medium text-ink">Assigned Auditor</h3>
+                </div>
+                <p className="mt-1 text-xs text-ink-secondary">
+                  Active auditors automatically receive ACL permission on future period aggregate
+                  totals—never on individual employee salaries.
+                </p>
+
+                <div className="mt-4 rounded-lg border border-line bg-muted-surface p-3.5">
+                  <p className="text-[11px] uppercase tracking-wider text-ink-muted">
+                    Current Auditor Wallet
+                  </p>
+                  <p className="mt-1 font-mono text-sm text-ink">
+                    {orgAuditorAddr &&
+                    orgAuditorAddr !== "0x0000000000000000000000000000000000000000"
+                      ? shortHex(orgAuditorAddr, 12, 10)
+                      : "Not assigned"}
+                  </p>
+                </div>
+
+                <form onSubmit={handleSetAuditor} className="mt-4 space-y-3">
+                  <input
+                    type="text"
+                    value={newAuditor}
+                    onChange={(e) => setNewAuditor(e.target.value)}
+                    placeholder="New auditor 0x… (leave blank to revoke future access)"
+                    className="h-10 w-full rounded-lg border border-line bg-muted-surface px-3 font-mono text-xs text-ink outline-none placeholder:text-ink-muted focus:border-gold"
+                  />
+                  <button
+                    type="submit"
+                    disabled={auditorBusy || wrongNetwork}
+                    className="h-10 w-full rounded-lg bg-gold px-4 text-xs font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
+                  >
+                    Update Auditor
+                  </button>
+                </form>
+              </section>
+
+              <section className="rounded-xl border border-line bg-surface p-6">
+                <h3 className="text-base font-medium text-ink">
+                  Explicit Historical Period Grant
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                  When you rotate auditors, the new auditor cannot read previous periods or the
+                  cumulative all-time total. Explicitly grant access to a past period aggregate here
+                  when needed.
+                </p>
+                <div className="mt-5 flex gap-3">
                   <input
                     type="number"
                     min={1}
                     value={grantPeriodId}
                     onChange={(e) => setGrantPeriodId(e.target.value)}
-                    className="w-20 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs tabular-nums text-ink"
+                    placeholder="Period ID"
+                    className="h-10 w-32 rounded-lg border border-line bg-muted-surface px-3 font-mono text-sm tabular-nums text-ink outline-none focus:border-gold"
                   />
                   <button
                     type="button"
                     onClick={handleGrantHistoricalPeriod}
                     disabled={auditorBusy || wrongNetwork}
-                    className="flex-1 rounded-lg bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink hover:bg-line/50 disabled:opacity-60"
+                    className="h-10 flex-1 rounded-lg border border-line-strong bg-elevated px-4 text-xs font-medium text-ink hover:border-gold/50 hover:text-gold disabled:opacity-60"
                   >
-                    Grant period total
+                    Grant Period Aggregate
                   </button>
                 </div>
-              </div>
-            </section>
-          </div>
-
-          {/* Employee Registry */}
-          <section className="rounded-2xl border border-line bg-surface p-5">
-            <h3 className="text-base font-semibold text-ink">Team &amp; encrypted base salaries</h3>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              Each salary is encrypted client-side. Only Admin and that specific employee hold ACL access.
-            </p>
-
-            <form onSubmit={handleUpsertEmployee} className="mt-4 grid gap-3 sm:grid-cols-4">
-              <input
-                type="text"
-                value={empAddress}
-                onChange={(e) => setEmpAddress(e.target.value)}
-                placeholder="Employee wallet 0x…"
-                className="rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-xs text-ink outline-none focus:border-seal sm:col-span-2"
-              />
-              <input
-                type="text"
-                inputMode="decimal"
-                value={empSalary}
-                onChange={(e) => setEmpSalary(e.target.value)}
-                placeholder="Base salary (cUSDCMock)"
-                className="rounded-lg border border-line bg-canvas px-3 py-2 text-sm tabular-nums text-ink outline-none focus:border-seal"
-              />
-              <button
-                type="submit"
-                disabled={empBusy || wrongNetwork}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-seal px-4 py-2 text-xs font-medium text-white hover:bg-seal-hover disabled:opacity-60"
-              >
-                {empBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>Save employee</span>
-              </button>
-            </form>
-
-            <div className="mt-5 overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-line text-xs text-ink-muted">
-                    <th className="py-2.5 pr-4 font-medium">Wallet</th>
-                    <th className="py-2.5 pr-4 font-medium">Status</th>
-                    <th className="py-2.5 pr-4 font-medium">Base salary</th>
-                    <th className="py-2.5 pr-4 font-medium">Last paid</th>
-                    <th className="py-2.5 text-right font-medium">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {rows.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-xs text-ink-muted">
-                        No employees added yet. Add a wallet above to encrypt their base salary.
-                      </td>
-                    </tr>
-                  ) : (
-                    rows.map((r) => (
-                      <tr key={r.wallet}>
-                        <td className="py-3 pr-4 font-mono text-xs text-ink">
-                          {shortHex(r.wallet, 8, 6)}
-                        </td>
-                        <td className="py-3 pr-4">
-                          <span
-                            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
-                              r.active
-                                ? "bg-seal-soft text-seal"
-                                : "bg-surface-subtle text-ink-muted"
-                            }`}
-                          >
-                            {r.active ? "Active" : "Inactive"}
-                          </span>
-                        </td>
-                        <td className="py-3 pr-4">
-                          <SealedValue
-                            handle={r.salaryHandle}
-                            contractAddress={PAYROLL_ADDR}
-                            size="sm"
-                          />
-                        </td>
-                        <td className="py-3 pr-4 text-xs tabular-nums text-ink-muted">
-                          {r.lastPaidPeriod > 0n ? `Period #${r.lastPaidPeriod.toString()}` : "Never"}
-                        </td>
-                        <td className="py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleActive(r.wallet, !r.active)}
-                            className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 text-xs text-ink-muted hover:border-line-strong hover:text-ink"
-                          >
-                            {r.active ? (
-                              <>
-                                <UserX className="h-3 w-3" />
-                                <span>Deactivate</span>
-                              </>
-                            ) : (
-                              <>
-                                <UserCheck className="h-3 w-3 text-seal" />
-                                <span>Activate</span>
-                              </>
-                            )}
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Run Batch Payroll */}
-          <section className="rounded-2xl border border-line bg-surface p-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <h3 className="text-base font-semibold text-ink">Run encrypted batch payroll</h3>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Bonuses and deductions are packed into a single encrypted proof. Insufficient vault
-                  balance pays 0 instead of reverting to prevent leakage.
+                <p className="mt-3 text-xs text-ink-muted">
+                  Executed periods in this org:{" "}
+                  <span className="font-mono text-ink">{periodCount.toString()}</span>
                 </p>
-              </div>
-              <input
-                type="text"
-                value={periodLabel}
-                onChange={(e) => setPeriodLabel(e.target.value)}
-                placeholder="Period label"
-                maxLength={64}
-                className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-medium text-ink outline-none focus:border-seal"
-              />
+              </section>
             </div>
-
-            <form onSubmit={handleRunPayroll} className="mt-4 space-y-4">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-line text-ink-muted">
-                      <th className="py-2 pr-3 font-medium">Include</th>
-                      <th className="py-2 pr-3 font-medium">Employee</th>
-                      <th className="py-2 pr-3 font-medium">Bonus (cUSDCMock)</th>
-                      <th className="py-2 font-medium">Deduction (cUSDCMock)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {rows.filter((r) => r.active).length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="py-6 text-center text-ink-muted">
-                          Add at least one active employee to run payroll.
-                        </td>
-                      </tr>
-                    ) : (
-                      rows
-                        .filter((r) => r.active)
-                        .map((r) => {
-                          const checked = Boolean(selectedRecipients[r.wallet]);
-                          return (
-                            <tr key={r.wallet}>
-                              <td className="py-2.5 pr-3">
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(e) =>
-                                    setSelectedRecipients((prev) => ({
-                                      ...prev,
-                                      [r.wallet]: e.target.checked,
-                                    }))
-                                  }
-                                  className="h-4 w-4 rounded border-line accent-seal"
-                                />
-                              </td>
-                              <td className="py-2.5 pr-3 font-mono text-ink">
-                                {shortHex(r.wallet, 8, 6)}
-                              </td>
-                              <td className="py-2.5 pr-3">
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  disabled={!checked}
-                                  value={bonusInputs[r.wallet] ?? ""}
-                                  onChange={(e) =>
-                                    setBonusInputs((prev) => ({
-                                      ...prev,
-                                      [r.wallet]: e.target.value,
-                                    }))
-                                  }
-                                  placeholder="0"
-                                  className="w-32 rounded-md border border-line bg-canvas px-2.5 py-1.5 tabular-nums text-ink outline-none focus:border-seal disabled:opacity-40"
-                                />
-                              </td>
-                              <td className="py-2.5">
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  disabled={!checked}
-                                  value={deductionInputs[r.wallet] ?? ""}
-                                  onChange={(e) =>
-                                    setDeductionInputs((prev) => ({
-                                      ...prev,
-                                      [r.wallet]: e.target.value,
-                                    }))
-                                  }
-                                  placeholder="0"
-                                  className="w-32 rounded-md border border-line bg-canvas px-2.5 py-1.5 tabular-nums text-ink outline-none focus:border-seal disabled:opacity-40"
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                <p className="text-xs text-ink-muted">
-                  Selected:{" "}
-                  <span className="font-semibold tabular-nums text-ink">
-                    {rows.filter((r) => r.active && selectedRecipients[r.wallet]).length}
-                  </span>{" "}
-                  active recipient(s) (max 20 per batch)
-                </p>
-                <button
-                  type="submit"
-                  disabled={payrollBusy || wrongNetwork}
-                  className="inline-flex items-center gap-2 rounded-lg bg-seal px-4 py-2 text-xs font-medium text-white hover:bg-seal-hover disabled:opacity-60"
-                >
-                  {payrollBusy ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Play className="h-3.5 w-3.5" />
-                  )}
-                  <span>{payrollBusy ? "Executing payroll…" : "Run payroll"}</span>
-                </button>
-              </div>
-            </form>
-          </section>
+          )}
         </>
       )}
 

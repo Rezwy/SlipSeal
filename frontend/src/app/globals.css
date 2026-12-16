@@ -1,21 +1,72 @@
 @import "tailwindcss";
 
+:root {
+  /* Base & Surfaces (60%) */
+  --bg-canvas: #0b0f17;
+  --bg-surface: #111827;
+  --bg-elevated: #1a2234;
+  --bg-muted: #0f1522;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Typography */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Brand Accent (30% — Seal Gold & BNB Chain Harmony) */
+  --brand-primary: #f0b90b;
+  --brand-hover: #e5a93c;
+  --brand-tint: rgba(240, 185, 11, 0.12);
+  --brand-text-on-gold: #0b0f17;
+
+  /* Semantic Privacy States (10%) */
+  --privacy-sealed-bg: rgba(100, 116, 139, 0.16);
+  --privacy-sealed-text: #94a3b8;
+
+  --privacy-unsealed-bg: rgba(16, 185, 129, 0.12);
+  --privacy-unsealed-text: #34d399;
+  --privacy-unsealed-border: rgba(16, 185, 129, 0.3);
+
+  --privacy-pending-bg: rgba(56, 189, 248, 0.12);
+  --privacy-pending-text: #38bdf8;
+
+  --status-danger-bg: rgba(244, 63, 94, 0.12);
+  --status-danger-text: #fb7185;
+}
+
 @theme inline {
-  --color-canvas: #f6f7f4;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #eff2ed;
-  --color-line: #dce1db;
-  --color-line-strong: #c5ccc4;
-  --color-ink: #101c18;
-  --color-ink-muted: #4e5e57;
-  --color-seal: #0b6b4f;
-  --color-seal-hover: #08553e;
-  --color-seal-soft: #e6f2ee;
-  --color-brass: #94660a;
-  --color-brass-soft: #f9f2e1;
-  --color-brass-line: #e4d2a4;
-  --color-danger: #b42318;
-  --color-danger-soft: #fdeceb;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-muted-surface: var(--bg-muted);
+
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-gold: var(--brand-primary);
+  --color-gold-hover: var(--brand-hover);
+  --color-gold-tint: var(--brand-tint);
+  --color-on-gold: var(--brand-text-on-gold);
+
+  --color-sealed-bg: var(--privacy-sealed-bg);
+  --color-sealed-text: var(--privacy-sealed-text);
+
+  --color-unsealed-bg: var(--privacy-unsealed-bg);
+  --color-unsealed-text: var(--privacy-unsealed-text);
+  --color-unsealed-border: var(--privacy-unsealed-border);
+
+  --color-pending-bg: var(--privacy-pending-bg);
+  --color-pending-text: var(--privacy-pending-text);
+
+  --color-danger-bg: var(--status-danger-bg);
+  --color-danger-text: var(--status-danger-text);
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
@@ -23,24 +74,32 @@
 
 html,
 body {
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Subtle diagonal hatching exclusively for sealed ciphertext surfaces */
-.sealed-pattern {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(148, 102, 10, 0.045),
-    rgba(148, 102, 10, 0.045) 5px,
-    rgba(249, 242, 225, 0.55) 5px,
-    rgba(249, 242, 225, 0.55) 10px
-  );
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.sealed-badge {
+  background-color: var(--privacy-sealed-bg);
+  color: var(--privacy-sealed-text);
+  border: 1px solid var(--border-subtle);
+}
+
+.unsealed-badge {
+  background-color: var(--privacy-unsealed-bg);
+  color: var(--privacy-unsealed-text);
+  border: 1px solid var(--privacy-unsealed-border);
+}
+
+.pending-badge {
+  background-color: var(--privacy-pending-bg);
+  color: var(--privacy-pending-text);
+  border: 1px solid rgba(56, 189, 248, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -53,6 +112,11 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-seal);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
+}
+
+option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
 }

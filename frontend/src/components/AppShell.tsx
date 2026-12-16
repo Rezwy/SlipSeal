@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   useAccount,
+  useBalance,
   useConnect,
   useDisconnect,
   useSwitchChain,
@@ -16,6 +17,7 @@ import {
   Copy,
   ExternalLink,
   FileCheck2,
+  Fuel,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -36,30 +38,30 @@ import { ExplorerComparisonBanner } from "./ExplorerComparisonBanner";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
-  { href: "/employer", label: "Employer", icon: Building2 },
-  { href: "/employee", label: "Employee", icon: FileCheck2 },
-  { href: "/auditor", label: "Auditor", icon: ShieldCheck },
+  { href: "/", label: "Overview", roleLabel: "Privacy Demo", icon: LayoutDashboard },
+  { href: "/employer", label: "Employer", roleLabel: "Employer Admin", icon: Building2 },
+  { href: "/employee", label: "Employee", roleLabel: "Employee Portal", icon: FileCheck2 },
+  { href: "/auditor", label: "Auditor", roleLabel: "Selective Auditor", icon: ShieldCheck },
 ] as const;
 
 function SealMark() {
   return (
     <svg
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
       fill="none"
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="28" height="28" rx="8" fill="#0B6B4F" />
+      <rect width="32" height="32" rx="9" fill="#F0B90B" />
       <path
-        d="M8 10.5H20V18.5C20 19.6046 19.1046 20.5 18 20.5H10C8.89543 20.5 8 19.6046 8 18.5V10.5Z"
-        stroke="#FFFFFF"
-        strokeWidth="1.6"
+        d="M8.5 11.5H23.5V20.5C23.5 21.6046 22.6046 22.5 21.5 22.5H10.5C9.39543 22.5 8.5 21.6046 8.5 20.5V11.5Z"
+        stroke="#0B0F17"
+        strokeWidth="1.9"
       />
-      <path d="M8 11L14 15L20 11" stroke="#FFFFFF" strokeWidth="1.6" strokeLinejoin="round" />
-      <circle cx="14" cy="14.5" r="2.2" fill="#E4D2A4" stroke="#0B6B4F" strokeWidth="0.9" />
+      <path d="M8.5 12L16 16.5L23.5 12" stroke="#0B0F17" strokeWidth="1.9" strokeLinejoin="round" />
+      <circle cx="16" cy="16.2" r="2.7" fill="#0B0F17" stroke="#F0B90B" strokeWidth="1" />
     </svg>
   );
 }
@@ -71,6 +73,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { disconnect } = useDisconnect();
   const { switchChain, isPending: isSwitching } = useSwitchChain();
   const { clearAll } = useSessionPrivacy();
+
+  const { data: bnbBalance } = useBalance({
+    address,
+    chainId: BSC_TESTNET_CHAIN_ID,
+    query: { enabled: Boolean(address) },
+  });
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [walletMenuOpen, setWalletMenuOpen] = useState(false);
@@ -97,21 +105,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between">
+    <div className="flex h-full flex-col justify-between bg-muted-surface">
       <div>
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2.5 px-5 py-5"
+          className="flex items-center gap-3 px-5 py-5"
         >
           <SealMark />
           <div className="leading-tight">
             <p className="text-base font-semibold tracking-tight text-ink">SlipSeal</p>
-            <p className="text-xs text-ink-muted">Confidential payroll</p>
+            <p className="text-xs text-ink-muted">Obsidian Vault</p>
           </div>
         </Link>
 
-        <nav className="mt-2 space-y-1 px-3" aria-label="Main navigation">
+        {/* Active role indicator */}
+        <div className="mx-3 mb-3 rounded-lg border border-line bg-surface px-3 py-2.5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+            Active Role
+          </p>
+          <p className="mt-0.5 text-sm font-medium text-gold">{activeItem.roleLabel}</p>
+        </div>
+
+        <nav className="mt-1 space-y-1 px-3" aria-label="Main navigation">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
@@ -120,10 +136,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
                   active
-                    ? "bg-seal-soft text-seal"
-                    : "text-ink-muted hover:bg-surface-subtle hover:text-ink",
+                    ? "border border-gold/25 bg-gold-tint text-gold"
+                    : "border border-transparent text-ink-secondary hover:bg-elevated hover:text-ink",
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -135,24 +151,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="space-y-3 border-t border-line p-4">
-        <div className="rounded-lg bg-surface-subtle p-3">
+        <div className="rounded-lg border border-line bg-surface p-3">
           <div className="flex items-center gap-2 text-xs font-medium text-ink">
-            <Lock className="h-3.5 w-3.5 text-seal" />
+            <Lock className="h-3.5 w-3.5 text-unsealed-text" />
             <span>In-memory decryption</span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            Unsealed salaries live only in session memory and clear on disconnect.
+            Plaintext stays only in session memory and clears automatically on disconnect.
           </p>
         </div>
 
-        <div className="space-y-1 text-xs text-ink-muted">
+        <div className="space-y-1.5 text-xs text-ink-secondary">
           <a
             href={bscScanAddressUrl(ADDRESSES.cusdcMock)}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between rounded px-1 py-0.5 hover:text-ink"
+            className="flex items-center justify-between rounded px-1 py-0.5 transition-colors hover:text-gold"
           >
-            <span>cUSDCMock</span>
+            <span className="font-mono">cUSDCMock</span>
             <ExternalLink className="h-3 w-3" />
           </a>
           {IS_PAYROLL_DEPLOYED && (
@@ -160,9 +176,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={bscScanAddressUrl(ADDRESSES.payroll)}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between rounded px-1 py-0.5 hover:text-ink"
+              className="flex items-center justify-between rounded px-1 py-0.5 transition-colors hover:text-gold"
             >
-              <span>SlipSealPayroll</span>
+              <span className="font-mono">SlipSealPayroll</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           )}
@@ -172,9 +188,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-canvas">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-surface lg:block">
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Desktop sidebar (240px fixed) */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-muted-surface lg:block">
         {sidebarContent}
       </aside>
 
@@ -182,16 +198,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-ink/30"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 border-r border-line bg-surface">
+          <aside className="relative z-10 w-64 border-r border-line bg-muted-surface">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close menu"
-              className="absolute right-3 top-4 rounded-md p-1.5 text-ink-muted hover:bg-surface-subtle hover:text-ink"
+              className="absolute right-3 top-4 rounded-lg p-1.5 text-ink-secondary hover:bg-elevated hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -201,21 +217,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex min-h-screen flex-col lg:pl-60">
-        {/* Top bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+        {/* Top utility bar (64px) */}
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-lg border border-line p-2 text-ink-muted hover:bg-surface-subtle lg:hidden"
+              className="rounded-lg border border-line bg-surface p-2 text-ink-secondary hover:bg-elevated hover:text-ink lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div>
               <h1 className="text-sm font-semibold text-ink sm:text-base">{activeItem.label}</h1>
-              <p className="hidden text-xs text-ink-muted sm:block">
-                BNB Smart Chain Testnet (Chain ID 97)
+              <p className="hidden font-mono text-[11px] text-ink-muted sm:block">
+                BNB Smart Chain Testnet · Chain ID 97
               </p>
             </div>
           </div>
@@ -226,15 +242,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => switchChain({ chainId: BSC_TESTNET_CHAIN_ID })}
                 disabled={isSwitching}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-danger/30 bg-danger-soft px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger/10"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-danger-text/30 bg-danger-bg px-3.5 text-xs font-medium text-danger-text transition-colors hover:bg-danger-text/20"
               >
                 <AlertTriangle className="h-3.5 w-3.5" />
-                <span>{isSwitching ? "Switching…" : "Switch to BSC Testnet"}</span>
+                <span>{isSwitching ? "Switching…" : "Switch Network"}</span>
               </button>
             ) : (
-              <span className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface-subtle px-2.5 py-1.5 text-xs font-medium text-ink-muted sm:inline-flex">
-                <span className="h-2 w-2 rounded-full bg-seal" />
-                <span>BSC Testnet</span>
+              <span className="hidden h-9 items-center gap-2 rounded-full border border-unsealed-border bg-unsealed-bg px-3 text-xs font-medium text-unsealed-text sm:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-unsealed-text" />
+                <span>BSC Testnet · 97</span>
+              </span>
+            )}
+
+            {isConnected && (
+              <span className="hidden h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 font-mono text-xs tabular-nums text-ink-secondary md:inline-flex">
+                <Fuel className="h-3.5 w-3.5 text-gold" />
+                <span>
+                  {bnbBalance ? (Number(bnbBalance.value) / 1e18).toFixed(4) : "0.0000"} tBNB
+                </span>
               </span>
             )}
 
@@ -243,9 +268,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setWalletMenuOpen((o) => !o)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-line-strong"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:bg-elevated"
                 >
-                  <Wallet className="h-3.5 w-3.5 text-seal" />
+                  <Wallet className="h-3.5 w-3.5 text-gold" />
                   <span className="font-mono">{shortHex(address, 6, 4)}</span>
                 </button>
 
@@ -256,22 +281,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       onClick={() => setWalletMenuOpen(false)}
                       aria-hidden="true"
                     />
-                    <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-line bg-surface p-2 shadow-sm">
-                      <div className="border-b border-line px-2.5 pb-2 pt-1">
-                        <p className="text-xs text-ink-muted">Connected wallet</p>
-                        <p className="mt-0.5 font-mono text-xs font-medium text-ink">
+                    <div className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-line-strong bg-elevated p-2">
+                      <div className="border-b border-line px-2.5 pb-2.5 pt-1.5">
+                        <p className="text-[11px] uppercase tracking-wider text-ink-muted">
+                          Connected wallet
+                        </p>
+                        <p className="mt-1 font-mono text-xs font-medium text-ink">
                           {shortHex(address, 8, 6)}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={handleCopy}
-                        className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-ink hover:bg-surface-subtle"
+                        className="mt-1 flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-surface hover:text-ink"
                       >
                         {copied ? (
-                          <Check className="h-3.5 w-3.5 text-seal" />
+                          <Check className="h-3.5 w-3.5 text-unsealed-text" />
                         ) : (
-                          <Copy className="h-3.5 w-3.5 text-ink-muted" />
+                          <Copy className="h-3.5 w-3.5" />
                         )}
                         <span>{copied ? "Copied address" : "Copy address"}</span>
                       </button>
@@ -279,9 +306,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         href={bscScanAddressUrl(address)}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-ink hover:bg-surface-subtle"
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-surface hover:text-ink"
                       >
-                        <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
+                        <ExternalLink className="h-3.5 w-3.5" />
                         <span>View on BscScan</span>
                       </a>
                       <button
@@ -290,9 +317,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           clearAll();
                           setWalletMenuOpen(false);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-ink hover:bg-surface-subtle"
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-surface hover:text-ink"
                       >
-                        <Lock className="h-3.5 w-3.5 text-ink-muted" />
+                        <Lock className="h-3.5 w-3.5" />
                         <span>Clear local decrypts</span>
                       </button>
                       <button
@@ -302,7 +329,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           disconnect();
                           setWalletMenuOpen(false);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-danger hover:bg-danger-soft"
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-danger-text hover:bg-danger-bg"
                       >
                         <LogOut className="h-3.5 w-3.5" />
                         <span>Disconnect</span>
@@ -316,16 +343,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={handleConnect}
                 disabled={isConnecting}
-                className="inline-flex items-center gap-2 rounded-lg bg-seal px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-seal-hover disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-gold px-4 text-xs font-semibold text-on-gold transition-colors hover:bg-gold-hover disabled:opacity-60"
               >
                 <Wallet className="h-3.5 w-3.5" />
-                <span>{isConnecting ? "Connecting…" : "Connect wallet"}</span>
+                <span>{isConnecting ? "Connecting…" : "Connect Wallet"}</span>
               </button>
             )}
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <ExplorerComparisonBanner />
           {children}
         </main>

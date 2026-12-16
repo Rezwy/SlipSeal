@@ -19,13 +19,13 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "SlipSeal — Confidential Payroll & Selective-Disclosure Treasury",
   description:
-    "Pay teams on BNB Smart Chain without exposing salaries or vault balances. Powered by Zama FHEVM.",
+    "Confidential Web3 payroll on BNB Smart Chain powered by Zama FHEVM. Sealed salaries, selective auditability.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="font-sans antialiased">
+    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable} dark`}>
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

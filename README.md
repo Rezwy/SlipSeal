@@ -5,6 +5,7 @@
 
 ## Dokumen Proyek
 * **[PRD.md](./PRD.md)** — Product Requirements Document (PRD) lengkap berisi konteks hackathon, kriteria penilaian, ruang lingkup MVP, desain privasi & ACL, arsitektur smart contract, spesifikasi UI/UX, alamat kontrak BSC Testnet, dan roadmap 30 hari.
+* **[UI_DESIGN_SYSTEM.md](./UI_DESIGN_SYSTEM.md)** — Spesifikasi lengkap konsep UI/UX (*Obsidian Vault & Seal Gold*), token warna CSS/Tailwind, tipografi, komponen khas (`SealedValue`, `UnshieldTrackerModal`, `ExplorerComparisonCard`), dan wireframe 4 halaman.
 
 ## Cara Memulai di Percakapan Proyek Baru
 1. Buka folder `d:\Projects\SlipSeal` sebagai **Active Workspace**.

@@ -35,7 +35,7 @@ export function ShieldModal({ open, onClose, publicBalance, onSuccess }: ShieldM
       recordProof({
         action: "Shield USDCMock to cUSDCMock",
         txHash: result.txHash,
-        localPlaintext: `${formatUsdc(parsed)} cUSDCMock`,
+        localPlaintext: `${formatUsdc(parsed)} cUSDC`,
         roleNote: "Wrapped 1:1 into your encrypted ERC-7984 balance.",
       });
       onSuccess?.();
@@ -46,23 +46,25 @@ export function ShieldModal({ open, onClose, publicBalance, onSuccess }: ShieldM
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lg">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-xl border border-line-strong bg-surface p-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-seal-soft text-seal">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gold/25 bg-gold-tint text-gold">
               <Shield className="h-4 w-4" />
             </span>
             <div>
               <h2 className="text-base font-semibold text-ink">Shield USDCMock</h2>
-              <p className="text-xs text-ink-muted">Wrap public ERC-20 into confidential cUSDCMock (1:1)</p>
+              <p className="text-xs text-ink-secondary">
+                Wrap public ERC-20 into encrypted cUSDCMock (1:1)
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-md p-1 text-ink-muted hover:bg-surface-subtle hover:text-ink"
+            className="rounded-lg p-1.5 text-ink-muted hover:bg-elevated hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -71,20 +73,20 @@ export function ShieldModal({ open, onClose, publicBalance, onSuccess }: ShieldM
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <div className="flex items-center justify-between text-xs">
-              <label htmlFor="shield-amount" className="font-medium text-ink">
+              <label htmlFor="shield-amount" className="font-medium text-ink-secondary">
                 Amount to shield
               </label>
               {publicBalance !== undefined && (
                 <button
                   type="button"
                   onClick={() => setAmountInput((Number(publicBalance) / 1e6).toString())}
-                  className="text-seal hover:underline"
+                  className="font-mono text-gold hover:underline"
                 >
-                  Available: {formatUsdc(publicBalance)} USDCMock
+                  Max: {formatUsdc(publicBalance)}
                 </button>
               )}
             </div>
-            <div className="mt-1.5 flex items-center rounded-lg border border-line bg-canvas px-3 focus-within:border-seal">
+            <div className="mt-1.5 flex h-10 items-center rounded-lg border border-line bg-muted-surface px-3 focus-within:border-gold">
               <input
                 id="shield-amount"
                 type="text"
@@ -92,18 +94,19 @@ export function ShieldModal({ open, onClose, publicBalance, onSuccess }: ShieldM
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
                 placeholder="1000"
-                className="w-full bg-transparent py-2.5 text-sm font-medium tabular-nums text-ink outline-none"
+                className="w-full bg-transparent font-mono text-sm tabular-nums text-ink outline-none placeholder:text-ink-muted"
               />
-              <span className="text-xs font-medium text-ink-muted">USDCMock</span>
+              <span className="font-mono text-xs text-ink-muted">USDCMock</span>
             </div>
           </div>
 
-          <p className="rounded-lg bg-surface-subtle px-3 py-2 text-xs text-ink-muted">
-            Your wallet may prompt twice: first to approve USDCMock spending, then to wrap into encrypted cUSDCMock.
+          <p className="rounded-lg border border-line bg-muted-surface px-3 py-2.5 text-xs leading-relaxed text-ink-secondary">
+            Wallet will prompt to approve USDCMock spending (if needed), then confirm the 1:1 wrap
+            into confidential cUSDCMock.
           </p>
 
           {error && (
-            <p className="rounded-lg border border-danger/20 bg-danger-soft px-3 py-2 text-xs text-danger">
+            <p className="rounded-lg border border-danger-text/30 bg-danger-bg px-3 py-2 text-xs text-danger-text">
               {error}
             </p>
           )}
@@ -112,17 +115,17 @@ export function ShieldModal({ open, onClose, publicBalance, onSuccess }: ShieldM
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-line px-4 py-2 text-xs font-medium text-ink-muted hover:bg-surface-subtle hover:text-ink"
+              className="h-10 rounded-lg border border-line bg-elevated px-4 text-xs font-medium text-ink-secondary hover:border-line-strong hover:text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex items-center gap-2 rounded-lg bg-seal px-4 py-2 text-xs font-medium text-white hover:bg-seal-hover disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-gold px-4 text-xs font-semibold text-on-gold hover:bg-gold-hover disabled:opacity-60"
             >
               {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>{isPending ? "Shielding…" : "Shield USDCMock"}</span>
+              <span>{isPending ? "Confirming…" : "Shield USDCMock"}</span>
             </button>
           </div>
         </form>
