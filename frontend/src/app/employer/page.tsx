@@ -10,8 +10,10 @@ import {
   useWriteContract,
 } from "wagmi";
 import { useEncrypt } from "@zama-fhe/react-sdk";
-import { isAddress, type Address } from "viem";
+import { isAddress, zeroAddress, type Address } from "viem";
 import {
+  ArrowLeftRight,
+  Building2,
   Eye,
   EyeOff,
   Loader2,
@@ -29,11 +31,11 @@ import {
   IS_PAYROLL_DEPLOYED,
 } from "@/lib/contracts";
 import { slipSealPayrollAbi } from "@/lib/abis/slipSealPayroll";
-import { confidentialUsdcAbi } from "@/lib/abis/confidentialUsdc";
 import { usdcMockAbi } from "@/lib/abis/usdcMock";
 import { formatUsdc, friendlyError, parseUsdc, shortHex } from "@/lib/format";
 import { SealedValue } from "@/components/SealedValue";
 import { ShieldModal } from "@/components/ShieldModal";
+import { VaultTransferModal } from "@/components/VaultTransferModal";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { useDemoStore } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -56,7 +58,18 @@ export default function EmployerPage() {
   const [pickedOrgId, setSelectedOrgId] = useState<bigint | null>(null);
   const [activeTab, setActiveTab] = useState<"team" | "auditor">("team");
   const [shieldOpen, setShieldOpen] = useState(false);
+  const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [createOrgOpen, setCreateOrgOpen] = useState(false);
+
+  const [newOrgName, setNewOrgName] = useState("");
+  const [newOrgAuditor, setNewOrgAuditor] = useState("");
+  const [orgBusy, setOrgBusy] = useState(false);
+
+  const [liveAdjustments, setLiveAdjustments] = useState<
+    Record<string, { bonus: string; deduction: string }>
+  >({});
+  const [togglingWallet, setTogglingWallet] = useState<string | null>(null);
 
   const [demoRevealedIds, setDemoRevealedIds] = useState<Record<string, boolean>>({
     "emp-1": true,
@@ -141,14 +154,6 @@ export default function EmployerPage() {
     query: { enabled: Boolean(address) },
   });
 
-  const { data: isOperator, refetch: refetchOperator } = useReadContract({
-    address: ADDRESSES.cusdcMock,
-    abi: confidentialUsdcAbi,
-    functionName: "isOperator",
-    args: address && isLive ? [address, PAYROLL_ADDR] : undefined,
-    query: { enabled: isLive },
-  });
-
   const liveRows = useMemo(() => {
     return (employeeList ?? []).map((wallet, idx) => {
       const res = employeeDetails?.[idx];
@@ -171,6 +176,143 @@ export default function EmployerPage() {
       setDemoDecryptingId(null);
       setDemoRevealedIds((prev) => ({ ...prev, [id]: true }));
     }, 560);
+  };
+
+  const handleCreateOrg = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setStatusMsg(null);
+    if (!isLive || !address) return;
+    if (wrongNetwork) {
+      setError("Switch your wallet to BSC Testnet (Chain ID 97) first.");
+      return;
+    }
+    const name = newOrgName.trim();
+    const nameBytes = new TextEncoder().encode(name).length;
+    if (nameBytes === 0 || nameBytes > 64) {
+      setError("Organization name must be between 1 and 64 bytes.");
+      return;
+    }
+    const auditorRaw = newOrgAuditor.trim();
+    if (auditorRaw && !isAddress(auditorRaw)) {
+      setError("Auditor must be a valid EVM address or left empty.");
+      return;
+    }
+
+    setOrgBusy(true);
+    try {
+      setStatusMsg("Confirm organization registration in wallet…");
+      const txHash = await writeContractAsync({
+        address: PAYROLL_ADDR,
+        abi: slipSealPayrollAbi,
+        functionName: "registerOrganization",
+        args: [name, (auditorRaw || zeroAddress) as Address],
+      });
+      if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
+      const refreshed = await refetchOrgIds();
+      const ids = refreshed.data;
+      if (ids && ids.length > 0) {
+        setSelectedOrgId(ids[ids.length - 1]);
+      }
+      setNewOrgName("");
+      setNewOrgAuditor("");
+      setCreateOrgOpen(false);
+      setStatusMsg(`Organization "${name}" registered on BSC Testnet.`);
+      recordProof({
+        action: `Register Organization (${name})`,
+        txHash,
+        localPlaintext: "Org metadata public; vault & salaries encrypted",
+        roleNote: "On-chain organization created on SlipSealPayroll.",
+      });
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setOrgBusy(false);
+    }
+  };
+
+  const handleToggleEmployeeActive = async (wallet: Address, currentActive: boolean) => {
+    if (!isLive || !selectedOrgId) return;
+    setError(null);
+    setStatusMsg(null);
+    if (wrongNetwork) {
+      setError("Switch your wallet to BSC Testnet (Chain ID 97) first.");
+      return;
+    }
+    setTogglingWallet(wallet);
+    try {
+      const txHash = await writeContractAsync({
+        address: PAYROLL_ADDR,
+        abi: slipSealPayrollAbi,
+        functionName: "setEmployeeActive",
+        args: [selectedOrgId, wallet, !currentActive],
+      });
+      if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
+      await refetchEmpDetails();
+      setStatusMsg(
+        `Employee ${shortHex(wallet, 6, 4)} marked ${!currentActive ? "active" : "inactive"}.`,
+      );
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setTogglingWallet(null);
+    }
+  };
+
+  const handleGrantPeriodAccess = async () => {
+    setError(null);
+    setStatusMsg(null);
+    if (!isLive) {
+      setStatusMsg(
+        `Granted current auditor ACL access to period #${grantPeriodId} aggregate total (Preview).`,
+      );
+      return;
+    }
+    if (wrongNetwork) {
+      setError("Switch your wallet to BSC Testnet (Chain ID 97) first.");
+      return;
+    }
+    if (!selectedOrgId) {
+      setError("Create or select an organization first.");
+      return;
+    }
+    if (!currentAuditor || currentAuditor === zeroAddress) {
+      setError("Set an active auditor address before granting historical period access.");
+      return;
+    }
+    let pid: bigint;
+    try {
+      pid = BigInt(grantPeriodId.trim());
+    } catch {
+      setError("Enter a valid numeric period ID.");
+      return;
+    }
+    if (pid < 1n || pid > periodCount) {
+      setError(`Period ID must be between 1 and ${periodCount.toString()}.`);
+      return;
+    }
+
+    setAuditorBusy(true);
+    try {
+      const txHash = await writeContractAsync({
+        address: PAYROLL_ADDR,
+        abi: slipSealPayrollAbi,
+        functionName: "grantAuditorPeriodAccess",
+        args: [selectedOrgId, pid],
+      });
+      if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
+      setStatusMsg(`Granted active auditor ACL access to period #${pid.toString()} total.`);
+      recordProof({
+        action: `Grant Auditor Period #${pid.toString()} Total`,
+        txHash,
+        localPlaintext: "Aggregate handle only — individual salaries remain sealed",
+        roleNote: "Historical aggregate ACL granted via FHE.allow on BSC Testnet.",
+      });
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setAuditorBusy(false);
+    }
   };
 
   const handleAddEmployee = async (e: React.FormEvent) => {
@@ -204,6 +346,10 @@ export default function EmployerPage() {
 
     if (!selectedOrgId || !address) {
       setError("Create or select an organization first.");
+      return;
+    }
+    if (wrongNetwork) {
+      setError("Switch your wallet to BSC Testnet (Chain ID 97) first.");
       return;
     }
 
@@ -272,30 +418,55 @@ export default function EmployerPage() {
       setError("Create or select an organization first.");
       return;
     }
+    if (wrongNetwork) {
+      setError("Switch your wallet to BSC Testnet (Chain ID 97) first.");
+      return;
+    }
     const targets = liveRows.filter((r) => r.active);
     if (targets.length === 0) {
       setError("Add at least one active employee first.");
       return;
     }
+    const label = periodLabel.trim() || "January 2027";
+    if (new TextEncoder().encode(label).length > 64) {
+      setError("Period label must be 64 bytes or fewer.");
+      return;
+    }
+
+    const parsedBatch: { bonus: bigint; deduction: bigint }[] = [];
+    for (const t of targets) {
+      const adj = liveAdjustments[t.wallet];
+      const bonusStr = adj?.bonus.trim() || "0";
+      const dedStr = adj?.deduction.trim() || "0";
+      const bonus = parseUsdc(bonusStr);
+      const deduction = parseUsdc(dedStr);
+      if (bonus === null || deduction === null) {
+        setError(`Invalid bonus or deduction for ${shortHex(t.wallet, 6, 4)}.`);
+        return;
+      }
+      parsedBatch.push({ bonus, deduction });
+    }
 
     setPayrollBusy(true);
     try {
-      const values = targets.flatMap(() => [
-        { value: 0n, type: "euint64" as const },
-        { value: 0n, type: "euint64" as const },
+      setStatusMsg("Encrypting batch bonuses & deductions locally…");
+      const values = parsedBatch.flatMap(({ bonus, deduction }) => [
+        { value: bonus, type: "euint64" as const },
+        { value: deduction, type: "euint64" as const },
       ]);
       const encrypted = await encrypt.mutateAsync({
         values,
         contractAddress: PAYROLL_ADDR,
         userAddress: address,
       });
+      setStatusMsg("Confirm runPayroll batch transaction in wallet…");
       const txHash = await writeContractAsync({
         address: PAYROLL_ADDR,
         abi: slipSealPayrollAbi,
         functionName: "runPayroll",
         args: [
           selectedOrgId,
-          periodLabel.trim() || "December 2026",
+          label,
           targets.map((t) => t.wallet),
           targets.map((_, i) => encrypted.encryptedValues[i * 2]),
           targets.map((_, i) => encrypted.encryptedValues[i * 2 + 1]),
@@ -303,16 +474,11 @@ export default function EmployerPage() {
         ],
       });
       if (publicClient) await publicClient.waitForTransactionReceipt({ hash: txHash });
-      await Promise.all([
-        refetchOrg(),
-        refetchOrgIds(),
-        refetchEmpDetails(),
-        refetchUsdc(),
-        refetchOperator(),
-      ]);
+      await Promise.all([refetchOrg(), refetchOrgIds(), refetchEmpDetails(), refetchUsdc()]);
+      setLiveAdjustments({});
       setStatusMsg(`Batch payroll confirmed for ${targets.length} recipient(s).`);
       recordProof({
-        action: `Run Batch Payroll (${periodLabel.trim()})`,
+        action: `Run Batch Payroll (${label})`,
         txHash,
         localPlaintext: `${targets.length} sealed payslip(s)`,
         roleNote: "Confirmed on BSC Testnet. Explorer shows ciphertext handles only.",
@@ -340,6 +506,10 @@ export default function EmployerPage() {
       return;
     }
     if (!selectedOrgId) return;
+    if (wrongNetwork) {
+      setError("Switch your wallet to BSC Testnet (Chain ID 97) first.");
+      return;
+    }
 
     setAuditorBusy(true);
     try {
@@ -377,10 +547,51 @@ export default function EmployerPage() {
             <code className="font-mono text-ink">NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS</code> to
             connect live BSC Testnet contracts.
           </p>
-          <span className="font-mono text-[11px] text-ink-muted">
-            {isOperator === true ? "Operator ready" : "Session memory only"}
-          </span>
+          <span className="font-mono text-[11px] text-ink-muted">Session memory only</span>
         </div>
+      )}
+
+      {isLive && !selectedOrgId && (
+        <section className="rounded-xl border border-line bg-surface p-6">
+          <div className="flex items-start gap-3">
+            <span className="unsealed-badge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+              <Building2 className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-semibold text-ink">Register Your Organization</h2>
+              <p className="mt-1 text-xs text-ink-secondary">
+                No organizations found for this wallet on BSC Testnet yet. Register one on{" "}
+                <code className="font-mono text-ink">SlipSealPayroll</code> to fund the encrypted
+                vault and add employees.
+              </p>
+              <form onSubmit={handleCreateOrg} className="mt-4 grid gap-3 sm:grid-cols-3">
+                <input
+                  type="text"
+                  value={newOrgName}
+                  onChange={(e) => setNewOrgName(e.target.value)}
+                  placeholder="Organization name (e.g. SlipSeal Labs)"
+                  required
+                  className="h-10 rounded-lg border border-line bg-elevated px-3 text-xs text-ink outline-none focus:border-emerald-accent"
+                />
+                <input
+                  type="text"
+                  value={newOrgAuditor}
+                  onChange={(e) => setNewOrgAuditor(e.target.value)}
+                  placeholder="Auditor 0x… (optional)"
+                  className="h-10 rounded-lg border border-line bg-elevated px-3 font-mono text-xs text-ink outline-none focus:border-emerald-accent"
+                />
+                <button
+                  type="submit"
+                  disabled={orgBusy || wrongNetwork}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
+                >
+                  {orgBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>Register Organization</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
       )}
 
       {error && <div className="danger-badge rounded-xl px-4 py-3 text-xs">{error}</div>}
@@ -406,14 +617,27 @@ export default function EmployerPage() {
               />
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => setShieldOpen(true)}
-            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
-          >
-            <Shield className="h-3.5 w-3.5 text-emerald-accent" />
-            <span>Shield USDCMock</span>
-          </button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setShieldOpen(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
+            >
+              <Shield className="h-3.5 w-3.5 text-emerald-accent" />
+              <span>Shield USDCMock</span>
+            </button>
+            {isLive && (
+              <button
+                type="button"
+                onClick={() => setVaultModalOpen(true)}
+                disabled={!selectedOrgId || wrongNetwork}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-cta px-3 text-xs font-semibold text-cta-text transition-colors hover:bg-cta-hover disabled:opacity-50"
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5" />
+                <span>Deposit / Withdraw</span>
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="rounded-xl border border-line bg-surface p-5">
@@ -480,17 +704,27 @@ export default function EmployerPage() {
         </div>
 
         {isLive && adminOrgIds && adminOrgIds.length > 0 && (
-          <select
-            value={selectedOrgId?.toString() ?? ""}
-            onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
-            className="mb-1.5 h-8 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink"
-          >
-            {adminOrgIds.map((id) => (
-              <option key={id.toString()} value={id.toString()}>
-                Org #{id.toString()}
-              </option>
-            ))}
-          </select>
+          <div className="mb-1.5 flex items-center gap-2">
+            <select
+              value={selectedOrgId?.toString() ?? ""}
+              onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
+              className="h-8 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink"
+            >
+              {adminOrgIds.map((id) => (
+                <option key={id.toString()} value={id.toString()}>
+                  Org #{id.toString()}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => setCreateOrgOpen(true)}
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink hover:bg-muted-surface"
+            >
+              <Plus className="h-3 w-3" />
+              <span>New Org</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -556,39 +790,83 @@ export default function EmployerPage() {
                       </td>
                     </tr>
                   ) : (
-                    liveRows.map((row) => (
-                      <tr key={row.wallet} className="hover:bg-elevated">
-                        <td className="px-4 py-3.5 text-xs font-medium text-ink">Member</td>
-                        <td className="px-4 py-3.5 font-mono text-xs text-ink-secondary">
-                          {shortHex(row.wallet, 6, 4)}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <SealedValue
-                            handle={row.salaryHandle}
-                            contractAddress={PAYROLL_ADDR}
-                            size="sm"
-                            inline
-                          />
-                        </td>
-                        <td className="px-4 py-3.5 font-mono text-xs text-ink-muted">••••••</td>
-                        <td className="px-4 py-3.5 text-right">
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-                              row.active ? "unsealed-badge" : "sealed-badge",
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "h-1.5 w-1.5 rounded-full",
-                                row.active ? "bg-emerald-beam" : "bg-ink-muted",
-                              )}
+                    liveRows.map((row) => {
+                      const adj = liveAdjustments[row.wallet] ?? { bonus: "", deduction: "" };
+                      const rowToggling = togglingWallet === row.wallet;
+                      return (
+                        <tr key={row.wallet} className="hover:bg-elevated">
+                          <td className="px-4 py-3.5 text-xs font-medium text-ink">Member</td>
+                          <td className="px-4 py-3.5 font-mono text-xs text-ink-secondary">
+                            {shortHex(row.wallet, 6, 4)}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <SealedValue
+                              handle={row.salaryHandle}
+                              contractAddress={PAYROLL_ADDR}
+                              size="sm"
+                              inline
                             />
-                            {row.active ? "Active" : "Inactive"}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={adj.bonus}
+                                disabled={!row.active || payrollBusy}
+                                onChange={(e) =>
+                                  setLiveAdjustments((prev) => ({
+                                    ...prev,
+                                    [row.wallet]: { ...adj, bonus: e.target.value },
+                                  }))
+                                }
+                                placeholder="+Bonus"
+                                aria-label={`Bonus for ${shortHex(row.wallet, 6, 4)}`}
+                                className="h-8 w-20 rounded-md border border-line bg-elevated px-2 font-mono text-xs tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-50"
+                              />
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={adj.deduction}
+                                disabled={!row.active || payrollBusy}
+                                onChange={(e) =>
+                                  setLiveAdjustments((prev) => ({
+                                    ...prev,
+                                    [row.wallet]: { ...adj, deduction: e.target.value },
+                                  }))
+                                }
+                                placeholder="-Deduct"
+                                aria-label={`Deduction for ${shortHex(row.wallet, 6, 4)}`}
+                                className="h-8 w-20 rounded-md border border-line bg-elevated px-2 font-mono text-xs tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-50"
+                              />
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5 text-right">
+                            <button
+                              type="button"
+                              disabled={rowToggling || wrongNetwork}
+                              onClick={() => handleToggleEmployeeActive(row.wallet, row.active)}
+                              className={cn(
+                                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 disabled:opacity-60",
+                                row.active ? "unsealed-badge" : "sealed-badge",
+                              )}
+                            >
+                              {rowToggling ? (
+                                <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                              ) : (
+                                <span
+                                  className={cn(
+                                    "h-1.5 w-1.5 rounded-full",
+                                    row.active ? "bg-emerald-beam" : "bg-ink-muted",
+                                  )}
+                                />
+                              )}
+                              <span>{row.active ? "Active" : "Inactive"}</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )
                 ) : (
                   demo.employees.map((emp) => {
@@ -738,18 +1016,19 @@ export default function EmployerPage() {
               />
               <button
                 type="button"
-                onClick={() =>
-                  setStatusMsg(
-                    `Granted current auditor ACL access to period #${grantPeriodId} aggregate total${!isLive ? " (Preview)" : ""}.`,
-                  )
-                }
-                className="h-10 flex-1 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface"
+                disabled={auditorBusy || (isLive && wrongNetwork)}
+                onClick={handleGrantPeriodAccess}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface disabled:opacity-60"
               >
-                Grant Period Total
+                {auditorBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <span>Grant Period Total</span>
               </button>
             </div>
             <p className="mt-3 text-xs text-ink-muted">
-              Auditable periods: <span className="font-mono text-ink">{demo.periods.length}</span>
+              Auditable periods:{" "}
+              <span className="font-mono text-ink">
+                {isLive ? periodCount.toString() : demo.periods.length}
+              </span>
             </p>
           </section>
         </div>
@@ -871,6 +1150,98 @@ export default function EmployerPage() {
           }
         }}
       />
+
+      {isLive && (
+        <VaultTransferModal
+          open={vaultModalOpen}
+          onClose={() => setVaultModalOpen(false)}
+          orgId={selectedOrgId}
+          payrollAddress={PAYROLL_ADDR}
+          onSuccess={() => {
+            refetchOrg();
+            refetchUsdc();
+          }}
+        />
+      )}
+
+      <AnimatePresence>
+        {createOrgOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-xs"
+          >
+            <motion.div
+              layout
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 6 }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+              className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-base font-semibold text-ink">New Organization</h2>
+                  <p className="mt-0.5 text-xs text-ink-secondary">
+                    Creates an isolated encrypted vault on BSC Testnet.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCreateOrgOpen(false)}
+                  aria-label="Close modal"
+                  className="rounded-lg p-1.5 text-ink-muted hover:bg-muted-surface hover:text-ink"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <form onSubmit={handleCreateOrg} className="mt-5 space-y-3.5">
+                <div>
+                  <label className="text-xs font-medium text-ink-secondary">Organization name</label>
+                  <input
+                    type="text"
+                    value={newOrgName}
+                    onChange={(e) => setNewOrgName(e.target.value)}
+                    placeholder="SlipSeal Labs"
+                    required
+                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 text-sm text-ink outline-none focus:border-emerald-accent"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-ink-secondary">
+                    Auditor address (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={newOrgAuditor}
+                    onChange={(e) => setNewOrgAuditor(e.target.value)}
+                    placeholder="0x…"
+                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 font-mono text-xs text-ink outline-none focus:border-emerald-accent"
+                  />
+                </div>
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setCreateOrgOpen(false)}
+                    className="h-10 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={orgBusy || wrongNetwork}
+                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
+                  >
+                    {orgBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    <span>Register</span>
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

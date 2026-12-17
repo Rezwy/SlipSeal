@@ -4,7 +4,12 @@ import { useMemo, useState } from "react";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
 import { ExternalLink, Lock, ShieldCheck } from "lucide-react";
 import type { Address } from "viem";
-import { ADDRESSES, IS_PAYROLL_DEPLOYED, bscScanTxUrl } from "@/lib/contracts";
+import {
+  ADDRESSES,
+  IS_PAYROLL_DEPLOYED,
+  bscScanAddressUrl,
+  bscScanTxUrl,
+} from "@/lib/contracts";
 import { slipSealPayrollAbi } from "@/lib/abis/slipSealPayroll";
 import { formatTimestamp, shortHex } from "@/lib/format";
 import { SealedValue } from "@/components/SealedValue";
@@ -246,8 +251,17 @@ export default function AuditorPage() {
                           buttonLabel="Verify Period Total"
                         />
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono text-xs text-ink-muted">
-                        {shortHex(p.totalHandle, 6, 4)}
+                      <td className="px-4 py-3.5 text-right">
+                        <a
+                          href={bscScanAddressUrl(PAYROLL_ADDR)}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={`Ciphertext handle: ${p.totalHandle}`}
+                          className="inline-flex items-center gap-1 font-mono text-xs text-ink-secondary hover:text-ink"
+                        >
+                          <span>{shortHex(p.totalHandle, 6, 4)}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
                       </td>
                     </tr>
                   ))

@@ -32,7 +32,8 @@ const PAYROLL_ADDR = (IS_PAYROLL_DEPLOYED
 
 export default function EmployeePage() {
   const { address, isConnected } = useAccount();
-  const { decryptHandles, getDecrypted, pendingKey, error: decryptError } = useSlipSealDecrypt();
+  const { decryptHandles, getDecrypted, clearHandle, pendingKey, error: decryptError } =
+    useSlipSealDecrypt();
   const demo = useDemoStore();
 
   const isLive = IS_PAYROLL_DEPLOYED && isConnected;
@@ -225,6 +226,9 @@ export default function EmployeePage() {
                   </tr>
                 ) : (
                   livePayslips.map((slip) => {
+                    const gross = getDecrypted(slip.gross);
+                    const bonus = getDecrypted(slip.bonus);
+                    const deduction = getDecrypted(slip.deduction);
                     const net = getDecrypted(slip.net);
                     const unsealed = net !== undefined;
                     const busy = pendingKey === slip.net;
@@ -239,9 +243,19 @@ export default function EmployeePage() {
                         <td className="px-4 py-3.5 text-xs text-ink-secondary">{orgName}</td>
                         <td className="px-4 py-3.5">
                           {unsealed ? (
-                            <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
-                              <LockOpen className="h-3 w-3" />${formatUsdc(net)} cUSDC
-                            </span>
+                            <div className="space-y-1">
+                              <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
+                                <LockOpen className="h-3 w-3" />${formatUsdc(net)} cUSDC
+                              </span>
+                              {(gross !== undefined ||
+                                bonus !== undefined ||
+                                deduction !== undefined) && (
+                                <p className="font-mono text-[11px] tabular-nums text-ink-muted">
+                                  Gross ${formatUsdc(gross)} · Bonus ${formatUsdc(bonus)} · Deduct $
+                                  {formatUsdc(deduction)}
+                                </p>
+                              )}
+                            </div>
                           ) : (
                             <span className="inline-flex items-center gap-2 font-mono text-sm text-ink-muted">
                               ••••••
@@ -256,25 +270,34 @@ export default function EmployeePage() {
                           <button
                             type="button"
                             disabled={busy}
-                            onClick={() =>
-                              decryptHandles(
-                                [
-                                  { handle: slip.gross, contractAddress: PAYROLL_ADDR },
-                                  { handle: slip.bonus, contractAddress: PAYROLL_ADDR },
-                                  { handle: slip.deduction, contractAddress: PAYROLL_ADDR },
-                                  { handle: slip.net, contractAddress: PAYROLL_ADDR },
-                                ],
-                                slip.net,
-                              )
-                            }
+                            onClick={() => {
+                              if (unsealed) {
+                                clearHandle(slip.gross);
+                                clearHandle(slip.bonus);
+                                clearHandle(slip.deduction);
+                                clearHandle(slip.net);
+                              } else {
+                                decryptHandles(
+                                  [
+                                    { handle: slip.gross, contractAddress: PAYROLL_ADDR },
+                                    { handle: slip.bonus, contractAddress: PAYROLL_ADDR },
+                                    { handle: slip.deduction, contractAddress: PAYROLL_ADDR },
+                                    { handle: slip.net, contractAddress: PAYROLL_ADDR },
+                                  ],
+                                  slip.net,
+                                );
+                              }
+                            }}
                             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface"
                           >
                             {busy ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : unsealed ? (
+                              <EyeOff className="h-3 w-3" />
                             ) : (
                               <Eye className="h-3 w-3" />
                             )}
-                            <span>{unsealed ? "Re-seal" : "Unseal"}</span>
+                            <span>{unsealed ? "Hide" : "Unseal"}</span>
                           </button>
                         </td>
                         <td className="px-4 py-3.5 text-right">

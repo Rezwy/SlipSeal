@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePendingUnshield, useResumeUnshield, useUnshield } from "@zama-fhe/react-sdk";
 import { Check, ExternalLink, Loader2, RefreshCw, X } from "lucide-react";
-import { ADDRESSES, IS_PAYROLL_DEPLOYED, bscScanTxUrl } from "@/lib/contracts";
+import { ADDRESSES, bscScanTxUrl } from "@/lib/contracts";
 import { formatUsdc, friendlyError, parseUsdc, shortHex } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { useDemoStore } from "@/lib/demo-store";
@@ -59,7 +59,7 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
       return;
     }
 
-    if (demoMode && !IS_PAYROLL_DEPLOYED) {
+    if (demoMode) {
       setStep("submitting");
       window.setTimeout(() => {
         setUnwrapTxHash("0x4a9d81c2e7f03b6512a94c8e0f1d3b5a7c9e2f4b6d8a0c2e4f6a8b0c2d4ef28c");

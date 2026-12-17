@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useShield } from "@zama-fhe/react-sdk";
 import { Loader2, Shield, X } from "lucide-react";
-import { ADDRESSES, IS_PAYROLL_DEPLOYED } from "@/lib/contracts";
+import { ADDRESSES } from "@/lib/contracts";
 import { formatUsdc, friendlyError, parseUsdc } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { useDemoStore } from "@/lib/demo-store";
@@ -43,7 +43,7 @@ export function ShieldModal({
       return;
     }
 
-    if (demoMode && !IS_PAYROLL_DEPLOYED) {
+    if (demoMode) {
       setSimPending(true);
       window.setTimeout(() => {
         demo.shieldTokens(parsed);
@@ -146,7 +146,7 @@ export function ShieldModal({
               </div>
 
               <p className="rounded-lg border border-line bg-elevated px-3 py-2.5 text-xs leading-relaxed text-ink-secondary">
-                {demoMode && !IS_PAYROLL_DEPLOYED
+                {demoMode
                   ? "Interactive Preview: simulates a 1:1 ERC-7984 wrap into your treasury vault."
                   : "Wallet will prompt to approve USDCMock spending (if needed), then confirm the 1:1 wrap into confidential cUSDCMock."}
               </p>
