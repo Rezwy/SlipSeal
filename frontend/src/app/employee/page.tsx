@@ -10,6 +10,7 @@ import {
   Loader2,
   Lock,
   LockOpen,
+  Wallet,
 } from "lucide-react";
 import type { Address } from "viem";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/lib/contracts";
 import { slipSealPayrollAbi } from "@/lib/abis/slipSealPayroll";
 import { confidentialUsdcAbi } from "@/lib/abis/confidentialUsdc";
+import { usdcMockAbi } from "@/lib/abis/usdcMock";
 import { formatTimestamp, formatUsdc } from "@/lib/format";
 import { useSlipSealDecrypt } from "@/hooks/useSlipSealDecrypt";
 import { SealedValue } from "@/components/SealedValue";
@@ -48,6 +50,14 @@ export default function EmployeePage() {
     address: ADDRESSES.cusdcMock,
     abi: confidentialUsdcAbi,
     functionName: "confidentialBalanceOf",
+    args: address ? [address] : undefined,
+    query: { enabled: isLive },
+  });
+
+  const { data: publicUsdcBalance, refetch: refetchPublicUsdc } = useReadContract({
+    address: ADDRESSES.usdcMock,
+    abi: usdcMockAbi,
+    functionName: "balanceOf",
     args: address ? [address] : undefined,
     query: { enabled: isLive },
   });
@@ -144,9 +154,33 @@ export default function EmployeePage() {
       </div>
 
       {/* Hero Personal Balance Card */}
-      <section className="rounded-xl border border-line bg-surface p-6">
-        <div className="flex flex-wrap items-center justify-between gap-5">
-          <div>
+      <section className="card-crisp overflow-hidden rounded-2xl">
+        <div className="dot-matrix border-b border-line px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface/95 px-4 py-3 backdrop-blur-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="unsealed-badge flex h-8 w-8 items-center justify-center rounded-lg">
+                <Lock className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-ink">Confidential Payroll Vault</p>
+                <p className="text-[11px] text-ink-secondary">
+                  Unseal locally with EIP-712 or convert 1:1 back to public USDCMock
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUnshieldOpen(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text transition-colors hover:bg-cta-hover"
+            >
+              <ArrowDownToLine className="h-3.5 w-3.5" />
+              <span>Unshield to Public USDC</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="p-6 md:col-span-2">
             <p className="text-xs font-medium text-ink-secondary">
               Total Sealed Balance (cUSDC)
             </p>
@@ -170,14 +204,20 @@ export default function EmployeePage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setUnshieldOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-5 text-sm font-semibold text-cta-text transition-colors hover:bg-cta-hover"
-          >
-            <ArrowDownToLine className="h-4 w-4" />
-            <span>Unshield to Public USDC</span>
-          </button>
+          <div className="flex flex-col justify-between bg-elevated/60 p-6">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-ink-secondary">Public USDCMock Wallet</p>
+                <Wallet className="h-3.5 w-3.5 text-ink-muted" />
+              </div>
+              <p className="mt-3 font-mono text-2xl font-semibold tabular-nums text-ink">
+                ${formatUsdc(isLive ? publicUsdcBalance : demo.publicUsdcBalance)}
+              </p>
+            </div>
+            <p className="mt-3 text-[11px] text-ink-muted">
+              1:1 ERC-20 destination when unshielding completes
+            </p>
+          </div>
         </div>
       </section>
 
@@ -186,7 +226,7 @@ export default function EmployeePage() {
       )}
 
       {/* My Sealed Payslips Table */}
-      <section className="rounded-xl border border-line bg-surface p-6">
+      <section className="card-crisp rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold text-ink">My Sealed Payslips</h3>
           {isLive && employeeOrgIds && employeeOrgIds.length > 0 && (
@@ -333,9 +373,16 @@ export default function EmployeePage() {
                             <span>Decrypting…</span>
                           </span>
                         ) : revealed ? (
-                          <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
-                            <LockOpen className="h-3 w-3" />${formatUsdc(slip.netAmount)} cUSDC
-                          </span>
+                          <div className="space-y-1">
+                            <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
+                              <LockOpen className="h-3 w-3" />${formatUsdc(slip.netAmount)} cUSDC
+                            </span>
+                            <p className="font-mono text-[11px] tabular-nums text-ink-muted">
+                              Gross ${formatUsdc(slip.grossAmount)} · Bonus $
+                              {formatUsdc(slip.bonusAmount)} · Deduct $
+                              {formatUsdc(slip.deductionAmount)}
+                            </p>
+                          </div>
                         ) : (
                           <span className="inline-flex items-center gap-2 font-mono text-sm tracking-widest text-ink-muted">
                             ••••••
@@ -391,7 +438,10 @@ export default function EmployeePage() {
         onClose={() => setUnshieldOpen(false)}
         demoMode={!isLive}
         onSuccess={() => {
-          if (isLive) refetchCusdc();
+          if (isLive) {
+            refetchCusdc();
+            refetchPublicUsdc();
+          }
         }}
       />
     </div>

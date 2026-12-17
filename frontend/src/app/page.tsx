@@ -18,11 +18,13 @@ import {
   Droplets,
   ExternalLink,
   FileCheck2,
+  KeyRound,
   Layers,
   Lock,
   Loader2,
   Shield,
   ShieldCheck,
+  Zap,
 } from "lucide-react";
 import {
   ADDRESSES,
@@ -38,6 +40,7 @@ import { ShimmerButton } from "@/components/magicui/shimmer-button";
 import { ExplorerComparisonCard } from "@/components/ExplorerComparisonBanner";
 import { SealedValue } from "@/components/SealedValue";
 import { ShieldModal } from "@/components/ShieldModal";
+import { SlipSealLogo } from "@/components/SlipSealLogo";
 import { UnshieldModal } from "@/components/UnshieldModal";
 import { TestnetSetupBanner } from "@/components/TestnetSetupBanner";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
@@ -171,7 +174,8 @@ export default function OverviewPage() {
             authorizedValue="$4,500.00 cUSDC"
             interactiveAmount={4500}
             defaultUnsealed={true}
-            recipientLabel="Elena Rostova (Lead Engineer)"
+            showPerspectiveSwitch={true}
+            recipientLabel="Elena Rostova · Lead Engineer"
             departmentLabel="Core Protocol"
             statusLabel="Fully Disbursed · Confirmed"
           />
@@ -179,61 +183,86 @@ export default function OverviewPage() {
 
         {/* Compact Capability Pills */}
         <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2.5 text-xs text-ink-secondary">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 shadow-2xs">
             <Shield className="h-3.5 w-3.5 text-emerald-accent" />
             <span>Zama FHEVM Encrypted</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 shadow-2xs">
             <Lock className="h-3.5 w-3.5 text-ink-muted" />
             <span>On-Chain ACL Proofs</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 shadow-2xs">
             <Layers className="h-3.5 w-3.5 text-ink-muted" />
             <span>BNB Chain Ecosystem</span>
           </span>
         </div>
       </section>
 
-      {/* 3-Step Flow Strip */}
+      {/* Unified Architectural 3-Step Strip */}
       <section className="mx-auto max-w-4xl">
-        <ol className="grid gap-4 md:grid-cols-3">
-          <li className="rounded-xl border border-line bg-surface p-5">
-            <div className="flex items-center gap-2.5">
-              <span className="unsealed-badge inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-semibold">
-                1
+        <div className="card-crisp overflow-hidden rounded-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-elevated px-5 py-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+              Confidential Payroll Flow
+            </span>
+            <span className="font-mono text-[11px] text-ink-muted">
+              Zero plaintext stored on BSC Testnet
+            </span>
+          </div>
+
+          <ol className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+            <li className="p-5 sm:p-6">
+              <div className="flex items-center justify-between">
+                <span className="unsealed-badge inline-flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-semibold">
+                  01
+                </span>
+                <Shield className="h-4 w-4 text-emerald-accent" />
+              </div>
+              <h2 className="mt-4 text-sm font-semibold text-ink">Shield Treasury</h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                Wrap public USDCMock into ERC-7984 cUSDCMock (1:1) and fund your isolated
+                organization vault in one transaction.
+              </p>
+              <span className="mt-4 inline-block rounded-md border border-line bg-elevated px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                ERC-7984 · 1:1 Wrap
               </span>
-              <h2 className="text-sm font-semibold text-ink">Shield Treasury</h2>
-            </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-ink-secondary">
-              Wrap public USDCMock into ERC-7984 cUSDCMock (1:1) and deposit into your confidential
-              organization vault.
-            </p>
-          </li>
-          <li className="rounded-xl border border-line bg-surface p-5">
-            <div className="flex items-center gap-2.5">
-              <span className="unsealed-badge inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-semibold">
-                2
+            </li>
+
+            <li className="p-5 sm:p-6">
+              <div className="flex items-center justify-between">
+                <span className="unsealed-badge inline-flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-semibold">
+                  02
+                </span>
+                <Zap className="h-4 w-4 text-emerald-accent" />
+              </div>
+              <h2 className="mt-4 text-sm font-semibold text-ink">Run Sealed Payroll</h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                Encrypt bonuses and deductions client-side and run homomorphic batch transfers with
+                zero revert-branch leakage.
+              </p>
+              <span className="mt-4 inline-block rounded-md border border-line bg-elevated px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                euint64 · Single Input Proof
               </span>
-              <h2 className="text-sm font-semibold text-ink">Run Sealed Payroll</h2>
-            </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-ink-secondary">
-              Encrypt bonuses and deductions in-browser and execute homomorphic batch transfers
-              with zero revert-branch leakage.
-            </p>
-          </li>
-          <li className="rounded-xl border border-line bg-surface p-5">
-            <div className="flex items-center gap-2.5">
-              <span className="unsealed-badge inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-semibold">
-                3
+            </li>
+
+            <li className="p-5 sm:p-6">
+              <div className="flex items-center justify-between">
+                <span className="unsealed-badge inline-flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-semibold">
+                  03
+                </span>
+                <KeyRound className="h-4 w-4 text-emerald-accent" />
+              </div>
+              <h2 className="mt-4 text-sm font-semibold text-ink">Unseal &amp; Selective Audit</h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                Employees unseal personal payslips via EIP-712, while auditors verify only period
+                aggregate totals.
+              </p>
+              <span className="mt-4 inline-block rounded-md border border-line bg-elevated px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                EIP-712 · FHEVM ACL
               </span>
-              <h2 className="text-sm font-semibold text-ink">Unseal &amp; Selective Audit</h2>
-            </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-ink-secondary">
-              Employees unseal their own payslips via EIP-712, while auditors verify only period
-              aggregate totals.
-            </p>
-          </li>
-        </ol>
+            </li>
+          </ol>
+        </div>
       </section>
 
       {/* Live Testnet Setup & Quick Faucet Helper */}
@@ -249,112 +278,116 @@ export default function OverviewPage() {
           onOpenShield={() => setShieldOpen(true)}
         />
 
-        <div className="rounded-xl border border-line bg-surface p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h3 className="text-base font-semibold text-ink">
-                Testnet wallet &amp; token controls
-              </h3>
-              <p className="mt-1 text-xs text-ink-secondary">
-                {IS_PAYROLL_DEPLOYED
-                  ? "Connected to live SlipSealPayroll on BSC Testnet (Chain ID 97)."
-                  : "Mint test USDCMock or explore the interactive Employer, Employee, and Auditor workspaces."}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleMintUsdc}
-                disabled={!isConnected || minting}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface disabled:opacity-50"
-              >
-                {minting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Droplets className="h-3.5 w-3.5 text-emerald-accent" />
-                )}
-                <span>{minting ? "Minting…" : "Mint 10,000 USDCMock"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShieldOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-cta px-3.5 text-xs font-semibold text-cta-text hover:bg-cta-hover"
-              >
-                <Shield className="h-3.5 w-3.5" />
-                <span>Shield</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setUnshieldOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface"
-              >
-                <ArrowDownToLine className="h-3.5 w-3.5 text-ink-secondary" />
-                <span>Unshield</span>
-              </button>
+        <div className="card-crisp overflow-hidden rounded-2xl">
+          <div className="dot-matrix border-b border-line px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface/95 px-4 py-3 backdrop-blur-xs">
+              <div>
+                <h3 className="text-sm font-semibold text-ink">
+                  Testnet wallet &amp; token controls
+                </h3>
+                <p className="mt-0.5 text-xs text-ink-secondary">
+                  {IS_PAYROLL_DEPLOYED
+                    ? "Connected to live SlipSealPayroll on BSC Testnet (Chain ID 97)."
+                    : "Mint test USDCMock or explore the interactive Employer, Employee, and Auditor workspaces."}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleMintUsdc}
+                  disabled={!isConnected || minting}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface disabled:opacity-50"
+                >
+                  {minting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Droplets className="h-3.5 w-3.5 text-emerald-accent" />
+                  )}
+                  <span>{minting ? "Minting…" : "Mint 10,000 USDCMock"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShieldOpen(true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-cta px-3.5 text-xs font-semibold text-cta-text hover:bg-cta-hover"
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                  <span>Shield</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUnshieldOpen(true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface"
+                >
+                  <ArrowDownToLine className="h-3.5 w-3.5 text-ink-secondary" />
+                  <span>Unshield</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {mintError && (
-            <p className="danger-badge mt-3 rounded-lg px-3 py-2 text-xs">{mintError}</p>
-          )}
+          <div className="p-6">
+            {mintError && (
+              <p className="danger-badge mb-4 rounded-lg px-3 py-2 text-xs">{mintError}</p>
+            )}
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-line bg-elevated p-3.5">
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-ink-muted">
-                <span>Gas (tBNB)</span>
-                <a
-                  href={TBNB_FAUCET_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-emerald-accent hover:underline"
-                >
-                  <span>Faucet</span>
-                  <ExternalLink className="h-2.5 w-2.5" />
-                </a>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-line bg-elevated p-4">
+                <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-ink-muted">
+                  <span>Gas (tBNB)</span>
+                  <a
+                    href={TBNB_FAUCET_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-emerald-accent hover:underline"
+                  >
+                    <span>Faucet</span>
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                </div>
+                <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-ink">
+                  {!isConnected
+                    ? "—"
+                    : bnbBalance
+                      ? `${(Number(bnbBalance.value) / 1e18).toFixed(4)}`
+                      : "0.0000"}{" "}
+                  <span className="text-xs font-normal text-ink-muted">tBNB</span>
+                </p>
               </div>
-              <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-ink">
-                {!isConnected
-                  ? "—"
-                  : bnbBalance
-                    ? `${(Number(bnbBalance.value) / 1e18).toFixed(4)}`
-                    : "0.0000"}{" "}
-                <span className="text-xs font-normal text-ink-muted">tBNB</span>
-              </p>
-            </div>
 
-            <div className="rounded-lg border border-line bg-elevated p-3.5">
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-ink-muted">
-                <span>Public USDCMock</span>
-                <a
-                  href={bscScanAddressUrl(ADDRESSES.usdcMock)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-ink-muted hover:text-ink"
-                >
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+              <div className="rounded-xl border border-line bg-elevated p-4">
+                <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-ink-muted">
+                  <span>Public USDCMock</span>
+                  <a
+                    href={bscScanAddressUrl(ADDRESSES.usdcMock)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-ink-muted hover:text-ink"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+                <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-ink">
+                  {!isConnected ? "—" : formatUsdc(usdcBalance)}{" "}
+                  <span className="text-xs font-normal text-ink-muted">USDC</span>
+                </p>
               </div>
-              <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-ink">
-                {!isConnected ? "—" : formatUsdc(usdcBalance)}{" "}
-                <span className="text-xs font-normal text-ink-muted">USDC</span>
-              </p>
-            </div>
 
-            <div className="rounded-lg border border-line bg-elevated p-3.5">
-              <p className="text-[11px] uppercase tracking-wider text-ink-muted">
-                Confidential cUSDC
-              </p>
-              <div className="mt-2">
-                {!isConnected ? (
-                  <p className="font-mono text-lg font-semibold text-ink-muted">—</p>
-                ) : (
-                  <SealedValue
-                    handle={cusdcHandle as string | undefined}
-                    contractAddress={ADDRESSES.cusdcMock}
-                    size="sm"
-                    uninitializedLabel="Empty"
-                  />
-                )}
+              <div className="rounded-xl border border-line bg-elevated p-4">
+                <p className="text-[11px] uppercase tracking-wider text-ink-muted">
+                  Confidential cUSDC
+                </p>
+                <div className="mt-2">
+                  {!isConnected ? (
+                    <p className="font-mono text-lg font-semibold text-ink-muted">—</p>
+                  ) : (
+                    <SealedValue
+                      handle={cusdcHandle as string | undefined}
+                      contractAddress={ADDRESSES.cusdcMock}
+                      size="sm"
+                      uninitializedLabel="Empty"
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -366,44 +399,117 @@ export default function OverviewPage() {
         <div className="grid gap-4 md:grid-cols-3">
           <Link
             href="/employer"
-            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-elevated"
+            className="card-crisp group flex flex-col justify-between rounded-xl p-5 transition-all hover:border-line-strong"
           >
-            <Building2 className="h-5 w-5 text-ink" />
-            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-emerald-accent">
-              Employer Console
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-              Manage vault balance, encrypted base salaries, batch payroll, and auditor ACLs.
-            </p>
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-elevated text-ink">
+                  <Building2 className="h-4 w-4" />
+                </span>
+                <span className="rounded-full border border-line bg-elevated px-2.5 py-0.5 font-mono text-[10px] text-ink-muted">
+                  /employer
+                </span>
+              </div>
+              <h3 className="mt-4 text-sm font-semibold text-ink group-hover:text-emerald-accent">
+                Employer Console
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                Manage vault balance, encrypted base salaries, batch payroll, and auditor ACLs.
+              </p>
+            </div>
+            <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-ink-secondary transition-colors group-hover:text-ink">
+              <span>Open console</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
           </Link>
 
           <Link
             href="/employee"
-            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-elevated"
+            className="card-crisp group flex flex-col justify-between rounded-xl p-5 transition-all hover:border-line-strong"
           >
-            <FileCheck2 className="h-5 w-5 text-emerald-accent" />
-            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-emerald-accent">
-              Employee Vault
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-              Unseal your personal payslips locally and unshield cUSDC back to public USDCMock 1:1.
-            </p>
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="unsealed-badge flex h-9 w-9 items-center justify-center rounded-lg">
+                  <FileCheck2 className="h-4 w-4" />
+                </span>
+                <span className="rounded-full border border-line bg-elevated px-2.5 py-0.5 font-mono text-[10px] text-ink-muted">
+                  /employee
+                </span>
+              </div>
+              <h3 className="mt-4 text-sm font-semibold text-ink group-hover:text-emerald-accent">
+                Employee Vault
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                Unseal your personal payslips locally and unshield cUSDC back to public USDCMock 1:1.
+              </p>
+            </div>
+            <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-ink-secondary transition-colors group-hover:text-ink">
+              <span>View payslips</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
           </Link>
 
           <Link
             href="/auditor"
-            className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-elevated"
+            className="card-crisp group flex flex-col justify-between rounded-xl p-5 transition-all hover:border-line-strong"
           >
-            <ShieldCheck className="h-5 w-5 text-pending-text" />
-            <h3 className="mt-3 text-sm font-semibold text-ink group-hover:text-emerald-accent">
-              Auditor View
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-              Verify aggregate period outflow while individual salaries remain sealed by ACL.
-            </p>
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="pending-badge flex h-9 w-9 items-center justify-center rounded-lg">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <span className="rounded-full border border-line bg-elevated px-2.5 py-0.5 font-mono text-[10px] text-ink-muted">
+                  /auditor
+                </span>
+              </div>
+              <h3 className="mt-4 text-sm font-semibold text-ink group-hover:text-emerald-accent">
+                Auditor View
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                Verify aggregate period outflow while individual salaries remain sealed by ACL.
+              </p>
+            </div>
+            <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-ink-secondary transition-colors group-hover:text-ink">
+              <span>Inspect audits</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
           </Link>
         </div>
       </section>
+
+      <footer className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 border-t border-line pt-6 pb-4 text-xs text-ink-muted">
+        <div className="flex items-center gap-3">
+          <SlipSealLogo markSize={22} />
+          <span className="text-line-strong">·</span>
+          <span>BNB Privacy Hackathon · Zama Confidential Onchain Finance</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+          <a
+            href={bscScanAddressUrl(ADDRESSES.usdcMock)}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-ink"
+          >
+            USDCMock
+          </a>
+          <a
+            href={bscScanAddressUrl(ADDRESSES.cusdcMock)}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-ink"
+          >
+            cUSDCMock
+          </a>
+          <a
+            href={bscScanAddressUrl(ADDRESSES.registry)}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-ink"
+          >
+            Registry
+          </a>
+        </div>
+      </footer>
 
       <ShieldModal
         open={shieldOpen}

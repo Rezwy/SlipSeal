@@ -14,6 +14,9 @@ import { isAddress, zeroAddress, type Address } from "viem";
 import {
   ArrowLeftRight,
   Building2,
+  Calendar,
+  Check,
+  Copy,
   Eye,
   EyeOff,
   Loader2,
@@ -22,6 +25,7 @@ import {
   Plus,
   Shield,
   ShieldCheck,
+  Users,
   X,
   Zap,
 } from "lucide-react";
@@ -70,6 +74,7 @@ export default function EmployerPage() {
     Record<string, { bonus: string; deduction: string }>
   >({});
   const [togglingWallet, setTogglingWallet] = useState<string | null>(null);
+  const [copiedWallet, setCopiedWallet] = useState<string | null>(null);
 
   const [demoRevealedIds, setDemoRevealedIds] = useState<Record<string, boolean>>({
     "emp-1": true,
@@ -533,26 +538,51 @@ export default function EmployerPage() {
   const activeCount = isLive
     ? liveRows.filter((r) => r.active).length
     : demo.employees.filter((e) => e.active).length;
+  const totalCount = isLive ? liveRows.length : demo.employees.length;
 
   const latestPeriod = demo.periods[0];
   const currentAuditor = isLive ? orgData?.[1] : demo.auditorAddress;
 
+  const handleCopyWallet = (wallet: string) => {
+    void navigator.clipboard.writeText(wallet);
+    setCopiedWallet(wallet);
+    window.setTimeout(() => setCopiedWallet(null), 1400);
+  };
+
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-mono text-xs text-ink-muted">/employer</p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-ink">
+            Treasury &amp; Batch Payroll
+          </h1>
+        </div>
+        {!isLive ? (
+          <span className="unsealed-badge rounded-full px-3 py-1 text-xs font-medium">
+            Interactive Preview
+          </span>
+        ) : (
+          <span className="unsealed-badge rounded-full px-3 py-1 text-xs font-medium">
+            Live BSC Testnet
+          </span>
+        )}
+      </div>
+
       {!isLive && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-elevated px-4 py-2.5 text-xs">
+        <div className="card-crisp flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs">
           <p className="text-ink-secondary">
-            <span className="font-semibold text-emerald-accent">Interactive Preview</span> —
-            exploring realistic seeded payroll data locally. Set{" "}
-            <code className="font-mono text-ink">NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS</code> to
-            connect live BSC Testnet contracts.
+            <span className="font-semibold text-emerald-accent">Preview Workspace</span> — adjust
+            bonuses inline, toggle team members, or run batch payroll locally. Set{" "}
+            <code className="font-mono text-ink">NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS</code> for live
+            BSC Testnet contracts.
           </p>
           <span className="font-mono text-[11px] text-ink-muted">Session memory only</span>
         </div>
       )}
 
       {isLive && !selectedOrgId && (
-        <section className="rounded-xl border border-line bg-surface p-6">
+        <section className="card-crisp rounded-xl p-6">
           <div className="flex items-start gap-3">
             <span className="unsealed-badge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
               <Building2 className="h-4 w-4" />
@@ -599,29 +629,36 @@ export default function EmployerPage() {
 
       {/* Top 3 Metric Cards */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-line bg-surface p-5">
-          <p className="text-xs font-medium text-ink-secondary">Vault Balance</p>
-          <div className="mt-2.5">
-            {isLive ? (
-              <SealedValue
-                handle={orgData?.[6] as string | undefined}
-                contractAddress={PAYROLL_ADDR}
-                size="md"
-              />
-            ) : (
-              <SealedValue
-                handle={latestPeriod?.totalHandle}
-                demoValue={demo.vaultBalance}
-                defaultUnsealed={true}
-                size="md"
-              />
-            )}
+        <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-secondary">Vault Balance</p>
+              <span className="unsealed-badge flex h-7 w-7 items-center justify-center rounded-lg">
+                <Shield className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <div className="mt-3">
+              {isLive ? (
+                <SealedValue
+                  handle={orgData?.[6] as string | undefined}
+                  contractAddress={PAYROLL_ADDR}
+                  size="md"
+                />
+              ) : (
+                <SealedValue
+                  handle={latestPeriod?.totalHandle}
+                  demoValue={demo.vaultBalance}
+                  defaultUnsealed={true}
+                  size="md"
+                />
+              )}
+            </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
             <button
               type="button"
               onClick={() => setShieldOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
             >
               <Shield className="h-3.5 w-3.5 text-emerald-accent" />
               <span>Shield USDCMock</span>
@@ -631,7 +668,7 @@ export default function EmployerPage() {
                 type="button"
                 onClick={() => setVaultModalOpen(true)}
                 disabled={!selectedOrgId || wrongNetwork}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-cta px-3 text-xs font-semibold text-cta-text transition-colors hover:bg-cta-hover disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-cta px-3 text-xs font-semibold text-cta-text transition-colors hover:bg-cta-hover disabled:opacity-50"
               >
                 <ArrowLeftRight className="h-3.5 w-3.5" />
                 <span>Deposit / Withdraw</span>
@@ -640,36 +677,65 @@ export default function EmployerPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-line bg-surface p-5">
-          <p className="text-xs font-medium text-ink-secondary">Active Team Members</p>
-          <p className="mt-2.5 font-mono text-3xl font-semibold tabular-nums text-ink">
-            {activeCount}
-          </p>
-          <p className="mt-4 text-xs text-ink-muted">All wallets verified</p>
-        </div>
-
-        <div className="rounded-xl border border-line bg-surface p-5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-ink-secondary">Last Payroll Period</p>
-            <span className="font-mono text-[11px] text-ink-muted">
-              {isLive ? lastPeriodData?.[1] ?? "—" : latestPeriod?.label}
+        <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-secondary">Active Team Members</p>
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-elevated text-ink-secondary">
+                <Users className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2.5">
+              <p className="font-mono text-3xl font-semibold tabular-nums text-ink">
+                {activeCount}
+              </p>
+              <span className="font-mono text-xs text-ink-muted">/ {totalCount} registered</span>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-xs text-ink-muted">
+            <span>All active wallets verified</span>
+            <span className="rounded-md border border-line bg-elevated px-2 py-0.5 font-mono text-[11px]">
+              Max 20/batch
             </span>
           </div>
-          <div className="mt-2.5">
-            {isLive ? (
-              <SealedValue
-                handle={lastPeriodData?.[4] as string | undefined}
-                contractAddress={PAYROLL_ADDR}
-                size="md"
-              />
-            ) : (
-              <SealedValue
-                handle={latestPeriod?.totalHandle}
-                demoValue={latestPeriod?.totalAmount ?? 0n}
-                defaultUnsealed={false}
-                size="md"
-              />
-            )}
+        </div>
+
+        <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-secondary">Last Payroll Period</p>
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-elevated text-ink-secondary">
+                <Calendar className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <div className="mt-3">
+              {isLive ? (
+                <SealedValue
+                  handle={lastPeriodData?.[4] as string | undefined}
+                  contractAddress={PAYROLL_ADDR}
+                  size="md"
+                />
+              ) : (
+                <SealedValue
+                  handle={latestPeriod?.totalHandle}
+                  demoValue={latestPeriod?.totalAmount ?? 0n}
+                  defaultUnsealed={false}
+                  size="md"
+                />
+              )}
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-xs text-ink-muted">
+            <span className="font-mono">
+              {isLive ? lastPeriodData?.[1] ?? "No periods yet" : latestPeriod?.label}
+            </span>
+            <span>
+              {isLive
+                ? lastPeriodData?.[2] !== undefined
+                  ? `${lastPeriodData[2].toString()} paid`
+                  : "—"
+                : `${latestPeriod?.recipientCount ?? 0} recipients`}
+            </span>
           </div>
         </div>
       </div>
@@ -729,7 +795,7 @@ export default function EmployerPage() {
       </div>
 
       {activeTab === "team" ? (
-        <section className="rounded-xl border border-line bg-surface p-6">
+        <section className="card-crisp rounded-xl p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold text-ink">Team &amp; Payroll Batch</h2>
@@ -797,7 +863,19 @@ export default function EmployerPage() {
                         <tr key={row.wallet} className="hover:bg-elevated">
                           <td className="px-4 py-3.5 text-xs font-medium text-ink">Member</td>
                           <td className="px-4 py-3.5 font-mono text-xs text-ink-secondary">
-                            {shortHex(row.wallet, 6, 4)}
+                            <button
+                              type="button"
+                              onClick={() => handleCopyWallet(row.wallet)}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 hover:border-line hover:bg-surface hover:text-ink"
+                              title="Copy wallet address"
+                            >
+                              <span>{shortHex(row.wallet, 6, 4)}</span>
+                              {copiedWallet === row.wallet ? (
+                                <Check className="h-3 w-3 text-emerald-accent" />
+                              ) : (
+                                <Copy className="h-3 w-3 text-ink-muted" />
+                              )}
+                            </button>
                           </td>
                           <td className="px-4 py-3.5">
                             <SealedValue
@@ -887,7 +965,19 @@ export default function EmployerPage() {
                           </div>
                         </td>
                         <td className="px-4 py-3.5 font-mono text-xs text-ink-secondary">
-                          {shortHex(emp.wallet, 6, 4)}
+                          <button
+                            type="button"
+                            onClick={() => handleCopyWallet(emp.wallet)}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 hover:border-line hover:bg-surface hover:text-ink"
+                            title="Copy wallet address"
+                          >
+                            <span>{shortHex(emp.wallet, 6, 4)}</span>
+                            {copiedWallet === emp.wallet ? (
+                              <Check className="h-3 w-3 text-emerald-accent" />
+                            ) : (
+                              <Copy className="h-3 w-3 text-ink-muted" />
+                            )}
+                          </button>
                         </td>
                         <td className="px-4 py-3.5">
                           <div className="inline-flex flex-wrap items-center gap-2">
@@ -931,9 +1021,25 @@ export default function EmployerPage() {
                         </td>
                         <td className="px-4 py-3.5 font-mono text-xs tabular-nums">
                           {revealed ? (
-                            <span className="text-ink-secondary">
-                              ${formatUsdc(emp.bonusAmount)}
-                            </span>
+                            <div className="inline-flex items-center gap-1">
+                              <span className="text-ink-muted">+$</span>
+                              <input
+                                type="number"
+                                min={0}
+                                step={50}
+                                value={Number(emp.bonusAmount) / 1_000_000}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value);
+                                  const next =
+                                    Number.isFinite(val) && val >= 0
+                                      ? BigInt(Math.round(val * 1_000_000))
+                                      : 0n;
+                                  demo.setBonusAdjustment(emp.id, next);
+                                }}
+                                aria-label={`Bonus for ${emp.name}`}
+                                className="h-7 w-20 rounded-md border border-line bg-elevated px-2 font-mono text-xs tabular-nums text-ink outline-none focus:border-emerald-accent"
+                              />
+                            </div>
                           ) : (
                             <span className="tracking-widest text-ink-muted">••••••</span>
                           )}
@@ -967,7 +1073,7 @@ export default function EmployerPage() {
       ) : (
         /* Auditor & ACL Tab */
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-xl border border-line bg-surface p-6">
+          <section className="card-crisp rounded-xl p-6">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-5 w-5 text-emerald-accent" />
               <h2 className="text-base font-semibold text-ink">Assigned Auditor</h2>
@@ -1000,7 +1106,7 @@ export default function EmployerPage() {
             </form>
           </section>
 
-          <section className="rounded-xl border border-line bg-surface p-6">
+          <section className="card-crisp rounded-xl p-6">
             <h2 className="text-base font-semibold text-ink">Explicit Historical Grant</h2>
             <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
               When rotating auditors, the new auditor cannot read previous period totals or

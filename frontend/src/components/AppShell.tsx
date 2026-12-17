@@ -231,9 +231,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Dashboard App Shell (240px sidebar #FAFAFA / #F4F4F5)
+  // Dashboard App Shell (240px crisp white sidebar over #FAFAFA workspace canvas)
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-elevated">
+    <div className="flex h-full flex-col justify-between bg-surface">
       <div>
         <Link
           href="/"
@@ -243,8 +243,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <SlipSealLogo markSize={28} subtitle="Confidential Treasury" />
         </Link>
 
-        <nav className="mt-2 space-y-1 px-3" aria-label="Main navigation">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        <div className="px-4 pb-2">
+          <p className="px-2 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
+            Workspaces
+          </p>
+        </div>
+
+        <nav className="space-y-1 px-3" aria-label="Main navigation">
+          {NAV_ITEMS.map(({ href, label, roleLabel, icon: Icon }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
               <Link
@@ -252,20 +258,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex h-10 items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors",
+                  "flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
                   active
-                    ? "border border-line bg-surface text-ink shadow-[inset_2.5px_0_0_#059669]"
-                    : "border border-transparent text-ink-secondary hover:bg-muted-surface hover:text-ink",
+                    ? "border border-line bg-elevated text-ink shadow-[inset_2.5px_0_0_#059669]"
+                    : "border border-transparent text-ink-secondary hover:bg-elevated hover:text-ink",
                 )}
               >
                 <span className="flex items-center gap-3">
-                  <Icon
+                  <span
                     className={cn(
-                      "h-4 w-4 shrink-0",
-                      active ? "text-emerald-accent" : "text-ink-muted",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors",
+                      active
+                        ? "border-unsealed-border bg-unsealed-bg text-emerald-accent"
+                        : "border-line bg-surface text-ink-muted",
                     )}
-                  />
-                  <span>{label}</span>
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-[13px] font-medium">{label}</span>
+                    <span className="block text-[10px] font-normal text-ink-muted">
+                      {roleLabel}
+                    </span>
+                  </span>
                 </span>
                 {active && <span className="h-1.5 w-1.5 rounded-full bg-emerald-beam" />}
               </Link>
@@ -275,36 +290,50 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="space-y-3 border-t border-line p-4">
-        <div className="space-y-1 text-xs text-ink-muted">
-          <a
-            href={bscScanAddressUrl(ADDRESSES.cusdcMock)}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-between rounded-md px-2 py-1 hover:bg-muted-surface hover:text-ink"
-          >
-            <span className="font-mono">cUSDCMock</span>
-            <ExternalLink className="h-3 w-3" />
-          </a>
-          {IS_PAYROLL_DEPLOYED && (
+        <div className="rounded-lg border border-line bg-elevated p-2.5">
+          <p className="px-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+            BSC Testnet Contracts
+          </p>
+          <div className="space-y-0.5 text-xs text-ink-secondary">
             <a
-              href={bscScanAddressUrl(ADDRESSES.payroll)}
+              href={bscScanAddressUrl(ADDRESSES.usdcMock)}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between rounded-md px-2 py-1 hover:bg-muted-surface hover:text-ink"
+              className="flex items-center justify-between rounded-md px-1.5 py-1 hover:bg-surface hover:text-ink"
             >
-              <span className="font-mono">SlipSealPayroll</span>
-              <ExternalLink className="h-3 w-3" />
+              <span className="font-mono text-[11px]">USDCMock</span>
+              <ExternalLink className="h-3 w-3 text-ink-muted" />
             </a>
-          )}
+            <a
+              href={bscScanAddressUrl(ADDRESSES.cusdcMock)}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-between rounded-md px-1.5 py-1 hover:bg-surface hover:text-ink"
+            >
+              <span className="font-mono text-[11px]">cUSDCMock (7984)</span>
+              <ExternalLink className="h-3 w-3 text-ink-muted" />
+            </a>
+            {IS_PAYROLL_DEPLOYED && (
+              <a
+                href={bscScanAddressUrl(ADDRESSES.payroll)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between rounded-md px-1.5 py-1 hover:bg-surface hover:text-ink"
+              >
+                <span className="font-mono text-[11px]">SlipSealPayroll</span>
+                <ExternalLink className="h-3 w-3 text-ink-muted" />
+              </a>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-lg border border-line bg-surface px-3 py-2.5">
+        <div className="flex items-center gap-2.5 rounded-lg border border-line bg-elevated px-3 py-2.5">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cta font-mono text-[11px] font-semibold text-cta-text">
             {activeItem.label.slice(0, 1)}
           </span>
           <div className="min-w-0 leading-tight">
             <p className="truncate text-xs font-medium text-ink">{activeItem.roleLabel}</p>
-            <p className="text-[11px] text-emerald-accent">In-memory decrypt</p>
+            <p className="text-[11px] text-emerald-accent">In-memory decrypt only</p>
           </div>
         </div>
       </div>
@@ -312,8 +341,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-elevated lg:block">
+    <div className="min-h-screen bg-elevated text-ink">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-surface lg:block">
         {sidebarContent}
       </aside>
 
@@ -324,7 +353,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 border-r border-line bg-elevated">
+          <aside className="relative z-10 w-64 border-r border-line bg-surface">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}

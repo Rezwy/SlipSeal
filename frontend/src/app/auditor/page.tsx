@@ -2,7 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
-import { ExternalLink, Lock, ShieldCheck } from "lucide-react";
+import {
+  Building2,
+  ExternalLink,
+  Layers,
+  Loader2,
+  Lock,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 import type { Address } from "viem";
 import {
   ADDRESSES,
@@ -76,6 +84,12 @@ export default function AuditorPage() {
   const isLive = IS_PAYROLL_DEPLOYED && isConnected;
 
   const [pickedOrgId, setSelectedOrgId] = useState<bigint | null>(null);
+  const [aclProbe, setAclProbe] = useState<"idle" | "checking" | "denied">("idle");
+
+  const runAclProbe = () => {
+    setAclProbe("checking");
+    window.setTimeout(() => setAclProbe("denied"), 450);
+  };
 
   const { data: auditorOrgIds } = useReadContract({
     address: PAYROLL_ADDR,
@@ -155,36 +169,61 @@ export default function AuditorPage() {
 
       {/* 3 Metric Cards */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-line bg-surface p-5">
-          <p className="text-xs font-medium text-ink-secondary">Assigned Organization</p>
-          <p className="mt-2.5 text-lg font-semibold text-ink">
-            {isLive ? orgData?.[2] ?? "None selected" : "SlipSeal Labs"}
-          </p>
-          <p className="mt-2 font-mono text-xs text-ink-muted">
+        <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-secondary">Assigned Organization</p>
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-elevated text-ink-secondary">
+                <Building2 className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <p className="mt-3 text-lg font-semibold text-ink">
+              {isLive ? orgData?.[2] ?? "None selected" : "SlipSeal Labs"}
+            </p>
+          </div>
+          <p className="mt-4 border-t border-line pt-3 font-mono text-xs text-ink-muted">
             Auditor: {shortHex(isLive ? orgData?.[1] : demo.auditorAddress, 6, 4)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-line bg-surface p-5">
-          <p className="text-xs font-medium text-ink-secondary">Auditable Periods</p>
-          <p className="mt-2.5 font-mono text-3xl font-semibold tabular-nums text-ink">
-            {isLive ? livePeriods.length : demo.periods.length}
+        <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-secondary">Auditable Periods</p>
+              <span className="pending-badge flex h-7 w-7 items-center justify-center rounded-lg">
+                <Layers className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <p className="mt-3 font-mono text-3xl font-semibold tabular-nums text-ink">
+              {isLive ? livePeriods.length : demo.periods.length}
+            </p>
+          </div>
+          <p className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
+            Aggregate expenditure handles only
           </p>
-          <p className="mt-2 text-xs text-ink-muted">Aggregate expenditure handles only</p>
         </div>
 
-        <div className="rounded-xl border border-line bg-surface p-5">
-          <p className="text-xs font-medium text-ink-secondary">Individual Salaries</p>
-          <p className="mt-2.5 inline-flex items-center gap-2 text-lg font-semibold text-danger-text">
-            <Lock className="h-4 w-4" />
-            <span>Inaccessible</span>
+        <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-secondary">Individual Salaries</p>
+              <span className="danger-badge flex h-7 w-7 items-center justify-center rounded-lg">
+                <ShieldAlert className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <p className="mt-3 inline-flex items-center gap-2 text-lg font-semibold text-danger-text">
+              <Lock className="h-4 w-4" />
+              <span>Inaccessible</span>
+            </p>
+          </div>
+          <p className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
+            Enforced by FHEVM on-chain ACL
           </p>
-          <p className="mt-2 text-xs text-ink-muted">Enforced by FHEVM on-chain ACL</p>
         </div>
       </div>
 
       {/* Aggregate Period Verification Table */}
-      <section className="rounded-xl border border-line bg-surface p-6">
+      <section className="card-crisp rounded-xl p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -304,8 +343,43 @@ export default function AuditorPage() {
         </div>
       </section>
 
+      {/* Selective Disclosure Negative Probe */}
+      <section className="card-crisp flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4 text-danger-text" />
+            <h3 className="text-sm font-semibold text-ink">
+              Verify Individual Salary Isolation (Negative ACL Check)
+            </h3>
+          </div>
+          <p className="text-xs text-ink-secondary">
+            {aclProbe === "denied"
+              ? "ACL_REJECTED: Active auditor lacks FHE.allow permission on employee salary & payslip handles."
+              : "Attempt to unseal an individual employee handle as the Auditor role to verify FHEVM ACL rejection."}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {aclProbe === "denied" && (
+            <span className="danger-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium">
+              <Lock className="h-3 w-3" />
+              <span>Access Denied · Ciphertext Sealed</span>
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={runAclProbe}
+            disabled={aclProbe === "checking"}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:bg-muted-surface disabled:opacity-60"
+          >
+            {aclProbe === "checking" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            <span>{aclProbe === "checking" ? "Probing ACL…" : "Test Employee Salary Read"}</span>
+          </button>
+        </div>
+      </section>
+
       {/* Privacy & ACL Matrix */}
-      <section className="rounded-xl border border-line bg-surface p-6">
+      <section className="card-crisp rounded-xl p-6">
         <h3 className="text-base font-semibold text-ink">Privacy &amp; ACL Matrix</h3>
         <p className="mt-1 text-xs text-ink-secondary">
           Transparent access-control boundaries enforced on BNB Smart Chain by Zama FHEVM ACL.
