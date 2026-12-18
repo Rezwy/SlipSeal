@@ -7,36 +7,39 @@
   --bg-elevated: #fafafa;
   --bg-muted: #f4f4f5;
 
-  /* Hairline Zinc Borders */
+  /* Crisp Solid Zinc Borders */
   --border-subtle: #e4e4e7;
   --border-strong: #d4d4d8;
 
-  /* Monochrome Typography */
+  /* High-Contrast Monochrome Typography */
   --text-primary: #09090b;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
 
   /* Primary Monochrome CTA */
   --cta-primary-bg: #09090b;
   --cta-primary-hover: #27272a;
   --cta-primary-text: #ffffff;
 
-  /* Emerald Accent & Semantic Privacy */
+  /* Emerald Accent & Solid Semantic Privacy States */
   --emerald-primary: #059669;
   --emerald-highlight: #10b981;
-  --emerald-tint: rgba(16, 185, 129, 0.1);
-  --emerald-border: rgba(16, 185, 129, 0.25);
+  --emerald-tint: rgba(16, 185, 129, 0.12);
+  --emerald-border: rgba(5, 150, 105, 0.4);
 
-  --privacy-sealed-bg: #f4f4f5;
-  --privacy-sealed-text: #71717a;
+  --privacy-sealed-bg: #e4e4e7;
+  --privacy-sealed-text: #18181b;
+  --privacy-sealed-border: #a1a1aa;
 
-  --privacy-pending-bg: rgba(2, 132, 199, 0.08);
-  --privacy-pending-text: #0284c7;
-  --privacy-pending-border: rgba(2, 132, 199, 0.22);
+  --privacy-pending-bg: #0284c7;
+  --privacy-pending-text: #ffffff;
+  --privacy-pending-tint: rgba(2, 132, 199, 0.1);
+  --privacy-pending-border: #0369a1;
 
-  --status-danger-bg: rgba(225, 29, 72, 0.08);
-  --status-danger-text: #e11d48;
-  --status-danger-border: rgba(225, 29, 72, 0.22);
+  --status-danger-bg: #e11d48;
+  --status-danger-text: #ffffff;
+  --status-danger-tint: rgba(225, 29, 72, 0.1);
+  --status-danger-border: #be123c;
 }
 
 @theme inline {
@@ -65,12 +68,12 @@
   --color-sealed-bg: var(--privacy-sealed-bg);
   --color-sealed-text: var(--privacy-sealed-text);
 
-  --color-pending-bg: var(--privacy-pending-bg);
-  --color-pending-text: var(--privacy-pending-text);
+  --color-pending-bg: var(--privacy-pending-tint);
+  --color-pending-text: #0284c7;
   --color-pending-border: var(--privacy-pending-border);
 
-  --color-danger-bg: var(--status-danger-bg);
-  --color-danger-text: var(--status-danger-text);
+  --color-danger-bg: var(--status-danger-tint);
+  --color-danger-text: #e11d48;
   --color-danger-border: var(--status-danger-border);
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -82,6 +85,7 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   color-scheme: light;
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -90,56 +94,73 @@ body {
 }
 
 /* Subtle Vercel/MagicUI style hairline grid over Solid Pure White */
-.light-grid {
-  background-color: #ffffff;
+.light-grid-pattern {
   background-image:
-    radial-gradient(ellipse 60% 42% at 50% 0%, rgba(16, 185, 129, 0.065), transparent 72%),
-    linear-gradient(to right, rgba(9, 9, 11, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 9, 11, 0.032) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
+    linear-gradient(to right, rgba(9, 9, 11, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .dot-matrix {
-  background-image: radial-gradient(rgba(9, 9, 11, 0.14) 0.85px, transparent 0.85px);
+  background-image: radial-gradient(rgba(9, 9, 11, 0.14) 0.9px, transparent 0.9px);
   background-size: 14px 14px;
 }
 
 .card-crisp {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-strong);
   box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
 }
 
 .hero-frame {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-strong);
   box-shadow:
-    0 1px 2px rgba(9, 9, 11, 0.04),
+    0 1px 2px rgba(9, 9, 11, 0.05),
     0 18px 42px -22px rgba(9, 9, 11, 0.12);
 }
 
+/* High-solidity architectural status badges (square-rounded, crisp contrast) */
 .sealed-badge {
-  background-color: var(--privacy-sealed-bg);
-  color: var(--privacy-sealed-text);
-  border: 1px solid var(--border-subtle);
+  background-color: #f4f4f5;
+  color: #18181b;
+  border: 1.5px solid #a1a1aa;
 }
 
 .unsealed-badge {
+  background-color: #059669;
+  color: #ffffff;
+  border: 1.5px solid #047857;
+}
+
+.unsealed-surface {
   background-color: var(--emerald-tint);
-  color: var(--emerald-primary);
-  border: 1px solid var(--emerald-border);
+  color: #047857;
+  border: 1.5px solid rgba(5, 150, 105, 0.45);
 }
 
 .pending-badge {
-  background-color: var(--privacy-pending-bg);
-  color: var(--privacy-pending-text);
-  border: 1px solid var(--privacy-pending-border);
+  background-color: #0284c7;
+  color: #ffffff;
+  border: 1.5px solid #0369a1;
+}
+
+.pending-surface {
+  background-color: var(--privacy-pending-tint);
+  color: #0369a1;
+  border: 1.5px solid rgba(2, 132, 199, 0.4);
 }
 
 .danger-badge {
-  background-color: var(--status-danger-bg);
-  color: var(--status-danger-text);
-  border: 1px solid var(--status-danger-border);
+  background-color: #e11d48;
+  color: #ffffff;
+  border: 1.5px solid #be123c;
+}
+
+.danger-surface {
+  background-color: var(--status-danger-tint);
+  color: #be123c;
+  border: 1.5px solid rgba(225, 29, 72, 0.4);
 }
 
 @keyframes shimmer-sweep {
@@ -149,6 +170,15 @@ body {
   55%,
   100% {
     transform: translateX(140%);
+  }
+}
+
+@keyframes shiny-sweep {
+  0% {
+    background-position: 150% 0;
+  }
+  100% {
+    background-position: -150% 0;
   }
 }
 

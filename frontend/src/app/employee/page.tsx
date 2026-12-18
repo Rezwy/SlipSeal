@@ -2,16 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
-import {
-  ArrowDownToLine,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  LockOpen,
-  Wallet,
-} from "lucide-react";
+import { ExternalLink, Loader2, Lock, LockOpen, Wallet } from "lucide-react";
 import type { Address } from "viem";
 import {
   ADDRESSES,
@@ -24,6 +15,8 @@ import { confidentialUsdcAbi } from "@/lib/abis/confidentialUsdc";
 import { usdcMockAbi } from "@/lib/abis/usdcMock";
 import { formatTimestamp, formatUsdc } from "@/lib/format";
 import { useSlipSealDecrypt } from "@/hooks/useSlipSealDecrypt";
+import { InteractiveHoverButton } from "@/components/magicui/interactive-hover-button";
+import { UnsealToggleButton } from "@/components/magicui/shiny-button";
 import { SealedValue } from "@/components/SealedValue";
 import { UnshieldModal } from "@/components/UnshieldModal";
 import { useDemoStore } from "@/lib/demo-store";
@@ -141,13 +134,13 @@ export default function EmployeePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-xs text-ink-muted">/employee</p>
-          <h2 className="mt-0.5 text-2xl font-semibold tracking-tight text-ink">
+          <p className="font-mono text-xs font-semibold text-ink-muted">/employee</p>
+          <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Employee Payslip Vault
           </h2>
         </div>
         {!isLive && (
-          <span className="unsealed-badge rounded-full px-3 py-1 text-xs font-medium">
+          <span className="unsealed-badge rounded-md px-3.5 py-1.5 text-xs font-semibold">
             Interactive Preview
           </span>
         )}
@@ -155,33 +148,28 @@ export default function EmployeePage() {
 
       {/* Hero Personal Balance Card */}
       <section className="card-crisp overflow-hidden rounded-2xl">
-        <div className="dot-matrix border-b border-line px-6 py-4">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface/95 px-4 py-3 backdrop-blur-xs">
-            <div className="flex items-center gap-2.5">
-              <span className="unsealed-badge flex h-8 w-8 items-center justify-center rounded-lg">
+        <div className="dot-matrix border-b border-line-strong px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line-strong bg-surface/95 px-5 py-3.5 backdrop-blur-xs">
+            <div className="flex items-center gap-3">
+              <span className="unsealed-badge flex h-9 w-9 items-center justify-center rounded-lg">
                 <Lock className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-xs font-semibold text-ink">Confidential Payroll Vault</p>
-                <p className="text-[11px] text-ink-secondary">
+                <p className="text-sm font-bold text-ink">Confidential Payroll Vault</p>
+                <p className="text-xs font-medium text-ink-secondary">
                   Unseal locally with EIP-712 or convert 1:1 back to public USDCMock
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setUnshieldOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text transition-colors hover:bg-cta-hover"
-            >
-              <ArrowDownToLine className="h-3.5 w-3.5" />
-              <span>Unshield to Public USDC</span>
-            </button>
+            <InteractiveHoverButton accent="emerald" onClick={() => setUnshieldOpen(true)}>
+              Unshield to Public USDC
+            </InteractiveHoverButton>
           </div>
         </div>
 
-        <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        <div className="grid divide-y divide-line-strong md:grid-cols-3 md:divide-x md:divide-y-0">
           <div className="p-6 md:col-span-2">
-            <p className="text-xs font-medium text-ink-secondary">
+            <p className="text-sm font-semibold text-ink-secondary">
               Total Sealed Balance (cUSDC)
             </p>
             <div className="mt-3">
@@ -204,17 +192,17 @@ export default function EmployeePage() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between bg-elevated/60 p-6">
+          <div className="flex flex-col justify-between bg-elevated p-6">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium text-ink-secondary">Public USDCMock Wallet</p>
-                <Wallet className="h-3.5 w-3.5 text-ink-muted" />
+                <p className="text-sm font-semibold text-ink-secondary">Public USDCMock Wallet</p>
+                <Wallet className="h-4 w-4 text-ink-muted" />
               </div>
-              <p className="mt-3 font-mono text-2xl font-semibold tabular-nums text-ink">
+              <p className="mt-3 font-mono text-2xl font-bold tabular-nums text-ink sm:text-3xl">
                 ${formatUsdc(isLive ? publicUsdcBalance : demo.publicUsdcBalance)}
               </p>
             </div>
-            <p className="mt-3 text-[11px] text-ink-muted">
+            <p className="mt-3 text-xs font-medium text-ink-muted">
               1:1 ERC-20 destination when unshielding completes
             </p>
           </div>
@@ -222,18 +210,18 @@ export default function EmployeePage() {
       </section>
 
       {decryptError && (
-        <p className="danger-badge rounded-lg px-4 py-2.5 text-xs">{decryptError}</p>
+        <p className="danger-badge rounded-lg px-4 py-3 text-sm font-semibold">{decryptError}</p>
       )}
 
       {/* My Sealed Payslips Table */}
       <section className="card-crisp rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-base font-semibold text-ink">My Sealed Payslips</h3>
+          <h3 className="text-lg font-bold text-ink">My Sealed Payslips</h3>
           {isLive && employeeOrgIds && employeeOrgIds.length > 0 && (
             <select
               value={selectedOrgId?.toString() ?? ""}
               onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
-              className="h-8 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink"
+              className="h-9 rounded-lg border-[1.5px] border-line-strong bg-surface px-3 text-sm font-medium text-ink"
             >
               {employeeOrgIds.map((id) => (
                 <option key={id.toString()} value={id.toString()}>
@@ -244,23 +232,23 @@ export default function EmployeePage() {
           )}
         </div>
 
-        <div className="mt-4 overflow-x-auto rounded-lg border border-line">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-line-strong">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted-surface">
-              <tr className="border-b border-line text-xs font-medium uppercase tracking-wider text-ink-muted">
-                <th className="px-4 py-3">Period</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Organization</th>
-                <th className="px-4 py-3">Net Pay</th>
-                <th className="px-4 py-3 text-right">Action</th>
-                <th className="px-4 py-3 text-right">Tx / BscScan</th>
+              <tr className="border-b border-line-strong text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <th className="px-4 py-3.5">Period</th>
+                <th className="px-4 py-3.5">Date</th>
+                <th className="px-4 py-3.5">Organization</th>
+                <th className="px-4 py-3.5">Net Pay</th>
+                <th className="px-4 py-3.5 text-right">Action</th>
+                <th className="px-4 py-3.5 text-right">Tx / BscScan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {isLive ? (
                 livePayslips.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-xs text-ink-muted">
+                    <td colSpan={6} className="px-4 py-10 text-center text-sm text-ink-muted">
                       No sealed payslips recorded yet for this wallet on BSC Testnet.
                     </td>
                   </tr>
@@ -274,42 +262,44 @@ export default function EmployeePage() {
                     const busy = pendingKey === slip.net;
                     return (
                       <tr key={slip.periodId.toString()} className="hover:bg-elevated">
-                        <td className="px-4 py-3.5 font-medium text-ink">
+                        <td className="px-4 py-4 font-semibold text-ink">
                           Period #{slip.periodId.toString()}
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-ink-secondary">
+                        <td className="px-4 py-4 text-sm text-ink-secondary">
                           {formatTimestamp(slip.timestamp)}
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-ink-secondary">{orgName}</td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-4 text-sm font-medium text-ink-secondary">
+                          {orgName}
+                        </td>
+                        <td className="px-4 py-4">
                           {unsealed ? (
-                            <div className="space-y-1">
-                              <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
-                                <LockOpen className="h-3 w-3" />${formatUsdc(net)} cUSDC
+                            <div className="space-y-1.5">
+                              <span className="unsealed-badge inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-mono text-[13px] font-semibold tabular-nums">
+                                <LockOpen className="h-3.5 w-3.5" />${formatUsdc(net)} cUSDC
                               </span>
                               {(gross !== undefined ||
                                 bonus !== undefined ||
                                 deduction !== undefined) && (
-                                <p className="font-mono text-[11px] tabular-nums text-ink-muted">
+                                <p className="font-mono text-xs font-medium tabular-nums text-ink-muted">
                                   Gross ${formatUsdc(gross)} · Bonus ${formatUsdc(bonus)} · Deduct $
                                   {formatUsdc(deduction)}
                                 </p>
                               )}
                             </div>
                           ) : (
-                            <span className="inline-flex items-center gap-2 font-mono text-sm text-ink-muted">
+                            <span className="inline-flex items-center gap-2.5 font-mono text-base font-bold text-ink-secondary">
                               ••••••
-                              <span className="sealed-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-sans text-[11px]">
-                                <Lock className="h-2.5 w-2.5" />
+                              <span className="sealed-badge inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-sans text-xs font-semibold">
+                                <Lock className="h-3 w-3" />
                                 Sealed
                               </span>
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 text-right">
-                          <button
-                            type="button"
-                            disabled={busy}
+                        <td className="px-4 py-4 text-right">
+                          <UnsealToggleButton
+                            isUnsealed={unsealed}
+                            isBusy={busy}
                             onClick={() => {
                               if (unsealed) {
                                 clearHandle(slip.gross);
@@ -328,27 +318,17 @@ export default function EmployeePage() {
                                 );
                               }
                             }}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-muted-surface"
-                          >
-                            {busy ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            ) : unsealed ? (
-                              <EyeOff className="h-3 w-3" />
-                            ) : (
-                              <Eye className="h-3 w-3" />
-                            )}
-                            <span>{unsealed ? "Hide" : "Unseal"}</span>
-                          </button>
+                          />
                         </td>
-                        <td className="px-4 py-3.5 text-right">
+                        <td className="px-4 py-4 text-right">
                           <a
                             href={bscScanAddressUrl(PAYROLL_ADDR)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-ink"
+                            className="inline-flex items-center gap-1 text-sm font-medium text-ink-secondary hover:text-ink"
                           >
                             <span>BscScan</span>
-                            <ExternalLink className="h-3 w-3" />
+                            <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         </td>
                       </tr>
@@ -361,67 +341,54 @@ export default function EmployeePage() {
                   const busy = demoDecryptingId === slip.id;
                   return (
                     <tr key={slip.id} className="transition-colors hover:bg-elevated">
-                      <td className="px-4 py-3.5 font-medium text-ink">{slip.periodLabel}</td>
-                      <td className="px-4 py-3.5 text-xs text-ink-secondary">{slip.date}</td>
-                      <td className="px-4 py-3.5 text-xs text-ink-secondary">
+                      <td className="px-4 py-4 font-semibold text-ink">{slip.periodLabel}</td>
+                      <td className="px-4 py-4 text-sm text-ink-secondary">{slip.date}</td>
+                      <td className="px-4 py-4 text-sm font-medium text-ink-secondary">
                         {slip.organization}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         {busy ? (
-                          <span className="pending-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px]">
-                            <Loader2 className="h-3 w-3 animate-spin" />
+                          <span className="pending-badge inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             <span>Decrypting…</span>
                           </span>
                         ) : revealed ? (
-                          <div className="space-y-1">
-                            <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
-                              <LockOpen className="h-3 w-3" />${formatUsdc(slip.netAmount)} cUSDC
+                          <div className="space-y-1.5">
+                            <span className="unsealed-badge inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-mono text-[13px] font-semibold tabular-nums">
+                              <LockOpen className="h-3.5 w-3.5" />${formatUsdc(slip.netAmount)} cUSDC
                             </span>
-                            <p className="font-mono text-[11px] tabular-nums text-ink-muted">
+                            <p className="font-mono text-xs font-medium tabular-nums text-ink-muted">
                               Gross ${formatUsdc(slip.grossAmount)} · Bonus $
                               {formatUsdc(slip.bonusAmount)} · Deduct $
                               {formatUsdc(slip.deductionAmount)}
                             </p>
                           </div>
                         ) : (
-                          <span className="inline-flex items-center gap-2 font-mono text-sm tracking-widest text-ink-muted">
+                          <span className="inline-flex items-center gap-2.5 font-mono text-base font-bold tracking-widest text-ink-secondary">
                             ••••••
-                            <span className="sealed-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-sans text-[11px] tracking-normal">
-                              <Lock className="h-2.5 w-2.5" />
+                            <span className="sealed-badge inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-sans text-xs font-semibold tracking-normal">
+                              <Lock className="h-3 w-3" />
                               Sealed
                             </span>
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-right">
-                        <button
-                          type="button"
+                      <td className="px-4 py-4 text-right">
+                        <UnsealToggleButton
+                          isUnsealed={revealed}
+                          isBusy={busy}
                           onClick={() => toggleDemoPayslip(slip.id)}
-                          disabled={busy}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
-                        >
-                          {revealed ? (
-                            <>
-                              <EyeOff className="h-3 w-3 text-ink-secondary" />
-                              <span>Hide</span>
-                            </>
-                          ) : (
-                            <>
-                              <Eye className="h-3 w-3 text-ink-secondary" />
-                              <span>Unseal</span>
-                            </>
-                          )}
-                        </button>
+                        />
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="px-4 py-4 text-right">
                         <a
                           href={bscScanTxUrl(slip.txHash)}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-ink"
+                          className="inline-flex items-center gap-1 text-sm font-medium text-ink-secondary hover:text-ink"
                         >
                           <span>BscScan</span>
-                          <ExternalLink className="h-3 w-3" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       </td>
                     </tr>

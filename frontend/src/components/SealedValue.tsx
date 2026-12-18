@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Eye, EyeOff, Loader2, Lock, LockOpen } from "lucide-react";
+import { Loader2, Lock, LockOpen } from "lucide-react";
 import type { Address } from "viem";
 import { isInitializedHandle, shortHex } from "@/lib/format";
 import { useSlipSealDecrypt } from "@/hooks/useSlipSealDecrypt";
 import { NumberTicker } from "@/components/magicui/number-ticker";
+import { UnsealToggleButton } from "@/components/magicui/shiny-button";
 import { cn } from "@/lib/utils";
 
 interface SealedValueProps {
@@ -47,8 +48,8 @@ export function SealedValue({
   if (!isDemo && !isInitializedHandle(handle)) {
     return (
       <div className={cn("inline-flex flex-wrap items-center gap-2", className)}>
-        <span className="sealed-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium">
-          <Lock className="h-3 w-3" />
+        <span className="sealed-badge inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-semibold">
+          <Lock className="h-3.5 w-3.5" />
           <span>Sealed · {uninitializedLabel}</span>
         </span>
       </div>
@@ -93,7 +94,7 @@ export function SealedValue({
   return (
     <div
       className={cn(
-        inline ? "inline-flex items-center gap-2.5" : "inline-flex flex-col gap-1.5",
+        inline ? "inline-flex items-center gap-2.5" : "inline-flex flex-col gap-2",
         className,
       )}
     >
@@ -107,7 +108,7 @@ export function SealedValue({
             transition={{ duration: 0.16 }}
             className="inline-flex flex-wrap items-center gap-2"
           >
-            <span className="pending-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium">
+            <span className="pending-badge inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-semibold">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>{isDemo ? "Signing EIP-712…" : "Waiting for wallet signature…"}</span>
             </span>
@@ -121,18 +122,18 @@ export function SealedValue({
             transition={{ duration: 0.18 }}
             className={cn(
               "inline-flex flex-wrap items-center",
-              inline ? "gap-2" : "flex-col items-start gap-1.5",
+              inline ? "gap-2.5" : "flex-col items-start gap-2",
             )}
           >
-            <div className="flex flex-wrap items-baseline gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span
                 className={cn(
-                  "font-mono font-semibold tracking-tight text-emerald-accent",
+                  "font-mono font-bold tracking-tight text-emerald-accent",
                   size === "lg"
-                    ? "text-3xl leading-none sm:text-[34px]"
+                    ? "text-3xl leading-none sm:text-4xl"
                     : size === "sm"
-                      ? "text-sm"
-                      : "text-xl",
+                      ? "text-base"
+                      : "text-2xl",
                 )}
               >
                 <NumberTicker value={numericValue} prefix={prefix} durationMs={320} />
@@ -140,36 +141,29 @@ export function SealedValue({
               {unit && (
                 <span
                   className={cn(
-                    "font-mono text-emerald-accent/80",
-                    size === "lg" ? "text-sm" : "text-xs",
+                    "font-mono font-semibold text-emerald-accent",
+                    size === "lg" ? "text-base" : "text-sm",
                   )}
                 >
                   {unit}
                 </span>
               )}
               {inline && (
-                <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium">
-                  <LockOpen className="h-2.5 w-2.5" />
+                <span className="unsealed-badge inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold">
+                  <LockOpen className="h-3.5 w-3.5" />
                   <span>Decrypted Locally</span>
                 </span>
               )}
-              <button
-                type="button"
-                onClick={handleHide}
-                className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:bg-muted-surface hover:text-ink"
-              >
-                <EyeOff className="h-3 w-3" />
-                <span>Hide</span>
-              </button>
+              <UnsealToggleButton isUnsealed={true} onClick={handleHide} size="sm" />
             </div>
             {!inline && size !== "sm" && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium">
-                  <LockOpen className="h-3 w-3" />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="unsealed-badge inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold">
+                  <LockOpen className="h-3.5 w-3.5" />
                   <span>Decrypted Locally</span>
                 </span>
                 {handle && (
-                  <span className="font-mono text-[11px] text-ink-muted">
+                  <span className="font-mono text-xs font-medium text-ink-muted">
                     Handle: {shortHex(handle, 6, 4)}
                   </span>
                 )}
@@ -185,53 +179,48 @@ export function SealedValue({
             transition={{ duration: 0.16 }}
             className={cn(
               "inline-flex flex-wrap items-center",
-              inline ? "gap-2" : "flex-col items-start gap-2",
+              inline ? "gap-2.5" : "flex-col items-start gap-2.5",
             )}
           >
             <div className="flex flex-wrap items-center gap-2.5">
               <span
                 className={cn(
-                  "select-none font-mono font-semibold tracking-[0.2em] text-ink-muted tabular-nums",
+                  "select-none font-mono font-bold tracking-[0.2em] text-ink-secondary tabular-nums",
                   size === "lg"
-                    ? "text-2xl leading-none"
+                    ? "text-3xl leading-none"
                     : size === "sm"
-                      ? "text-sm tracking-[0.14em]"
-                      : "text-xl",
+                      ? "text-base tracking-[0.14em]"
+                      : "text-2xl",
                 )}
                 aria-label="Encrypted amount"
               >
                 ••••••
               </span>
               {unit && size !== "sm" && (
-                <span className="font-mono text-xs text-ink-muted">{unit}</span>
+                <span className="font-mono text-sm font-medium text-ink-muted">{unit}</span>
               )}
               {inline && (
-                <span className="sealed-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium">
-                  <Lock className="h-2.5 w-2.5" />
+                <span className="sealed-badge inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold">
+                  <Lock className="h-3.5 w-3.5" />
                   <span>Sealed</span>
                 </span>
               )}
-              <button
-                type="button"
+              <UnsealToggleButton
+                isUnsealed={false}
                 onClick={handleUnseal}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface font-medium text-ink transition-colors hover:bg-muted-surface",
-                  size === "sm" ? "h-7 px-2.5 text-[11px]" : "h-8 px-3 text-xs",
-                )}
-              >
-                <Eye className="h-3 w-3 text-ink-secondary" />
-                <span>{buttonLabel}</span>
-              </button>
+                unsealLabel={buttonLabel}
+                size="sm"
+              />
             </div>
             {!inline && size !== "sm" && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="sealed-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium">
-                  <Lock className="h-3 w-3" />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="sealed-badge inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold">
+                  <Lock className="h-3.5 w-3.5" />
                   <span>Sealed</span>
                 </span>
                 {handle && (
                   <span
-                    className="font-mono text-[11px] text-ink-muted"
+                    className="font-mono text-xs font-medium text-ink-muted"
                     title={`On-chain ciphertext handle: ${handle}`}
                   >
                     Handle: {shortHex(handle, 6, 4)}
@@ -243,7 +232,7 @@ export function SealedValue({
         )}
       </AnimatePresence>
 
-      {localError && <span className="text-xs text-danger-text">{localError}</span>}
+      {localError && <span className="text-sm font-medium text-danger-text">{localError}</span>}
     </div>
   );
 }

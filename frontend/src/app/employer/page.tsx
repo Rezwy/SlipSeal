@@ -17,8 +17,6 @@ import {
   Calendar,
   Check,
   Copy,
-  Eye,
-  EyeOff,
   Loader2,
   Lock,
   LockOpen,
@@ -40,6 +38,9 @@ import { formatUsdc, friendlyError, parseUsdc, shortHex } from "@/lib/format";
 import { SealedValue } from "@/components/SealedValue";
 import { ShieldModal } from "@/components/ShieldModal";
 import { VaultTransferModal } from "@/components/VaultTransferModal";
+import { ShimmerButton } from "@/components/magicui/shimmer-button";
+import { UnsealToggleButton } from "@/components/magicui/shiny-button";
+import { Button } from "@/components/ui/button";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { useDemoStore } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -553,31 +554,33 @@ export default function EmployerPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-xs text-ink-muted">/employer</p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-ink">
+          <p className="font-mono text-xs font-semibold text-ink-muted">/employer</p>
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Treasury &amp; Batch Payroll
           </h1>
         </div>
         {!isLive ? (
-          <span className="unsealed-badge rounded-full px-3 py-1 text-xs font-medium">
+          <span className="unsealed-badge rounded-md px-3.5 py-1.5 text-xs font-semibold">
             Interactive Preview
           </span>
         ) : (
-          <span className="unsealed-badge rounded-full px-3 py-1 text-xs font-medium">
+          <span className="unsealed-badge rounded-md px-3.5 py-1.5 text-xs font-semibold">
             Live BSC Testnet
           </span>
         )}
       </div>
 
       {!isLive && (
-        <div className="card-crisp flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs">
+        <div className="card-crisp flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-3 text-sm">
           <p className="text-ink-secondary">
-            <span className="font-semibold text-emerald-accent">Preview Workspace</span> — adjust
+            <span className="font-bold text-emerald-accent">Preview Workspace</span> — adjust
             bonuses inline, toggle team members, or run batch payroll locally. Set{" "}
-            <code className="font-mono text-ink">NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS</code> for live
-            BSC Testnet contracts.
+            <code className="font-mono text-[13px] font-semibold text-ink">
+              NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS
+            </code>{" "}
+            for live BSC Testnet contracts.
           </p>
-          <span className="font-mono text-[11px] text-ink-muted">Session memory only</span>
+          <span className="font-mono text-xs font-medium text-ink-muted">Session memory only</span>
         </div>
       )}
 
@@ -585,14 +588,16 @@ export default function EmployerPage() {
         <section className="card-crisp rounded-xl p-6">
           <div className="flex items-start gap-3">
             <span className="unsealed-badge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
-              <Building2 className="h-4 w-4" />
+              <Building2 className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="text-base font-semibold text-ink">Register Your Organization</h2>
-              <p className="mt-1 text-xs text-ink-secondary">
+              <h2 className="text-lg font-bold text-ink">Register Your Organization</h2>
+              <p className="mt-1 text-sm text-ink-secondary">
                 No organizations found for this wallet on BSC Testnet yet. Register one on{" "}
-                <code className="font-mono text-ink">SlipSealPayroll</code> to fund the encrypted
-                vault and add employees.
+                <code className="font-mono text-[13px] font-semibold text-ink">
+                  SlipSealPayroll
+                </code>{" "}
+                to fund the encrypted vault and add employees.
               </p>
               <form onSubmit={handleCreateOrg} className="mt-4 grid gap-3 sm:grid-cols-3">
                 <input
@@ -601,40 +606,42 @@ export default function EmployerPage() {
                   onChange={(e) => setNewOrgName(e.target.value)}
                   placeholder="Organization name (e.g. SlipSeal Labs)"
                   required
-                  className="h-10 rounded-lg border border-line bg-elevated px-3 text-xs text-ink outline-none focus:border-emerald-accent"
+                  className="h-10 rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 text-sm text-ink outline-none focus:border-emerald-accent"
                 />
                 <input
                   type="text"
                   value={newOrgAuditor}
                   onChange={(e) => setNewOrgAuditor(e.target.value)}
                   placeholder="Auditor 0x… (optional)"
-                  className="h-10 rounded-lg border border-line bg-elevated px-3 font-mono text-xs text-ink outline-none focus:border-emerald-accent"
+                  className="h-10 rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-sm text-ink outline-none focus:border-emerald-accent"
                 />
-                <button
-                  type="submit"
-                  disabled={orgBusy || wrongNetwork}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
-                >
-                  {orgBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <Button type="submit" disabled={orgBusy || wrongNetwork}>
+                  {orgBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>Register Organization</span>
-                </button>
+                </Button>
               </form>
             </div>
           </div>
         </section>
       )}
 
-      {error && <div className="danger-badge rounded-xl px-4 py-3 text-xs">{error}</div>}
-      {statusMsg && <div className="pending-badge rounded-xl px-4 py-3 text-xs">{statusMsg}</div>}
+      {error && (
+        <div className="danger-badge rounded-xl px-4 py-3 text-sm font-semibold">{error}</div>
+      )}
+      {statusMsg && (
+        <div className="pending-badge rounded-xl px-4 py-3 text-sm font-semibold">
+          {statusMsg}
+        </div>
+      )}
 
       {/* Top 3 Metric Cards */}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-ink-secondary">Vault Balance</p>
-              <span className="unsealed-badge flex h-7 w-7 items-center justify-center rounded-lg">
-                <Shield className="h-3.5 w-3.5" />
+              <p className="text-sm font-semibold text-ink-secondary">Vault Balance</p>
+              <span className="unsealed-badge flex h-8 w-8 items-center justify-center rounded-lg">
+                <Shield className="h-4 w-4" />
               </span>
             </div>
             <div className="mt-3">
@@ -654,25 +661,21 @@ export default function EmployerPage() {
               )}
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
-            <button
-              type="button"
-              onClick={() => setShieldOpen(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
-            >
-              <Shield className="h-3.5 w-3.5 text-emerald-accent" />
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line-strong pt-3.5">
+            <Button variant="outline" size="sm" onClick={() => setShieldOpen(true)}>
+              <Shield className="h-4 w-4 text-emerald-accent" />
               <span>Shield USDCMock</span>
-            </button>
+            </Button>
             {isLive && (
-              <button
-                type="button"
+              <Button
+                variant="default"
+                size="sm"
                 onClick={() => setVaultModalOpen(true)}
                 disabled={!selectedOrgId || wrongNetwork}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-cta px-3 text-xs font-semibold text-cta-text transition-colors hover:bg-cta-hover disabled:opacity-50"
               >
-                <ArrowLeftRight className="h-3.5 w-3.5" />
+                <ArrowLeftRight className="h-4 w-4" />
                 <span>Deposit / Withdraw</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -680,21 +683,23 @@ export default function EmployerPage() {
         <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-ink-secondary">Active Team Members</p>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-elevated text-ink-secondary">
-                <Users className="h-3.5 w-3.5" />
+              <p className="text-sm font-semibold text-ink-secondary">Active Team Members</p>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
+                <Users className="h-4 w-4" />
               </span>
             </div>
             <div className="mt-3 flex items-baseline gap-2.5">
-              <p className="font-mono text-3xl font-semibold tabular-nums text-ink">
+              <p className="font-mono text-3xl font-bold tabular-nums text-ink sm:text-4xl">
                 {activeCount}
               </p>
-              <span className="font-mono text-xs text-ink-muted">/ {totalCount} registered</span>
+              <span className="font-mono text-sm font-medium text-ink-muted">
+                / {totalCount} registered
+              </span>
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-xs text-ink-muted">
+          <div className="mt-4 flex items-center justify-between border-t border-line-strong pt-3.5 text-xs font-medium text-ink-muted">
             <span>All active wallets verified</span>
-            <span className="rounded-md border border-line bg-elevated px-2 py-0.5 font-mono text-[11px]">
+            <span className="rounded-md border border-line-strong bg-elevated px-2.5 py-1 font-mono text-xs font-semibold text-ink">
               Max 20/batch
             </span>
           </div>
@@ -703,9 +708,9 @@ export default function EmployerPage() {
         <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-ink-secondary">Last Payroll Period</p>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-elevated text-ink-secondary">
-                <Calendar className="h-3.5 w-3.5" />
+              <p className="text-sm font-semibold text-ink-secondary">Last Payroll Period</p>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
+                <Calendar className="h-4 w-4" />
               </span>
             </div>
             <div className="mt-3">
@@ -725,8 +730,8 @@ export default function EmployerPage() {
               )}
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-xs text-ink-muted">
-            <span className="font-mono">
+          <div className="mt-4 flex items-center justify-between border-t border-line-strong pt-3.5 text-xs font-medium text-ink-muted">
+            <span className="font-mono font-semibold text-ink">
               {isLive ? lastPeriodData?.[1] ?? "No periods yet" : latestPeriod?.label}
             </span>
             <span>
@@ -741,13 +746,13 @@ export default function EmployerPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-px">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-strong pb-px">
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("team")}
             className={cn(
-              "border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+              "cursor-pointer border-b-2 px-4 py-2.5 text-sm font-bold transition-colors",
               activeTab === "team"
                 ? "border-ink text-ink"
                 : "border-transparent text-ink-muted hover:text-ink",
@@ -759,7 +764,7 @@ export default function EmployerPage() {
             type="button"
             onClick={() => setActiveTab("auditor")}
             className={cn(
-              "border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+              "cursor-pointer border-b-2 px-4 py-2.5 text-sm font-bold transition-colors",
               activeTab === "auditor"
                 ? "border-ink text-ink"
                 : "border-transparent text-ink-muted hover:text-ink",
@@ -774,7 +779,7 @@ export default function EmployerPage() {
             <select
               value={selectedOrgId?.toString() ?? ""}
               onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
-              className="h-8 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink"
+              className="h-9 rounded-lg border-[1.5px] border-line-strong bg-surface px-3 text-sm font-medium text-ink"
             >
               {adminOrgIds.map((id) => (
                 <option key={id.toString()} value={id.toString()}>
@@ -782,14 +787,10 @@ export default function EmployerPage() {
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              onClick={() => setCreateOrgOpen(true)}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink hover:bg-muted-surface"
-            >
-              <Plus className="h-3 w-3" />
+            <Button variant="outline" size="sm" onClick={() => setCreateOrgOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
               <span>New Org</span>
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -798,8 +799,8 @@ export default function EmployerPage() {
         <section className="card-crisp rounded-xl p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-ink">Team &amp; Payroll Batch</h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
+              <h2 className="text-lg font-bold text-ink">Team &amp; Payroll Batch</h2>
+              <p className="mt-0.5 text-sm text-ink-secondary">
                 {activeCount} active members · Encrypted locally before on-chain dispatch
               </p>
             </div>
@@ -810,48 +811,45 @@ export default function EmployerPage() {
                 value={periodLabel}
                 onChange={(e) => setPeriodLabel(e.target.value)}
                 placeholder="Period label"
-                className="h-10 w-36 rounded-lg border border-line bg-elevated px-3 text-xs text-ink outline-none focus:border-emerald-accent"
+                className="h-11 w-40 rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 text-sm font-medium text-ink outline-none focus:border-emerald-accent"
               />
-              <button
-                type="button"
-                onClick={() => setAddModalOpen(true)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 text-xs font-medium text-ink hover:bg-muted-surface"
-              >
-                <Plus className="h-3.5 w-3.5" />
+              <Button variant="outline" size="lg" onClick={() => setAddModalOpen(true)}>
+                <Plus className="h-4 w-4" />
                 <span>Add Employee</span>
-              </button>
-              <button
+              </Button>
+              <ShimmerButton
                 type="button"
+                shimmerColor="#10B981"
+                background="#09090B"
                 onClick={handleRunBatchPayroll}
                 disabled={payrollBusy || (isLive && wrongNetwork)}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text transition-colors hover:bg-cta-hover disabled:opacity-60"
               >
                 {payrollBusy ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Zap className="h-3.5 w-3.5" />
+                  <Zap className="h-4 w-4 text-emerald-beam" />
                 )}
                 <span>{payrollBusy ? "Running…" : "Run Batch Payroll"}</span>
-              </button>
+              </ShimmerButton>
             </div>
           </div>
 
-          <div className="mt-5 overflow-x-auto rounded-lg border border-line">
+          <div className="mt-5 overflow-x-auto rounded-lg border border-line-strong">
             <table className="w-full text-left text-sm">
               <thead className="bg-muted-surface">
-                <tr className="border-b border-line text-xs font-medium uppercase tracking-wider text-ink-muted">
-                  <th className="px-4 py-3">Member</th>
-                  <th className="px-4 py-3">Wallet Address</th>
-                  <th className="px-4 py-3">Base Salary</th>
-                  <th className="px-4 py-3">Bonus / Adjustment</th>
-                  <th className="px-4 py-3 text-right">Status</th>
+                <tr className="border-b border-line-strong text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  <th className="px-4 py-3.5">Member</th>
+                  <th className="px-4 py-3.5">Wallet Address</th>
+                  <th className="px-4 py-3.5">Base Salary</th>
+                  <th className="px-4 py-3.5">Bonus / Adjustment</th>
+                  <th className="px-4 py-3.5 text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {isLive ? (
                   liveRows.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-10 text-center text-xs text-ink-muted">
+                      <td colSpan={5} className="px-4 py-10 text-center text-sm text-ink-muted">
                         No employees yet. Click &ldquo;+ Add Employee&rdquo; to encrypt a salary.
                       </td>
                     </tr>
@@ -861,23 +859,23 @@ export default function EmployerPage() {
                       const rowToggling = togglingWallet === row.wallet;
                       return (
                         <tr key={row.wallet} className="hover:bg-elevated">
-                          <td className="px-4 py-3.5 text-xs font-medium text-ink">Member</td>
-                          <td className="px-4 py-3.5 font-mono text-xs text-ink-secondary">
+                          <td className="px-4 py-4 text-sm font-semibold text-ink">Member</td>
+                          <td className="px-4 py-4 font-mono text-[13px] font-medium text-ink-secondary">
                             <button
                               type="button"
                               onClick={() => handleCopyWallet(row.wallet)}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 hover:border-line hover:bg-surface hover:text-ink"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 py-1 hover:border-line-strong hover:bg-surface hover:text-ink"
                               title="Copy wallet address"
                             >
                               <span>{shortHex(row.wallet, 6, 4)}</span>
                               {copiedWallet === row.wallet ? (
-                                <Check className="h-3 w-3 text-emerald-accent" />
+                                <Check className="h-3.5 w-3.5 text-emerald-accent" />
                               ) : (
-                                <Copy className="h-3 w-3 text-ink-muted" />
+                                <Copy className="h-3.5 w-3.5 text-ink-muted" />
                               )}
                             </button>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td className="px-4 py-4">
                             <SealedValue
                               handle={row.salaryHandle}
                               contractAddress={PAYROLL_ADDR}
@@ -885,8 +883,8 @@ export default function EmployerPage() {
                               inline
                             />
                           </td>
-                          <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-1.5">
+                          <td className="px-4 py-4">
+                            <div className="flex items-center gap-2">
                               <input
                                 type="text"
                                 inputMode="decimal"
@@ -900,7 +898,7 @@ export default function EmployerPage() {
                                 }
                                 placeholder="+Bonus"
                                 aria-label={`Bonus for ${shortHex(row.wallet, 6, 4)}`}
-                                className="h-8 w-20 rounded-md border border-line bg-elevated px-2 font-mono text-xs tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-50"
+                                className="h-9 w-24 rounded-md border-[1.5px] border-line-strong bg-elevated px-2.5 font-mono text-sm tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-50"
                               />
                               <input
                                 type="text"
@@ -915,27 +913,27 @@ export default function EmployerPage() {
                                 }
                                 placeholder="-Deduct"
                                 aria-label={`Deduction for ${shortHex(row.wallet, 6, 4)}`}
-                                className="h-8 w-20 rounded-md border border-line bg-elevated px-2 font-mono text-xs tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-50"
+                                className="h-9 w-24 rounded-md border-[1.5px] border-line-strong bg-elevated px-2.5 font-mono text-sm tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-50"
                               />
                             </div>
                           </td>
-                          <td className="px-4 py-3.5 text-right">
+                          <td className="px-4 py-4 text-right">
                             <button
                               type="button"
                               disabled={rowToggling || wrongNetwork}
                               onClick={() => handleToggleEmployeeActive(row.wallet, row.active)}
                               className={cn(
-                                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 disabled:opacity-60",
+                                "inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60",
                                 row.active ? "unsealed-badge" : "sealed-badge",
                               )}
                             >
                               {rowToggling ? (
-                                <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                               ) : (
                                 <span
                                   className={cn(
-                                    "h-1.5 w-1.5 rounded-full",
-                                    row.active ? "bg-emerald-beam" : "bg-ink-muted",
+                                    "h-2 w-2 rounded-xs",
+                                    row.active ? "bg-white" : "bg-ink-secondary",
                                   )}
                                 />
                               )}
@@ -953,76 +951,76 @@ export default function EmployerPage() {
 
                     return (
                       <tr key={emp.id} className="transition-colors hover:bg-elevated">
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-4">
                           <div className="flex items-center gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-muted-surface font-mono text-[11px] font-semibold text-ink-secondary">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-muted-surface font-mono text-xs font-bold text-ink">
                               {emp.initials}
                             </span>
                             <div>
-                              <p className="text-sm font-medium text-ink">{emp.name}</p>
-                              <p className="text-[11px] text-ink-muted">{emp.department}</p>
+                              <p className="text-sm font-semibold text-ink">{emp.name}</p>
+                              <p className="text-xs font-medium text-ink-muted">{emp.department}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-xs text-ink-secondary">
+                        <td className="px-4 py-4 font-mono text-[13px] font-medium text-ink-secondary">
                           <button
                             type="button"
                             onClick={() => handleCopyWallet(emp.wallet)}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 hover:border-line hover:bg-surface hover:text-ink"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 py-1 hover:border-line-strong hover:bg-surface hover:text-ink"
                             title="Copy wallet address"
                           >
                             <span>{shortHex(emp.wallet, 6, 4)}</span>
                             {copiedWallet === emp.wallet ? (
-                              <Check className="h-3 w-3 text-emerald-accent" />
+                              <Check className="h-3.5 w-3.5 text-emerald-accent" />
                             ) : (
-                              <Copy className="h-3 w-3 text-ink-muted" />
+                              <Copy className="h-3.5 w-3.5 text-ink-muted" />
                             )}
                           </button>
                         </td>
-                        <td className="px-4 py-3.5">
-                          <div className="inline-flex flex-wrap items-center gap-2">
+                        <td className="px-4 py-4">
+                          <div className="inline-flex flex-wrap items-center gap-2.5">
                             {busy ? (
-                              <span className="pending-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px]">
-                                <Loader2 className="h-3 w-3 animate-spin" />
+                              <span className="pending-badge inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold">
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                 <span>Decrypting…</span>
                               </span>
                             ) : revealed ? (
                               <>
-                                <span className="font-mono text-sm font-semibold tabular-nums text-emerald-accent">
+                                <span className="font-mono text-base font-bold tabular-nums text-emerald-accent">
                                   ${formatUsdc(emp.salaryAmount)}
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => toggleDemoRow(emp.id)}
-                                  className="unsealed-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium hover:opacity-80"
-                                >
-                                  <LockOpen className="h-2.5 w-2.5" />
+                                <span className="unsealed-badge inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold">
+                                  <LockOpen className="h-3.5 w-3.5" />
                                   <span>Decrypted Locally</span>
-                                  <EyeOff className="ml-0.5 h-2.5 w-2.5" />
-                                </button>
+                                </span>
+                                <UnsealToggleButton
+                                  isUnsealed={true}
+                                  onClick={() => toggleDemoRow(emp.id)}
+                                  size="sm"
+                                />
                               </>
                             ) : (
                               <>
-                                <span className="font-mono text-sm tracking-widest text-ink-muted">
+                                <span className="font-mono text-base font-bold tracking-widest text-ink-secondary">
                                   ••••••
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => toggleDemoRow(emp.id)}
-                                  className="sealed-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium hover:border-line-strong hover:text-ink"
-                                >
-                                  <Lock className="h-2.5 w-2.5" />
+                                <span className="sealed-badge inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold">
+                                  <Lock className="h-3.5 w-3.5" />
                                   <span>Sealed</span>
-                                  <Eye className="ml-0.5 h-2.5 w-2.5" />
-                                </button>
+                                </span>
+                                <UnsealToggleButton
+                                  isUnsealed={false}
+                                  onClick={() => toggleDemoRow(emp.id)}
+                                  size="sm"
+                                />
                               </>
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-xs tabular-nums">
+                        <td className="px-4 py-4 font-mono text-sm tabular-nums">
                           {revealed ? (
-                            <div className="inline-flex items-center gap-1">
-                              <span className="text-ink-muted">+$</span>
+                            <div className="inline-flex items-center gap-1.5">
+                              <span className="font-semibold text-ink-muted">+$</span>
                               <input
                                 type="number"
                                 min={0}
@@ -1037,26 +1035,26 @@ export default function EmployerPage() {
                                   demo.setBonusAdjustment(emp.id, next);
                                 }}
                                 aria-label={`Bonus for ${emp.name}`}
-                                className="h-7 w-20 rounded-md border border-line bg-elevated px-2 font-mono text-xs tabular-nums text-ink outline-none focus:border-emerald-accent"
+                                className="h-9 w-24 rounded-md border-[1.5px] border-line-strong bg-elevated px-2.5 font-mono text-sm font-medium tabular-nums text-ink outline-none focus:border-emerald-accent"
                               />
                             </div>
                           ) : (
                             <span className="tracking-widest text-ink-muted">••••••</span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 text-right">
+                        <td className="px-4 py-4 text-right">
                           <button
                             type="button"
                             onClick={() => demo.toggleEmployee(emp.id)}
                             className={cn(
-                              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80",
+                              "inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-semibold transition-opacity hover:opacity-90",
                               emp.active ? "unsealed-badge" : "sealed-badge",
                             )}
                           >
                             <span
                               className={cn(
-                                "h-1.5 w-1.5 rounded-full",
-                                emp.active ? "bg-emerald-beam" : "bg-ink-muted",
+                                "h-2 w-2 rounded-xs",
+                                emp.active ? "bg-white" : "bg-ink-secondary",
                               )}
                             />
                             <span>{emp.active ? "Active" : "Inactive"}</span>
@@ -1076,15 +1074,17 @@ export default function EmployerPage() {
           <section className="card-crisp rounded-xl p-6">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-5 w-5 text-emerald-accent" />
-              <h2 className="text-base font-semibold text-ink">Assigned Auditor</h2>
+              <h2 className="text-lg font-bold text-ink">Assigned Auditor</h2>
             </div>
-            <p className="mt-1 text-xs text-ink-secondary">
+            <p className="mt-1 text-sm text-ink-secondary">
               Active auditor receives ACL rights for future period aggregate totals only. Individual
               salaries stay permanently sealed from auditors.
             </p>
-            <div className="mt-4 rounded-lg border border-line bg-elevated p-3.5">
-              <p className="text-[11px] uppercase tracking-wider text-ink-muted">Current Auditor</p>
-              <p className="mt-1 font-mono text-sm text-ink">
+            <div className="mt-4 rounded-lg border border-line-strong bg-elevated p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                Current Auditor
+              </p>
+              <p className="mt-1 font-mono text-sm font-semibold text-ink">
                 {currentAuditor ? shortHex(currentAuditor, 12, 10) : "Not assigned"}
               </p>
             </div>
@@ -1094,45 +1094,41 @@ export default function EmployerPage() {
                 value={newAuditor}
                 onChange={(e) => setNewAuditor(e.target.value)}
                 placeholder="New auditor wallet 0x…"
-                className="h-10 w-full rounded-lg border border-line bg-elevated px-3 font-mono text-xs text-ink outline-none focus:border-emerald-accent"
+                className="h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-sm text-ink outline-none focus:border-emerald-accent"
               />
-              <button
-                type="submit"
-                disabled={auditorBusy}
-                className="h-10 w-full rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
-              >
+              <Button type="submit" disabled={auditorBusy} className="w-full">
                 Update Auditor
-              </button>
+              </Button>
             </form>
           </section>
 
           <section className="card-crisp rounded-xl p-6">
-            <h2 className="text-base font-semibold text-ink">Explicit Historical Grant</h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+            <h2 className="text-lg font-bold text-ink">Explicit Historical Grant</h2>
+            <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
               When rotating auditors, the new auditor cannot read previous period totals or
               all-time cumulative outflow until explicitly granted below.
             </p>
-            <div className="mt-5 flex gap-2.5">
+            <div className="mt-5 flex gap-3">
               <input
                 type="number"
                 min={1}
                 value={grantPeriodId}
                 onChange={(e) => setGrantPeriodId(e.target.value)}
-                className="h-10 w-28 rounded-lg border border-line bg-elevated px-3 font-mono text-sm tabular-nums text-ink outline-none focus:border-emerald-accent"
+                className="h-10 w-28 rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-sm font-semibold tabular-nums text-ink outline-none focus:border-emerald-accent"
               />
-              <button
-                type="button"
+              <Button
+                variant="outline"
                 disabled={auditorBusy || (isLive && wrongNetwork)}
                 onClick={handleGrantPeriodAccess}
-                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface disabled:opacity-60"
+                className="flex-1"
               >
-                {auditorBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {auditorBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>Grant Period Total</span>
-              </button>
+              </Button>
             </div>
-            <p className="mt-3 text-xs text-ink-muted">
+            <p className="mt-3 text-sm text-ink-muted">
               Auditable periods:{" "}
-              <span className="font-mono text-ink">
+              <span className="font-mono font-semibold text-ink">
                 {isLive ? periodCount.toString() : demo.periods.length}
               </span>
             </p>
@@ -1159,8 +1155,8 @@ export default function EmployerPage() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-base font-semibold text-ink">Add Employee</h2>
-                  <p className="mt-0.5 text-xs text-ink-secondary">
+                  <h2 className="text-lg font-bold text-ink">Add Employee</h2>
+                  <p className="mt-0.5 text-sm text-ink-secondary">
                     Salary is encrypted client-side as euint64 before sending on-chain.
                   </p>
                 </div>
@@ -1176,38 +1172,38 @@ export default function EmployerPage() {
 
               <form onSubmit={handleAddEmployee} className="mt-5 space-y-3.5">
                 <div>
-                  <label className="text-xs font-medium text-ink-secondary">Display name</label>
+                  <label className="text-sm font-semibold text-ink-secondary">Display name</label>
                   <input
                     type="text"
                     value={empName}
                     onChange={(e) => setEmpName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 text-sm text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 text-sm text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-ink-secondary">Department</label>
+                  <label className="text-sm font-semibold text-ink-secondary">Department</label>
                   <input
                     type="text"
                     value={empDept}
                     onChange={(e) => setEmpDept(e.target.value)}
                     placeholder="Core Protocol"
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 text-sm text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 text-sm text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-ink-secondary">Wallet address</label>
+                  <label className="text-sm font-semibold text-ink-secondary">Wallet address</label>
                   <input
                     type="text"
                     value={empAddress}
                     onChange={(e) => setEmpAddress(e.target.value)}
                     placeholder="0x…"
                     required
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 font-mono text-xs text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-sm text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-ink-secondary">
+                  <label className="text-sm font-semibold text-ink-secondary">
                     Monthly base salary (cUSDC)
                   </label>
                   <input
@@ -1217,26 +1213,18 @@ export default function EmployerPage() {
                     onChange={(e) => setEmpSalary(e.target.value)}
                     placeholder="4500"
                     required
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 font-mono text-sm tabular-nums text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-sm font-medium tabular-nums text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setAddModalOpen(false)}
-                    className="h-10 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface"
-                  >
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <Button variant="outline" onClick={() => setAddModalOpen(false)}>
                     Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={empBusy}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
-                  >
-                    {empBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  </Button>
+                  <Button type="submit" disabled={empBusy}>
+                    {empBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>Encrypt &amp; Save</span>
-                  </button>
+                  </Button>
                 </div>
               </form>
             </motion.div>
@@ -1288,8 +1276,8 @@ export default function EmployerPage() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-base font-semibold text-ink">New Organization</h2>
-                  <p className="mt-0.5 text-xs text-ink-secondary">
+                  <h2 className="text-lg font-bold text-ink">New Organization</h2>
+                  <p className="mt-0.5 text-sm text-ink-secondary">
                     Creates an isolated encrypted vault on BSC Testnet.
                   </p>
                 </div>
@@ -1304,18 +1292,20 @@ export default function EmployerPage() {
               </div>
               <form onSubmit={handleCreateOrg} className="mt-5 space-y-3.5">
                 <div>
-                  <label className="text-xs font-medium text-ink-secondary">Organization name</label>
+                  <label className="text-sm font-semibold text-ink-secondary">
+                    Organization name
+                  </label>
                   <input
                     type="text"
                     value={newOrgName}
                     onChange={(e) => setNewOrgName(e.target.value)}
                     placeholder="SlipSeal Labs"
                     required
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 text-sm text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 text-sm text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-ink-secondary">
+                  <label className="text-sm font-semibold text-ink-secondary">
                     Auditor address (optional)
                   </label>
                   <input
@@ -1323,25 +1313,17 @@ export default function EmployerPage() {
                     value={newOrgAuditor}
                     onChange={(e) => setNewOrgAuditor(e.target.value)}
                     placeholder="0x…"
-                    className="mt-1 h-10 w-full rounded-lg border border-line bg-elevated px-3 font-mono text-xs text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-sm text-ink outline-none focus:border-emerald-accent"
                   />
                 </div>
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setCreateOrgOpen(false)}
-                    className="h-10 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface"
-                  >
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <Button variant="outline" onClick={() => setCreateOrgOpen(false)}>
                     Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={orgBusy || wrongNetwork}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
-                  >
-                    {orgBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  </Button>
+                  <Button type="submit" disabled={orgBusy || wrongNetwork}>
+                    {orgBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>Register</span>
-                  </button>
+                  </Button>
                 </div>
               </form>
             </motion.div>

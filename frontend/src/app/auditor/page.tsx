@@ -21,6 +21,7 @@ import {
 import { slipSealPayrollAbi } from "@/lib/abis/slipSealPayroll";
 import { formatTimestamp, shortHex } from "@/lib/format";
 import { SealedValue } from "@/components/SealedValue";
+import { Button } from "@/components/ui/button";
 import { useDemoStore } from "@/lib/demo-store";
 
 const PAYROLL_ADDR = (IS_PAYROLL_DEPLOYED
@@ -155,13 +156,13 @@ export default function AuditorPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-xs text-ink-muted">/auditor</p>
-          <h2 className="mt-0.5 text-2xl font-semibold tracking-tight text-ink">
+          <p className="font-mono text-xs font-semibold text-ink-muted">/auditor</p>
+          <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Selective Audit &amp; Privacy Matrix
           </h2>
         </div>
         {!isLive && (
-          <span className="unsealed-badge rounded-full px-3 py-1 text-xs font-medium">
+          <span className="unsealed-badge rounded-md px-3.5 py-1.5 text-xs font-semibold">
             Interactive Preview
           </span>
         )}
@@ -172,16 +173,16 @@ export default function AuditorPage() {
         <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-ink-secondary">Assigned Organization</p>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-elevated text-ink-secondary">
-                <Building2 className="h-3.5 w-3.5" />
+              <p className="text-sm font-semibold text-ink-secondary">Assigned Organization</p>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
+                <Building2 className="h-4 w-4" />
               </span>
             </div>
-            <p className="mt-3 text-lg font-semibold text-ink">
+            <p className="mt-3 text-xl font-bold text-ink">
               {isLive ? orgData?.[2] ?? "None selected" : "SlipSeal Labs"}
             </p>
           </div>
-          <p className="mt-4 border-t border-line pt-3 font-mono text-xs text-ink-muted">
+          <p className="mt-4 border-t border-line-strong pt-3 font-mono text-xs font-medium text-ink-muted">
             Auditor: {shortHex(isLive ? orgData?.[1] : demo.auditorAddress, 6, 4)}
           </p>
         </div>
@@ -189,16 +190,16 @@ export default function AuditorPage() {
         <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-ink-secondary">Auditable Periods</p>
-              <span className="pending-badge flex h-7 w-7 items-center justify-center rounded-lg">
-                <Layers className="h-3.5 w-3.5" />
+              <p className="text-sm font-semibold text-ink-secondary">Auditable Periods</p>
+              <span className="pending-badge flex h-8 w-8 items-center justify-center rounded-lg">
+                <Layers className="h-4 w-4" />
               </span>
             </div>
-            <p className="mt-3 font-mono text-3xl font-semibold tabular-nums text-ink">
+            <p className="mt-3 font-mono text-3xl font-bold tabular-nums text-ink sm:text-4xl">
               {isLive ? livePeriods.length : demo.periods.length}
             </p>
           </div>
-          <p className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
+          <p className="mt-4 border-t border-line-strong pt-3 text-xs font-medium text-ink-muted">
             Aggregate expenditure handles only
           </p>
         </div>
@@ -206,17 +207,17 @@ export default function AuditorPage() {
         <div className="card-crisp flex flex-col justify-between rounded-xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-ink-secondary">Individual Salaries</p>
-              <span className="danger-badge flex h-7 w-7 items-center justify-center rounded-lg">
-                <ShieldAlert className="h-3.5 w-3.5" />
+              <p className="text-sm font-semibold text-ink-secondary">Individual Salaries</p>
+              <span className="danger-badge flex h-8 w-8 items-center justify-center rounded-lg">
+                <ShieldAlert className="h-4 w-4" />
               </span>
             </div>
-            <p className="mt-3 inline-flex items-center gap-2 text-lg font-semibold text-danger-text">
-              <Lock className="h-4 w-4" />
+            <p className="mt-3 inline-flex items-center gap-2 text-xl font-bold text-danger-text">
+              <Lock className="h-5 w-5" />
               <span>Inaccessible</span>
             </p>
           </div>
-          <p className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
+          <p className="mt-4 border-t border-line-strong pt-3 text-xs font-medium text-ink-muted">
             Enforced by FHEVM on-chain ACL
           </p>
         </div>
@@ -228,9 +229,9 @@ export default function AuditorPage() {
           <div>
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-pending-text" />
-              <h3 className="text-base font-semibold text-ink">Period Expenditure Verification</h3>
+              <h3 className="text-lg font-bold text-ink">Period Expenditure Verification</h3>
             </div>
-            <p className="mt-1 text-xs text-ink-secondary">
+            <p className="mt-1 text-sm text-ink-secondary">
               Auditor only has ACL permission for period aggregates. Individual salaries remain
               inaccessible.
             </p>
@@ -239,7 +240,7 @@ export default function AuditorPage() {
             <select
               value={selectedOrgId?.toString() ?? ""}
               onChange={(e) => setSelectedOrgId(BigInt(e.target.value))}
-              className="h-9 rounded-lg border border-line bg-surface px-3 text-xs text-ink"
+              className="h-10 rounded-lg border-[1.5px] border-line-strong bg-surface px-3 text-sm font-medium text-ink"
             >
               {auditorOrgIds.map((id) => (
                 <option key={id.toString()} value={id.toString()}>
@@ -250,38 +251,38 @@ export default function AuditorPage() {
           )}
         </div>
 
-        <div className="mt-5 overflow-x-auto rounded-lg border border-line">
+        <div className="mt-5 overflow-x-auto rounded-lg border border-line-strong">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted-surface">
-              <tr className="border-b border-line text-xs font-medium uppercase tracking-wider text-ink-muted">
-                <th className="px-4 py-3">Period</th>
-                <th className="px-4 py-3">Total Recipients (Public)</th>
-                <th className="px-4 py-3">Executed</th>
-                <th className="px-4 py-3">Total Payroll Outflow</th>
-                <th className="px-4 py-3 text-right">Explorer</th>
+              <tr className="border-b border-line-strong text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <th className="px-4 py-3.5">Period</th>
+                <th className="px-4 py-3.5">Total Recipients (Public)</th>
+                <th className="px-4 py-3.5">Executed</th>
+                <th className="px-4 py-3.5">Total Payroll Outflow</th>
+                <th className="px-4 py-3.5 text-right">Explorer</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {isLive ? (
                 livePeriods.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-10 text-center text-xs text-ink-muted">
+                    <td colSpan={5} className="px-4 py-10 text-center text-sm text-ink-muted">
                       No payroll periods found for this auditor wallet yet.
                     </td>
                   </tr>
                 ) : (
                   livePeriods.map((p) => (
                     <tr key={p.periodId.toString()} className="hover:bg-elevated">
-                      <td className="px-4 py-3.5 font-medium text-ink">
+                      <td className="px-4 py-4 font-semibold text-ink">
                         #{p.periodId.toString()} {p.label}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-ink-secondary">
+                      <td className="px-4 py-4 font-mono text-sm font-medium tabular-nums text-ink-secondary">
                         {p.recipientCount.toString()}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-ink-secondary">
+                      <td className="px-4 py-4 text-sm text-ink-secondary">
                         {formatTimestamp(p.timestamp)}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         <SealedValue
                           handle={p.totalHandle}
                           contractAddress={PAYROLL_ADDR}
@@ -290,16 +291,16 @@ export default function AuditorPage() {
                           buttonLabel="Verify Period Total"
                         />
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="px-4 py-4 text-right">
                         <a
                           href={bscScanAddressUrl(PAYROLL_ADDR)}
                           target="_blank"
                           rel="noreferrer"
                           title={`Ciphertext handle: ${p.totalHandle}`}
-                          className="inline-flex items-center gap-1 font-mono text-xs text-ink-secondary hover:text-ink"
+                          className="inline-flex items-center gap-1.5 font-mono text-[13px] font-medium text-ink-secondary hover:text-ink"
                         >
                           <span>{shortHex(p.totalHandle, 6, 4)}</span>
-                          <ExternalLink className="h-3 w-3" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       </td>
                     </tr>
@@ -308,14 +309,14 @@ export default function AuditorPage() {
               ) : (
                 demo.periods.map((p) => (
                   <tr key={p.id} className="hover:bg-elevated">
-                    <td className="px-4 py-3.5 font-medium text-ink">
+                    <td className="px-4 py-4 font-semibold text-ink">
                       #{p.id} {p.label}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-ink-secondary">
+                    <td className="px-4 py-4 font-mono text-sm font-medium tabular-nums text-ink-secondary">
                       {p.recipientCount}
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-ink-secondary">{p.date}</td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-4 text-sm text-ink-secondary">{p.date}</td>
+                    <td className="px-4 py-4">
                       <SealedValue
                         handle={p.totalHandle}
                         demoValue={p.totalAmount}
@@ -324,15 +325,15 @@ export default function AuditorPage() {
                         buttonLabel="Verify Period Total"
                       />
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-4 text-right">
                       <a
                         href={bscScanTxUrl(p.txHash)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-ink"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
                       >
                         <span>BscScan</span>
-                        <ExternalLink className="h-3 w-3" />
+                        <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </td>
                   </tr>
@@ -344,102 +345,106 @@ export default function AuditorPage() {
       </section>
 
       {/* Selective Disclosure Negative Probe */}
-      <section className="card-crisp flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
+      <section className="card-crisp flex flex-wrap items-center justify-between gap-4 rounded-xl p-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-danger-text" />
-            <h3 className="text-sm font-semibold text-ink">
+            <ShieldAlert className="h-5 w-5 text-danger-text" />
+            <h3 className="text-base font-bold text-ink">
               Verify Individual Salary Isolation (Negative ACL Check)
             </h3>
           </div>
-          <p className="text-xs text-ink-secondary">
+          <p className="text-sm text-ink-secondary">
             {aclProbe === "denied"
               ? "ACL_REJECTED: Active auditor lacks FHE.allow permission on employee salary & payslip handles."
               : "Attempt to unseal an individual employee handle as the Auditor role to verify FHEVM ACL rejection."}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {aclProbe === "denied" && (
-            <span className="danger-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium">
-              <Lock className="h-3 w-3" />
+            <span className="danger-badge inline-flex items-center gap-2 rounded-md px-3.5 py-2 font-mono text-[13px] font-semibold">
+              <Lock className="h-3.5 w-3.5" />
               <span>Access Denied · Ciphertext Sealed</span>
             </span>
           )}
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="default"
             onClick={runAclProbe}
             disabled={aclProbe === "checking"}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:bg-muted-surface disabled:opacity-60"
           >
-            {aclProbe === "checking" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {aclProbe === "checking" && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{aclProbe === "checking" ? "Probing ACL…" : "Test Employee Salary Read"}</span>
-          </button>
+          </Button>
         </div>
       </section>
 
       {/* Privacy & ACL Matrix */}
       <section className="card-crisp rounded-xl p-6">
-        <h3 className="text-base font-semibold text-ink">Privacy &amp; ACL Matrix</h3>
-        <p className="mt-1 text-xs text-ink-secondary">
+        <h3 className="text-lg font-bold text-ink">Privacy &amp; ACL Matrix</h3>
+        <p className="mt-1 text-sm text-ink-secondary">
           Transparent access-control boundaries enforced on BNB Smart Chain by Zama FHEVM ACL.
         </p>
 
-        <div className="mt-4 overflow-x-auto rounded-lg border border-line">
-          <table className="w-full text-left text-xs">
+        <div className="mt-5 overflow-x-auto rounded-lg border border-line-strong">
+          <table className="w-full text-left text-sm">
             <thead className="bg-muted-surface">
-              <tr className="border-b border-line uppercase tracking-wider text-ink-muted">
-                <th className="px-4 py-3 font-medium">Data Field</th>
-                <th className="px-4 py-3 font-medium">On-Chain State</th>
-                <th className="px-4 py-3 font-medium">Employer</th>
-                <th className="px-4 py-3 font-medium">Employee</th>
-                <th className="px-4 py-3 font-medium">Auditor</th>
-                <th className="px-4 py-3 font-medium">BscScan</th>
+              <tr className="border-b border-line-strong text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <th className="px-4 py-3.5">Data Field</th>
+                <th className="px-4 py-3.5">On-Chain State</th>
+                <th className="px-4 py-3.5">Employer</th>
+                <th className="px-4 py-3.5">Employee</th>
+                <th className="px-4 py-3.5">Auditor</th>
+                <th className="px-4 py-3.5">BscScan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {PRIVACY_MATRIX.map((row) => (
                 <tr key={row.data} className="hover:bg-elevated">
-                  <td className="px-4 py-3 font-medium text-ink">{row.data}</td>
-                  <td className="px-4 py-3 font-mono text-ink-secondary">{row.onChain}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-4 font-semibold text-ink">{row.data}</td>
+                  <td className="px-4 py-4 font-mono text-[13px] font-medium text-ink-secondary">
+                    {row.onChain}
+                  </td>
+                  <td className="px-4 py-4">
                     <span
                       className={
                         row.employer === "Decrypt"
-                          ? "unsealed-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
-                          : "sealed-badge rounded-full px-2 py-0.5 text-[11px]"
+                          ? "unsealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
+                          : "sealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
                       }
                     >
                       {row.employer}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-4">
                     <span
                       className={
                         row.employee === "Denied"
-                          ? "danger-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          ? "danger-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
                           : row.employee === "Own only"
-                            ? "unsealed-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
-                            : "sealed-badge rounded-full px-2 py-0.5 text-[11px]"
+                            ? "unsealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
+                            : "sealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
                       }
                     >
                       {row.employee}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-4">
                     <span
                       className={
                         row.auditor === "Denied"
-                          ? "danger-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          ? "danger-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
                           : row.auditor === "Active period"
-                            ? "pending-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
-                            : "sealed-badge rounded-full px-2 py-0.5 text-[11px]"
+                            ? "pending-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
+                            : "sealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
                       }
                     >
                       {row.auditor}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-ink-muted">{row.explorer}</td>
+                  <td className="px-4 py-4 font-mono text-[13px] font-medium text-ink-muted">
+                    {row.explorer}
+                  </td>
                 </tr>
               ))}
             </tbody>

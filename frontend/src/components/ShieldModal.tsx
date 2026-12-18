@@ -8,6 +8,7 @@ import { ADDRESSES } from "@/lib/contracts";
 import { formatUsdc, friendlyError, parseUsdc } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { useDemoStore } from "@/lib/demo-store";
+import { Button } from "@/components/ui/button";
 
 interface ShieldModalProps {
   open: boolean;
@@ -99,8 +100,8 @@ export function ShieldModal({
                   <Shield className="h-4 w-4" />
                 </span>
                 <div>
-                  <h2 className="text-base font-semibold text-ink">Shield USDCMock</h2>
-                  <p className="text-xs text-ink-secondary">
+                  <h2 className="text-lg font-bold text-ink">Shield USDCMock</h2>
+                  <p className="text-sm text-ink-secondary">
                     Wrap public ERC-20 into confidential cUSDCMock (1:1)
                   </p>
                 </div>
@@ -117,21 +118,21 @@ export function ShieldModal({
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div>
-                <div className="flex items-center justify-between text-xs">
-                  <label htmlFor="shield-amount" className="font-medium text-ink-secondary">
+                <div className="flex items-center justify-between text-sm">
+                  <label htmlFor="shield-amount" className="font-semibold text-ink-secondary">
                     Amount to shield
                   </label>
                   {effectivePublic !== undefined && (
                     <button
                       type="button"
                       onClick={() => setAmountInput((Number(effectivePublic) / 1e6).toString())}
-                      className="font-mono text-emerald-accent hover:underline"
+                      className="cursor-pointer font-mono text-xs font-semibold text-emerald-accent hover:underline"
                     >
                       Max: {formatUsdc(effectivePublic)}
                     </button>
                   )}
                 </div>
-                <div className="mt-1.5 flex h-11 items-center rounded-lg border border-line bg-elevated px-3 focus-within:border-emerald-accent">
+                <div className="mt-1.5 flex h-11 items-center rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 focus-within:border-emerald-accent">
                   <input
                     id="shield-amount"
                     type="text"
@@ -139,38 +140,30 @@ export function ShieldModal({
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
                     placeholder="2500"
-                    className="w-full bg-transparent font-mono text-sm tabular-nums text-ink outline-none placeholder:text-ink-muted"
+                    className="w-full bg-transparent font-mono text-base font-medium tabular-nums text-ink outline-none placeholder:text-ink-muted"
                   />
-                  <span className="font-mono text-xs text-ink-muted">USDCMock</span>
+                  <span className="font-mono text-xs font-semibold text-ink-muted">USDCMock</span>
                 </div>
               </div>
 
-              <p className="rounded-lg border border-line bg-elevated px-3 py-2.5 text-xs leading-relaxed text-ink-secondary">
+              <p className="rounded-lg border border-line-strong bg-elevated px-3.5 py-3 text-sm leading-relaxed text-ink-secondary">
                 {demoMode
                   ? "Interactive Preview: simulates a 1:1 ERC-7984 wrap into your treasury vault."
                   : "Wallet will prompt to approve USDCMock spending (if needed), then confirm the 1:1 wrap into confidential cUSDCMock."}
               </p>
 
               {error && (
-                <p className="danger-badge rounded-lg px-3 py-2 text-xs">{error}</p>
+                <p className="danger-badge rounded-lg px-3.5 py-2.5 text-sm font-medium">{error}</p>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="h-10 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink hover:bg-muted-surface"
-                >
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <Button variant="outline" onClick={onClose}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-4 text-xs font-semibold text-cta-text hover:bg-cta-hover disabled:opacity-60"
-                >
-                  {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                </Button>
+                <Button type="submit" disabled={busy}>
+                  {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{busy ? "Shielding…" : "Shield USDCMock"}</span>
-                </button>
+                </Button>
               </div>
             </form>
           </motion.div>
