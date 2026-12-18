@@ -20,28 +20,34 @@ Prepare **5 distinct test wallets** (e.g., MetaMask accounts) on **BSC Testnet (
 
 ## 1. Deploy & Post-Deploy Contract Check
 
+> **Verified On-Chain Status (BSC Testnet Chain ID `97`):**
+> - **Deployed `SlipSealPayroll`:** [`0xAb140533Ff53140be2427aB24FBA69BF55F01929`](https://testnet.bscscan.com/address/0xAb140533Ff53140be2427aB24FBA69BF55F01929)
+> - **Broadcast Tx:** [`0x574c8389d1e3e66b83e27450128789abd054eefbfa81c83d4eff16eea388b60f`](https://testnet.bscscan.com/tx/0x574c8389d1e3e66b83e27450128789abd054eefbfa81c83d4eff16eea388b60f) (Block `149105497`, Deployer `0x2d0bdee979f2b2ed620472e5bc6442dbf6931833`)
+> - **RPC State Check (`bsc-testnet-rpc.publicnode.com`):** `CONFIDENTIAL_TOKEN == 0xbD875FBC6048461f703691793049Da082CeF9e78`, `nextOrgId == 1` (`0` orgs registered yet)
+> - **Frontend Wiring:** `NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS` is configured in `frontend/.env.local` (set the same env var in production hosting).
+
 1. Copy `contracts/.env.example` → `contracts/.env` and set `PRIVATE_KEY` (funded `ADMIN` key) and optional `BSCSCAN_API_KEY`. **Never commit `.env`.**
 2. Run dry-run simulation:
    ```bash
    cd contracts
    forge script script/DeploySlipSeal.s.sol --rpc-url bsc_testnet
    ```
-3. Broadcast live deployment:
+3. Broadcast live deployment *(done at block `149105497`)*:
    ```bash
    forge script script/DeploySlipSeal.s.sol --rpc-url bsc_testnet --broadcast
    ```
 4. Verify contract metadata on-chain (read-only):
    ```bash
-   SLIPSEAL_PAYROLL_ADDRESS=0x<DEPLOYED> forge script script/VerifyDeployment.s.sol --rpc-url bsc_testnet
+   SLIPSEAL_PAYROLL_ADDRESS=0xAb140533Ff53140be2427aB24FBA69BF55F01929 forge script script/VerifyDeployment.s.sol --rpc-url bsc_testnet
    ```
    Confirm `CONFIDENTIAL_TOKEN == 0xbD875FBC6048461f703691793049Da082CeF9e78`, `confidentialProtocolId == 10001`, and `Status: VERIFIED`.
 5. Optional: verify source on BscScan:
    ```bash
-   forge verify-contract 0x<DEPLOYED> src/SlipSealPayroll.sol:SlipSealPayroll \
+   forge verify-contract 0xAb140533Ff53140be2427aB24FBA69BF55F01929 src/SlipSealPayroll.sol:SlipSealPayroll \
      --chain bsc-testnet \
      --constructor-args $(cast abi-encode "constructor(address)" 0xbD875FBC6048461f703691793049Da082CeF9e78)
    ```
-6. Set `NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS=0x<DEPLOYED>` in `frontend/.env.local` and restart `npm run dev` (or configure the env var in your Vercel deployment).
+6. Set `NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS=0xAb140533Ff53140be2427aB24FBA69BF55F01929` in `frontend/.env.local` *(done)* and configure the same env var in your Vercel deployment.
 
 ---
 
@@ -110,7 +116,7 @@ Prepare **5 distinct test wallets** (e.g., MetaMask accounts) on **BSC Testnet (
 
 | Step | Actor | Tx Hash / Address | BscScan Result |
 | :--- | :--- | :--- | :--- |
-| Deploy `SlipSealPayroll` | `ADMIN` | `0x...` | Verified contract bytecode & `protocolId: 10001` |
+| Deploy `SlipSealPayroll` | `ADMIN` (`0x2d0b…1833`) | [`0xAb140533Ff53140be2427aB24FBA69BF55F01929`](https://testnet.bscscan.com/address/0xAb140533Ff53140be2427aB24FBA69BF55F01929) ([tx `0x574c…8b60f`](https://testnet.bscscan.com/tx/0x574c8389d1e3e66b83e27450128789abd054eefbfa81c83d4eff16eea388b60f)) | Broadcasted at block `149105497`; RPC confirmed `CONFIDENTIAL_TOKEN == 0xbD875F…e78` & `nextOrgId == 1` |
 | `registerOrganization` | `ADMIN` | `0x...` | Org `#1` created |
 | `wrap` (`USDCMock → cUSDCMock`) | `ADMIN` | `0x...` | Ciphertext handle emitted |
 | `confidentialTransferAndCall` | `ADMIN` | `0x...` | Vault funded (no plaintext amount) |
