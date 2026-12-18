@@ -1,7 +1,12 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { Building2, Cpu, FileCheck2, Layers } from "lucide-react";
+import {
+  CipherSplitIcon,
+  DiamondKeyholeIcon,
+  PeriodSealIcon,
+  TeamLedgerIcon,
+} from "@/components/SlipSealIcons";
 
 const FLOW_NODES = [
   {
@@ -9,7 +14,8 @@ const FLOW_NODES = [
     title: "Employer Console",
     subtitle: "Encrypt inputs & sign batch",
     tag: "Browser Client",
-    icon: Building2,
+    icon: TeamLedgerIcon,
+    accent: "#10B981",
     tone: "bg-cta text-white border-cta",
   },
   {
@@ -17,7 +23,8 @@ const FLOW_NODES = [
     title: "Zama FHEVM",
     subtitle: "Client-side & On-chain FHE",
     tag: "euint64 + Input Proof",
-    icon: Cpu,
+    icon: CipherSplitIcon,
+    accent: "#A7F3D0",
     tone: "bg-emerald-accent text-white border-[#047857]",
   },
   {
@@ -25,7 +32,8 @@ const FLOW_NODES = [
     title: "BNB Smart Chain",
     subtitle: "Immutable sealed ledger",
     tag: "Chain ID 97 · ERC-7984",
-    icon: Layers,
+    icon: PeriodSealIcon,
+    accent: "#059669",
     tone: "bg-surface text-ink border-ink",
   },
   {
@@ -33,7 +41,8 @@ const FLOW_NODES = [
     title: "Authorized Payslip / Auditor Proof",
     subtitle: "Selective EIP-712 unseal",
     tag: "FHE.allow ACL",
-    icon: FileCheck2,
+    icon: DiamondKeyholeIcon,
+    accent: "#BAE6FD",
     tone: "bg-[#0284C7] text-white border-[#0369A1]",
   },
 ] as const;
@@ -112,7 +121,7 @@ export function AnimatedBeamFlow() {
           </svg>
         </div>
 
-        {FLOW_NODES.map(({ step, title, subtitle, tag, icon: Icon, tone }) => (
+        {FLOW_NODES.map(({ step, title, subtitle, tag, icon: Icon, accent, tone }) => (
           <div
             key={step}
             className="relative z-10 flex flex-col justify-between rounded-xl border border-line-strong bg-surface p-4 shadow-2xs transition-colors hover:border-ink"
@@ -122,7 +131,7 @@ export function AnimatedBeamFlow() {
                 <span
                   className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border shadow-2xs ${tone}`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5" accentColor={accent} />
                 </span>
                 <span className="rounded-md border border-line-strong bg-elevated px-2 py-0.5 font-mono text-xs font-bold text-ink-muted">
                   {step}

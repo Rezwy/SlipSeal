@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
 import { ExternalLink, Loader2, Lock, LockOpen, Wallet } from "lucide-react";
+import { SealedLedgerIcon } from "@/components/SlipSealIcons";
 import type { Address } from "viem";
 import {
   ADDRESSES,
@@ -151,8 +152,8 @@ export default function EmployeePage() {
         <div className="dot-matrix border-b border-line-strong px-6 py-4">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line-strong bg-surface/95 px-5 py-3.5 backdrop-blur-xs">
             <div className="flex items-center gap-3">
-              <span className="unsealed-badge flex h-9 w-9 items-center justify-center rounded-lg">
-                <Lock className="h-4 w-4" />
+              <span className="unsealed-badge flex h-10 w-10 items-center justify-center rounded-lg">
+                <SealedLedgerIcon className="h-5 w-5" accentColor="#A7F3D0" />
               </span>
               <div>
                 <p className="text-sm font-bold text-ink">Confidential Payroll Vault</p>

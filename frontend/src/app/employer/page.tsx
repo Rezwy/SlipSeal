@@ -13,8 +13,6 @@ import { useEncrypt } from "@zama-fhe/react-sdk";
 import { isAddress, zeroAddress, type Address } from "viem";
 import {
   ArrowLeftRight,
-  Building2,
-  Calendar,
   Check,
   Copy,
   Loader2,
@@ -22,11 +20,15 @@ import {
   LockOpen,
   Plus,
   Shield,
-  ShieldCheck,
-  Users,
   X,
   Zap,
 } from "lucide-react";
+import {
+  CipherSplitIcon,
+  DiamondKeyholeIcon,
+  PeriodSealIcon,
+  TeamLedgerIcon,
+} from "@/components/SlipSealIcons";
 import {
   ADDRESSES,
   BSC_TESTNET_CHAIN_ID,
@@ -588,7 +590,7 @@ export default function EmployerPage() {
         <section className="card-crisp rounded-xl p-6">
           <div className="flex items-start gap-3">
             <span className="unsealed-badge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
-              <Building2 className="h-5 w-5" />
+              <TeamLedgerIcon className="h-5 w-5" accentColor="#A7F3D0" />
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-bold text-ink">Register Your Organization</h2>
@@ -640,8 +642,8 @@ export default function EmployerPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-ink-secondary">Vault Balance</p>
-              <span className="unsealed-badge flex h-8 w-8 items-center justify-center rounded-lg">
-                <Shield className="h-4 w-4" />
+              <span className="unsealed-badge flex h-9 w-9 items-center justify-center rounded-lg">
+                <CipherSplitIcon className="h-5 w-5" accentColor="#A7F3D0" />
               </span>
             </div>
             <div className="mt-3">
@@ -684,8 +686,8 @@ export default function EmployerPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-ink-secondary">Active Team Members</p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
-                <Users className="h-4 w-4" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
+                <TeamLedgerIcon className="h-5 w-5" accentColor="#059669" />
               </span>
             </div>
             <div className="mt-3 flex items-baseline gap-2.5">
@@ -709,8 +711,8 @@ export default function EmployerPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-ink-secondary">Last Payroll Period</p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
-                <Calendar className="h-4 w-4" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
+                <PeriodSealIcon className="h-5 w-5" accentColor="#059669" />
               </span>
             </div>
             <div className="mt-3">
@@ -1073,7 +1075,7 @@ export default function EmployerPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="card-crisp rounded-xl p-6">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-5 w-5 text-emerald-accent" />
+              <DiamondKeyholeIcon className="h-5 w-5 text-ink" accentColor="#059669" />
               <h2 className="text-lg font-bold text-ink">Assigned Auditor</h2>
             </div>
             <p className="mt-1 text-sm text-ink-secondary">

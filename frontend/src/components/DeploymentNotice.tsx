@@ -1,11 +1,11 @@
-import { Terminal } from "lucide-react";
+import { CipherSplitIcon } from "@/components/SlipSealIcons";
 
 export function DeploymentNotice() {
   return (
     <div className="rounded-xl border-[1.5px] border-line-strong bg-elevated p-5">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink">
-          <Terminal className="h-5 w-5" />
+          <CipherSplitIcon className="h-5 w-5" accentColor="#059669" />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-semibold text-ink">

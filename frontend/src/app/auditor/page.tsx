@@ -2,15 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
+import { ExternalLink, Loader2, Lock, ShieldAlert } from "lucide-react";
 import {
-  Building2,
-  ExternalLink,
-  Layers,
-  Loader2,
-  Lock,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+  CipherSplitIcon,
+  DiamondKeyholeIcon,
+  PeriodSealIcon,
+  TeamLedgerIcon,
+} from "@/components/SlipSealIcons";
 import type { Address } from "viem";
 import {
   ADDRESSES,
@@ -174,8 +172,8 @@ export default function AuditorPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-ink-secondary">Assigned Organization</p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
-                <Building2 className="h-4 w-4" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink">
+                <TeamLedgerIcon className="h-5 w-5" accentColor="#059669" />
               </span>
             </div>
             <p className="mt-3 text-xl font-bold text-ink">
@@ -191,8 +189,8 @@ export default function AuditorPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-ink-secondary">Auditable Periods</p>
-              <span className="pending-badge flex h-8 w-8 items-center justify-center rounded-lg">
-                <Layers className="h-4 w-4" />
+              <span className="pending-badge flex h-9 w-9 items-center justify-center rounded-lg">
+                <PeriodSealIcon className="h-5 w-5" accentColor="#BAE6FD" />
               </span>
             </div>
             <p className="mt-3 font-mono text-3xl font-bold tabular-nums text-ink sm:text-4xl">
@@ -208,8 +206,8 @@ export default function AuditorPage() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-ink-secondary">Individual Salaries</p>
-              <span className="danger-badge flex h-8 w-8 items-center justify-center rounded-lg">
-                <ShieldAlert className="h-4 w-4" />
+              <span className="danger-badge flex h-9 w-9 items-center justify-center rounded-lg">
+                <DiamondKeyholeIcon className="h-5 w-5" accentColor="#FECDD3" />
               </span>
             </div>
             <p className="mt-3 inline-flex items-center gap-2 text-xl font-bold text-danger-text">
@@ -228,7 +226,7 @@ export default function AuditorPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-pending-text" />
+              <CipherSplitIcon className="h-5 w-5 text-ink" accentColor="#0284C7" />
               <h3 className="text-lg font-bold text-ink">Period Expenditure Verification</h3>
             </div>
             <p className="mt-1 text-sm text-ink-secondary">

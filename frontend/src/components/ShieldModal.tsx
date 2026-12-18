@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useShield } from "@zama-fhe/react-sdk";
-import { Loader2, Shield, X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
+import { CipherSplitIcon } from "@/components/SlipSealIcons";
 import { ADDRESSES } from "@/lib/contracts";
 import { formatUsdc, friendlyError, parseUsdc } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
@@ -97,7 +98,7 @@ export function ShieldModal({
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="unsealed-badge inline-flex h-10 w-10 items-center justify-center rounded-lg">
-                  <Shield className="h-4 w-4" />
+                  <CipherSplitIcon className="h-5 w-5" accentColor="#A7F3D0" />
                 </span>
                 <div>
                   <h2 className="text-lg font-bold text-ink">Shield USDCMock</h2>

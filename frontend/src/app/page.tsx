@@ -14,20 +14,22 @@ import {
 import {
   ArrowDownToLine,
   ArrowRight,
-  Building2,
   CheckCircle2,
   Droplets,
   ExternalLink,
-  FileCheck2,
-  KeyRound,
   Layers,
   Lock,
   LockOpen,
   Loader2,
   Shield,
-  ShieldCheck,
-  Zap,
 } from "lucide-react";
+import {
+  CipherSplitIcon,
+  DiamondKeyholeIcon,
+  PeriodSealIcon,
+  SealedLedgerIcon,
+  TeamLedgerIcon,
+} from "@/components/SlipSealIcons";
 import {
   ADDRESSES,
   BSC_TESTNET_CHAIN_ID,
@@ -144,7 +146,7 @@ export default function OverviewPage() {
               borderWidth={1.5}
             />
             <span className="relative z-10 flex h-5 w-5 items-center justify-center rounded-sm bg-emerald-accent text-white">
-              <Lock className="h-3 w-3" />
+              <DiamondKeyholeIcon className="h-3.5 w-3.5" accentColor="#A7F3D0" />
             </span>
             <span className="relative z-10">Powered by Zama FHEVM on BNB Smart Chain</span>
           </span>
@@ -260,7 +262,7 @@ export default function OverviewPage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="unsealed-badge inline-flex h-10 w-10 items-center justify-center rounded-lg">
-                    <Shield className="h-5 w-5" />
+                    <CipherSplitIcon className="h-5 w-5" accentColor="#A7F3D0" />
                   </span>
                   <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary">
                     Zero Amount Leakage
@@ -289,7 +291,7 @@ export default function OverviewPage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="pending-badge inline-flex h-10 w-10 items-center justify-center rounded-lg">
-                    <ShieldCheck className="h-5 w-5" />
+                    <DiamondKeyholeIcon className="h-5 w-5" accentColor="#BAE6FD" />
                   </span>
                   <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary">
                     Compliance ACL
@@ -317,7 +319,7 @@ export default function OverviewPage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-cta bg-cta text-white">
-                    <Zap className="h-5 w-5" />
+                    <PeriodSealIcon className="h-5 w-5" accentColor="#10B981" />
                   </span>
                   <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary">
                     Single Input Proof
@@ -343,7 +345,7 @@ export default function OverviewPage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="unsealed-badge inline-flex h-10 w-10 items-center justify-center rounded-lg">
-                    <KeyRound className="h-5 w-5" />
+                    <SealedLedgerIcon className="h-5 w-5" accentColor="#A7F3D0" />
                   </span>
                   <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary">
                     EIP-712 Signature
@@ -406,7 +408,7 @@ export default function OverviewPage() {
               <div className="relative z-10">
                 <div className="flex items-center justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-cta bg-cta text-white shadow-xs transition-transform duration-200 group-hover:scale-105">
-                    <Building2 className="h-5 w-5" />
+                    <TeamLedgerIcon className="h-5 w-5" accentColor="#10B981" />
                   </span>
                   <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary backdrop-blur-xs">
                     /employer
@@ -474,7 +476,7 @@ export default function OverviewPage() {
               <div className="relative z-10">
                 <div className="flex items-center justify-between">
                   <span className="unsealed-badge flex h-10 w-10 items-center justify-center rounded-lg shadow-xs transition-transform duration-200 group-hover:scale-105">
-                    <FileCheck2 className="h-5 w-5" />
+                    <SealedLedgerIcon className="h-5 w-5" accentColor="#A7F3D0" />
                   </span>
                   <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary backdrop-blur-xs">
                     /employee
@@ -552,7 +554,7 @@ export default function OverviewPage() {
               <div className="relative z-10">
                 <div className="flex items-center justify-between">
                   <span className="pending-badge flex h-10 w-10 items-center justify-center rounded-lg shadow-xs transition-transform duration-200 group-hover:scale-105">
-                    <ShieldCheck className="h-5 w-5" />
+                    <DiamondKeyholeIcon className="h-5 w-5" accentColor="#BAE6FD" />
                   </span>
                   <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary backdrop-blur-xs">
                     /auditor

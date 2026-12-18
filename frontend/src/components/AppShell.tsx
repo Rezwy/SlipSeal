@@ -12,18 +12,14 @@ import {
 } from "wagmi";
 import {
   AlertTriangle,
-  Building2,
   Check,
   ChevronRight,
   Copy,
   ExternalLink,
-  FileCheck2,
   Fuel,
-  LayoutDashboard,
   Lock,
   LogOut,
   Menu,
-  ShieldCheck,
   Wallet,
   X,
 } from "lucide-react";
@@ -36,15 +32,21 @@ import {
 import { shortHex } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { ExplorerComparisonBanner } from "./ExplorerComparisonBanner";
+import {
+  CipherSplitIcon,
+  DiamondKeyholeIcon,
+  SealedLedgerIcon,
+  TeamLedgerIcon,
+} from "./SlipSealIcons";
 import { SlipSealLogo } from "./SlipSealLogo";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview", roleLabel: "Privacy Demo", icon: LayoutDashboard },
-  { href: "/employer", label: "Employer Console", roleLabel: "Admin Panel", icon: Building2 },
-  { href: "/employee", label: "Employee Vault", roleLabel: "Employee Portal", icon: FileCheck2 },
-  { href: "/auditor", label: "Auditor View", roleLabel: "Selective Auditor", icon: ShieldCheck },
+  { href: "/", label: "Overview", roleLabel: "Privacy Demo", icon: CipherSplitIcon },
+  { href: "/employer", label: "Employer Console", roleLabel: "Admin Panel", icon: TeamLedgerIcon },
+  { href: "/employee", label: "Employee Vault", roleLabel: "Employee Portal", icon: SealedLedgerIcon },
+  { href: "/auditor", label: "Auditor View", roleLabel: "Selective Auditor", icon: DiamondKeyholeIcon },
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -343,7 +345,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         : "border-line-strong bg-elevated text-ink-secondary",
                     )}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon
+                      className="h-4 w-4"
+                      accentColor={active ? "#A7F3D0" : "#059669"}
+                    />
                   </span>
                   <span className="leading-snug">
                     <span
