@@ -51,7 +51,7 @@ Verified live via `contracts/script/CheckBscTestnet.s.sol` at block **`149037880
 | **`USDCMock`** | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | `USD Coin (Mock)`, 6 decimals, mintable testnet ERC-20 |
 | **`cUSDCMock`** | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | `Confidential USDC (Mock)`, ERC-7984 wrapper, `rate: 1`, `protocolId: 10001` |
 | **`ConfidentialTokenRegistry`** | [`0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43`](https://testnet.bscscan.com/address/0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43) | Maps `USDCMock` ↔ `cUSDCMock` (`1` registered pair) |
-| **`SlipSealPayroll`** | *Pending live broadcast (`NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS`)* | Set after running `DeploySlipSeal.s.sol --broadcast` (see below) |
+| **`SlipSealPayroll`** | [`0xAb140533Ff53140be2427aB24FBA69BF55F01929`](https://testnet.bscscan.com/address/0xAb140533Ff53140be2427aB24FBA69BF55F01929) | Deployed on BSC Testnet ([tx `0x574c…8b60f`](https://testnet.bscscan.com/tx/0x574c8389d1e3e66b83e27450128789abd054eefbfa81c83d4eff16eea388b60f)) |
 
 Zama FHEVM host contracts on BSC Testnet (all verified deployed):
 - `ZAMA_ACL`: `0x9Adac873Ae2f737AF011f0778305Cff0B220ac36`
@@ -141,7 +141,7 @@ SLIPSEAL_PAYROLL_ADDRESS=<DEPLOYED_ADDRESS> forge script script/VerifyDeployment
 ```bash
 cd frontend
 cp .env.example .env.local
-# Set NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS=<DEPLOYED_ADDRESS> in .env.local for live mode
+# Set NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS=0xAb140533Ff53140be2427aB24FBA69BF55F01929 in .env.local for live mode
 # (Leave empty to explore Interactive Preview mode with seeded local data)
 npm install
 npm run dev
