@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useAccount,
   useBalance,
@@ -37,6 +37,7 @@ import { shortHex } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { ExplorerComparisonBanner } from "./ExplorerComparisonBanner";
 import { SlipSealLogo } from "./SlipSealLogo";
+import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -65,6 +66,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [walletMenuOpen, setWalletMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const walletMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!walletMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (walletMenuRef.current && !walletMenuRef.current.contains(event.target as Node)) {
+        setWalletMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setWalletMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [walletMenuOpen]);
 
   const wrongNetwork = isConnected && chainId !== BSC_TESTNET_CHAIN_ID;
   const activeItem =
@@ -88,39 +113,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const walletControl =
     isConnected && address ? (
-      <div className="relative">
-        <button
-          type="button"
+      <div ref={walletMenuRef} className="relative">
+        <Button
+          variant="outline"
+          size="default"
           onClick={() => setWalletMenuOpen((o) => !o)}
-          className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-muted-surface"
+          aria-expanded={walletMenuOpen}
+          aria-haspopup="menu"
+          className="gap-2 font-mono text-[13px]"
         >
-          <Wallet className="h-3.5 w-3.5 text-ink-secondary" />
-          <span className="font-mono">{shortHex(address, 6, 4)}</span>
-        </button>
+          <Wallet className="h-4 w-4 text-ink-secondary" />
+          <span>{shortHex(address, 6, 4)}</span>
+        </Button>
 
         {walletMenuOpen && (
-          <>
-            <div
-              className="fixed inset-0 z-10"
-              onClick={() => setWalletMenuOpen(false)}
-              aria-hidden="true"
-            />
-            <div className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-line bg-surface p-2 shadow-sm">
-              <div className="border-b border-line px-2.5 pb-2.5 pt-1.5">
-                <p className="text-[11px] uppercase tracking-wider text-ink-muted">Connected</p>
-                <p className="mt-1 font-mono text-xs font-medium text-ink">
+          <div
+            role="menu"
+            className="absolute right-0 z-40 mt-2 w-64 rounded-xl border-[1.5px] border-line-strong bg-surface p-2 shadow-md"
+          >
+              <div className="border-b border-line px-3 pb-2.5 pt-1.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  Connected Wallet
+                </p>
+                <p className="mt-1 font-mono text-sm font-semibold text-ink">
                   {shortHex(address, 8, 6)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="mt-1 flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-muted-surface hover:text-ink"
+                className="mt-1 flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-ink-secondary hover:bg-muted-surface hover:text-ink"
               >
                 {copied ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-accent" />
+                  <Check className="h-4 w-4 text-emerald-accent" />
                 ) : (
-                  <Copy className="h-3.5 w-3.5" />
+                  <Copy className="h-4 w-4" />
                 )}
                 <span>{copied ? "Copied address" : "Copy address"}</span>
               </button>
@@ -128,9 +155,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={bscScanAddressUrl(address)}
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-muted-surface hover:text-ink"
+                className="flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-ink-secondary hover:bg-muted-surface hover:text-ink"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-4 w-4" />
                 <span>View on BscScan</span>
               </a>
               <button
@@ -139,9 +166,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   clearAll();
                   setWalletMenuOpen(false);
                 }}
-                className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-ink-secondary hover:bg-muted-surface hover:text-ink"
+                className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-ink-secondary hover:bg-muted-surface hover:text-ink"
               >
-                <Lock className="h-3.5 w-3.5" />
+                <Lock className="h-4 w-4" />
                 <span>Clear local decrypts</span>
               </button>
               <button
@@ -151,79 +178,122 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   disconnect();
                   setWalletMenuOpen(false);
                 }}
-                className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-danger-text hover:bg-danger-bg"
+                className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-sm font-semibold text-danger-text hover:bg-danger-bg"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-4 w-4" />
                 <span>Disconnect</span>
               </button>
-            </div>
-          </>
+          </div>
         )}
       </div>
     ) : (
-      <button
-        type="button"
+      <Button
+        variant={isLanding ? "outline" : "default"}
+        size="default"
         onClick={handleConnect}
         disabled={isConnecting}
-        className={cn(
-          "inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-colors disabled:opacity-60",
-          isLanding
-            ? "border border-line bg-surface text-ink hover:bg-muted-surface"
-            : "bg-cta text-cta-text hover:bg-cta-hover",
-        )}
       >
-        <Wallet className="h-3.5 w-3.5" />
+        <Wallet className="h-4 w-4" />
         <span>{isConnecting ? "Connecting…" : "Connect Wallet"}</span>
-      </button>
+      </Button>
     );
 
-  // Full-bleed Landing Layout (Solid Pure White + subtle hairline grid)
+  const networkIndicator = wrongNetwork ? (
+    <Button
+      variant="destructive"
+      size="default"
+      onClick={() => switchChain({ chainId: BSC_TESTNET_CHAIN_ID })}
+      disabled={isSwitching}
+    >
+      <AlertTriangle className="h-4 w-4" />
+      <span>{isSwitching ? "Switching…" : "Switch Network"}</span>
+    </Button>
+  ) : (
+    <span className="hidden h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg border-[1.5px] border-line-strong bg-surface px-3.5 text-[13px] font-semibold text-ink shadow-2xs md:inline-flex">
+      <span className="h-2.5 w-2.5 rounded-xs bg-emerald-accent" />
+      <span>BSC Testnet · 97</span>
+    </span>
+  );
+
+  // Full-bleed Landing Layout (Solid Pure White + radial-masked hairline grid)
   if (isLanding) {
     return (
-      <div className="light-grid min-h-screen text-ink">
-        <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
+      <div className="relative min-h-screen bg-canvas text-ink">
+        <div
+          aria-hidden="true"
+          className="light-grid-pattern pointer-events-none absolute inset-x-0 top-0 h-[760px] [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_85%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-[radial-gradient(ellipse_55%_45%_at_50%_0%,rgba(16,185,129,0.08),transparent_72%)]"
+        />
+
+        <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/80 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-8">
-              <Link href="/" className="flex items-center">
-                <SlipSealLogo markSize={28} />
-              </Link>
+            <Link href="/" className="flex shrink-0 items-center">
+              <SlipSealLogo markSize={30} />
+            </Link>
 
-              <nav className="hidden items-center gap-6 text-sm text-ink-secondary sm:flex">
-                <Link href="/employer" className="transition-colors hover:text-ink">
-                  Employer
-                </Link>
-                <Link href="/employee" className="transition-colors hover:text-ink">
-                  Employee
-                </Link>
-                <Link href="/auditor" className="transition-colors hover:text-ink">
-                  Auditor
-                </Link>
-              </nav>
-            </div>
+            <nav
+              aria-label="Landing navigation"
+              className="hidden items-center gap-6 text-sm font-semibold text-ink-secondary lg:flex"
+            >
+              <a href="#how-it-works" className="transition-colors hover:text-ink">
+                How It Works
+              </a>
+              <a href="#architecture" className="transition-colors hover:text-ink">
+                Architecture
+              </a>
+              <a href="#security" className="transition-colors hover:text-ink">
+                Security
+              </a>
+              <a
+                href="https://docs.zama.org/protocol"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 transition-colors hover:text-ink"
+              >
+                <span>Docs</span>
+                <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
+              </a>
+            </nav>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-2">
               {wrongNetwork ? (
-                <button
-                  type="button"
+                <Button
+                  variant="destructive"
+                  size="sm"
                   onClick={() => switchChain({ chainId: BSC_TESTNET_CHAIN_ID })}
                   disabled={isSwitching}
-                  className="danger-badge inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium"
                 >
-                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <AlertTriangle className="h-4 w-4" />
                   <span>{isSwitching ? "Switching…" : "Switch Network"}</span>
-                </button>
+                </Button>
               ) : (
-                <span className="unsealed-badge hidden h-9 items-center gap-2 rounded-full px-3.5 text-xs font-medium sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-beam" />
-                  <span>BSC Testnet · 97</span>
+                <span className="hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border-[1.5px] border-line-strong bg-surface px-3 text-[13px] font-semibold text-ink shadow-2xs xl:inline-flex">
+                  <span className="h-2 w-2 rounded-xs bg-emerald-accent" />
+                  <span>BNB Smart Chain</span>
                 </span>
               )}
-              {walletControl}
+
+              <Link href="/employee" className="hidden sm:inline-flex">
+                <Button variant="outline" size="sm">
+                  View Payslip
+                </Button>
+              </Link>
+
+              <Link href="/employer">
+                <Button variant="default" size="sm">
+                  Launch Console
+                </Button>
+              </Link>
+
+              {isConnected && walletControl}
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <main className="relative z-10 mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <ExplorerComparisonBanner />
           {children}
         </main>
@@ -240,16 +310,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setMobileOpen(false)}
           className="flex items-center px-5 py-5"
         >
-          <SlipSealLogo markSize={28} subtitle="Confidential Treasury" />
+          <SlipSealLogo markSize={30} subtitle="Confidential Treasury" />
         </Link>
 
         <div className="px-4 pb-2">
-          <p className="px-2 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
+          <p className="px-2 text-xs font-bold uppercase tracking-wider text-ink-muted">
             Workspaces
           </p>
         </div>
 
-        <nav className="space-y-1 px-3" aria-label="Main navigation">
+        <nav className="space-y-1.5 px-3" aria-label="Main navigation">
           {NAV_ITEMS.map(({ href, label, roleLabel, icon: Icon }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
@@ -258,51 +328,63 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
+                  "flex items-center justify-between rounded-lg px-3 py-3 transition-all",
                   active
-                    ? "border border-line bg-elevated text-ink shadow-[inset_2.5px_0_0_#059669]"
-                    : "border border-transparent text-ink-secondary hover:bg-elevated hover:text-ink",
+                    ? "border border-cta bg-cta text-white shadow-xs"
+                    : "border border-transparent text-ink-secondary hover:border-line-strong hover:bg-elevated hover:text-ink",
                 )}
               >
                 <span className="flex items-center gap-3">
                   <span
                     className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors",
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors",
                       active
-                        ? "border-unsealed-border bg-unsealed-bg text-emerald-accent"
-                        : "border-line bg-surface text-ink-muted",
+                        ? "border-emerald-accent bg-emerald-accent text-white"
+                        : "border-line-strong bg-elevated text-ink-secondary",
                     )}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-4 w-4" />
                   </span>
-                  <span className="leading-tight">
-                    <span className="block text-[13px] font-medium">{label}</span>
-                    <span className="block text-[10px] font-normal text-ink-muted">
+                  <span className="leading-snug">
+                    <span
+                      className={cn(
+                        "block text-sm font-semibold",
+                        active ? "text-white" : "text-ink",
+                      )}
+                    >
+                      {label}
+                    </span>
+                    <span
+                      className={cn(
+                        "block text-xs font-medium",
+                        active ? "text-zinc-300" : "text-ink-muted",
+                      )}
+                    >
                       {roleLabel}
                     </span>
                   </span>
                 </span>
-                {active && <span className="h-1.5 w-1.5 rounded-full bg-emerald-beam" />}
+                {active && <span className="h-2 w-2 rounded-xs bg-emerald-beam" />}
               </Link>
             );
           })}
         </nav>
       </div>
 
-      <div className="space-y-3 border-t border-line p-4">
-        <div className="rounded-lg border border-line bg-elevated p-2.5">
-          <p className="px-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+      <div className="space-y-3 border-t border-line-strong p-4">
+        <div className="rounded-lg border border-line-strong bg-elevated p-3">
+          <p className="px-1.5 pb-1.5 text-xs font-bold uppercase tracking-wider text-ink-muted">
             BSC Testnet Contracts
           </p>
-          <div className="space-y-0.5 text-xs text-ink-secondary">
+          <div className="space-y-1 text-xs font-medium text-ink-secondary">
             <a
               href={bscScanAddressUrl(ADDRESSES.usdcMock)}
               target="_blank"
               rel="noreferrer"
               className="flex items-center justify-between rounded-md px-1.5 py-1 hover:bg-surface hover:text-ink"
             >
-              <span className="font-mono text-[11px]">USDCMock</span>
-              <ExternalLink className="h-3 w-3 text-ink-muted" />
+              <span className="font-mono">USDCMock</span>
+              <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
             </a>
             <a
               href={bscScanAddressUrl(ADDRESSES.cusdcMock)}
@@ -310,8 +392,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               rel="noreferrer"
               className="flex items-center justify-between rounded-md px-1.5 py-1 hover:bg-surface hover:text-ink"
             >
-              <span className="font-mono text-[11px]">cUSDCMock (7984)</span>
-              <ExternalLink className="h-3 w-3 text-ink-muted" />
+              <span className="font-mono">cUSDCMock (7984)</span>
+              <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
             </a>
             {IS_PAYROLL_DEPLOYED && (
               <a
@@ -320,20 +402,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 rel="noreferrer"
                 className="flex items-center justify-between rounded-md px-1.5 py-1 hover:bg-surface hover:text-ink"
               >
-                <span className="font-mono text-[11px]">SlipSealPayroll</span>
-                <ExternalLink className="h-3 w-3 text-ink-muted" />
+                <span className="font-mono">SlipSealPayroll</span>
+                <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
               </a>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-lg border border-line bg-elevated px-3 py-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cta font-mono text-[11px] font-semibold text-cta-text">
+        <div className="flex items-center gap-3 rounded-lg border border-line-strong bg-elevated px-3 py-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-cta font-mono text-xs font-bold text-cta-text">
             {activeItem.label.slice(0, 1)}
           </span>
-          <div className="min-w-0 leading-tight">
-            <p className="truncate text-xs font-medium text-ink">{activeItem.roleLabel}</p>
-            <p className="text-[11px] text-emerald-accent">In-memory decrypt only</p>
+          <div className="min-w-0 leading-snug">
+            <p className="truncate text-sm font-semibold text-ink">{activeItem.roleLabel}</p>
+            <p className="text-xs font-medium text-emerald-accent">In-memory decrypt only</p>
           </div>
         </div>
       </div>
@@ -342,7 +424,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-elevated text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-surface lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line-strong bg-surface lg:block">
         {sidebarContent}
       </aside>
 
@@ -353,7 +435,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 border-r border-line bg-surface">
+          <aside className="relative z-10 w-64 border-r border-line-strong bg-surface">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
@@ -368,46 +450,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex min-h-screen flex-col lg:pl-60">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line-strong bg-canvas/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-lg border border-line bg-surface p-2 text-ink-secondary hover:bg-muted-surface hover:text-ink lg:hidden"
+              className="rounded-lg border border-line-strong bg-surface p-2 text-ink-secondary hover:bg-muted-surface hover:text-ink lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="flex items-center gap-2 text-sm">
-              <span className="font-semibold text-ink">{activeItem.label}</span>
-              <ChevronRight className="h-3.5 w-3.5 text-ink-muted" />
-              <span className="hidden text-xs text-ink-muted sm:inline">
+              <span className="text-base font-bold text-ink">{activeItem.label}</span>
+              <ChevronRight className="h-4 w-4 text-ink-muted" />
+              <span className="hidden text-sm font-medium text-ink-muted sm:inline">
                 {IS_PAYROLL_DEPLOYED ? "Live BSC Testnet" : "Interactive Preview"}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            {wrongNetwork ? (
-              <button
-                type="button"
-                onClick={() => switchChain({ chainId: BSC_TESTNET_CHAIN_ID })}
-                disabled={isSwitching}
-                className="danger-badge inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium"
-              >
-                <AlertTriangle className="h-3.5 w-3.5" />
-                <span>{isSwitching ? "Switching…" : "Switch Network"}</span>
-              </button>
-            ) : (
-              <span className="unsealed-badge hidden h-9 items-center gap-2 rounded-full px-3 text-xs font-medium sm:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-beam" />
-                <span>BSC Testnet · 97</span>
-              </span>
-            )}
+            {networkIndicator}
 
             {isConnected && (
-              <span className="hidden h-9 items-center gap-1.5 rounded-full border border-line bg-elevated px-3 font-mono text-xs tabular-nums text-ink-secondary md:inline-flex">
-                <Fuel className="h-3.5 w-3.5 text-emerald-accent" />
+              <span className="hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-[13px] font-semibold tabular-nums text-ink md:inline-flex">
+                <Fuel className="h-4 w-4 text-emerald-accent" />
                 <span>
                   {bnbBalance ? (Number(bnbBalance.value) / 1e18).toFixed(4) : "0.0000"} tBNB
                 </span>
