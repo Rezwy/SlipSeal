@@ -1,0 +1,18 @@
+---
+description: Always commit and push verified changes to origin after completing any task
+alwaysApply: true
+---
+
+# Always Commit and Push Completed Work
+
+- After finishing any implementation, fix, UI update, or documentation task, **always stage, commit, and push** to `origin/main` before concluding the response (unless the user explicitly opts out).
+- Run relevant verification (`npm run typecheck` & `npm run lint` in `frontend/`, or `forge test` in `contracts/`) and inspect `git status` first so `.env*` or secrets are never committed.
+
+```powershell
+# Example end-of-task workflow
+cd frontend; npm run typecheck; npm run lint
+cd ..; git status -s
+git add <changed-files>
+git commit -m "feat(ui): describe completed change"
+git push origin main
+```
