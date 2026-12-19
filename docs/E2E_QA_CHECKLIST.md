@@ -100,11 +100,11 @@ Prepare **5 distinct test wallets** (e.g., MetaMask accounts) on **BSC Testnet (
 
 - [ ] **Cross-Employee Denial**: While connected as `EMP_B`, confirm `/employee` shows only `EMP_B`'s payslip (`$1,250.00 cUSDC`). Attempting to decrypt `EMP_A`'s payslip handle via SDK/relayer fails ACL authorization.
 - [ ] **Auditor Cannot Read Individual Salaries**: While connected as `AUDITOR_1`, attempting to decrypt `EMP_A`'s `salaryHandle` or `payslip.encryptedNetAmount` fails ACL authorization.
-- [ ] **Auditor Rotation (`ADMIN` → `AUDITOR_2`)**:
-  1. Switch to `ADMIN` on `/employer` → tab **Auditor & ACL** → update auditor to `AUDITOR_2`.
-  2. Switch to `AUDITOR_2` on `/auditor`: verify `#1 Period 1 — QA` **cannot** be decrypted yet (`ACL denied or signature rejected`).
-  3. Switch to `ADMIN` → **Explicit Historical Grant** → period `1` → click **Grant Period Total**.
-  4. Switch back to `AUDITOR_2` → click **Verify Period Total** on `#1` → confirm **`$3,750.00 cUSDC`** now decrypts!
+- [x] **Auditor Rotation (`ADMIN` → `AUDITOR_2` `0x675c…199e` on `Org #2`)**:
+  1. Switched to `ADMIN` on `/employer` → tab **Auditor & ACL** → updated auditor from `0x7415…6827` to `0x675c…199e` ([tx `0x8ebd…edb0`](https://testnet.bscscan.com/tx/0x8ebd5cecfb2a148beb333b5460dd3e9071f72578656b69ba8b0d7e95de0bedb0)).
+  2. Verified ungranted historical periods return `ACL denied or signature rejected` (also confirmed on `Org #1` Period `#2` prior to grant).
+  3. Switched to `ADMIN` → **Explicit Historical Grant** → period `1` → clicked **Grant Period Total** ([tx `0x3776…652b`](https://testnet.bscscan.com/tx/0x377648de3a8ad7a963e1d40d59afcafd5bfd9a900e4e6d7cae949cefea8e652b)).
+  4. Switched back to `AUDITOR_2` (`0x675c…199e`) → selected `Org #2` → clicked **Verify Period Total** on `#1 Period 1 — QA` → confirmed **`$3,550.00 cUSDC`** (`Decrypted Locally`, Handle `0x5c4c…0500`).
 - [ ] **Unauthorized Admin Rejection**: From `EMP_A`, confirm calls to `setAuditor`, `upsertEmployee`, or `runPayroll` revert with `UnauthorizedAdmin`.
 - [ ] **Overdraft Non-Revert**: From `ADMIN`, request `withdrawConfidential` for `99999` (above remaining vault balance `$2,250.00`); verify tx **succeeds** (no revert) and transfers encrypted `0`, leaving vault balance unchanged at `$2,250.00`.
 
@@ -121,5 +121,5 @@ Prepare **5 distinct test wallets** (e.g., MetaMask accounts) on **BSC Testnet (
 | `upsertEmployee` (`EMP_A`, `EMP_B`) | `ADMIN` (`0x2d0b…1833`) | [`0x55c6…b6db`](https://testnet.bscscan.com/tx/0x55c646962b6f2bee319af80cc5bfc632f460c02cdc2e61987bae889e397bb6db), [`0x9f9c…7387`](https://testnet.bscscan.com/tx/0x9f9c92af9333669c9a311b295365b42c939ebe43a2c91a2f04de64ab902c7387) | `0x0cF9…8586` (`$2,000`) & `0xf285…a18D` (`$1,500`) salary handles emitted |
 | `runPayroll` (Org `#2`, Period `#1`) | `ADMIN` (`0x2d0b…1833`) | [`0x4c11…f02e`](https://testnet.bscscan.com/tx/0x4c1196c2aafd8e9c072ab8ccafa7f28cd9c57f4b6acee1fa3631b26f813af02e) | 2 `PayslipRecorded` + `PayrollExecuted` (`$3,550.00` aggregate; `$2,450.00` vault remaining) |
 | `unwrap` + `finalizeUnwrap` | `EMP_A` (`0x0cF9…8586`) | [`0x90e9…57f8`](https://testnet.bscscan.com/tx/0x90e9abe7165447d09b871b37c9c2e0bf0ec6c81149dc441e929fa87f535c57f8), [`0x24b0…2009`](https://testnet.bscscan.com/tx/0x24b03448da3115ad683064537b4c8941ae61a502db4a7bd3874e145e63c52009) | `1,000.00 USDCMock` settled 1:1 (`$500` → `$1,500` public; `$2,700` → `$1,700` cUSDC) |
-| `setAuditor` (`AUDITOR_2`) | `ADMIN` | *Pending (optional)* | Auditor rotation ACL isolation test |
-| `grantAuditorPeriodAccess` (`#1`) | `ADMIN` | *Pending (optional)* | Explicit historical ACL grant test |
+| `setAuditor` (`AUDITOR_2`) | `ADMIN` (`0x2d0b…1833`) | [`0x8ebd…edb0`](https://testnet.bscscan.com/tx/0x8ebd5cecfb2a148beb333b5460dd3e9071f72578656b69ba8b0d7e95de0bedb0) | Org `#2` auditor rotated `0x7415…6827` → `0x675c…199e` |
+| `grantAuditorPeriodAccess` (`#1`) | `ADMIN` (`0x2d0b…1833`) | [`0x3776…652b`](https://testnet.bscscan.com/tx/0x377648de3a8ad7a963e1d40d59afcafd5bfd9a900e4e6d7cae949cefea8e652b) | Historical ACL granted for Org `#2` Period `#1`; `AUDITOR_2` decrypted `$3,550.00 cUSDC` |
