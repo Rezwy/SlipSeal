@@ -60,6 +60,21 @@ Zama FHEVM host contracts on BSC Testnet (all verified deployed):
 - `ZAMA_KMS_VERIFIER`: `0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB`
 - `ZAMA_PROTOCOL_CONFIG`: `0xC320dd3d4e15D8E4c20dff42fE09Aa936A88b3ED`
 
+### Verified Live E2E Proof (`Org #2` — `SlipSeal QA Org`)
+
+Every core workflow was executed and verified end-to-end on **BSC Testnet (Chain ID `97`)** with real wallets (full checklist in [`docs/E2E_QA_CHECKLIST.md`](./docs/E2E_QA_CHECKLIST.md)):
+
+| Step | Actor | Tx Hash | Verified Result |
+| :--- | :--- | :--- | :--- |
+| **`wrap`** (`USDCMock → cUSDCMock`) | `ADMIN` | [`0xaee9…c47c`](https://testnet.bscscan.com/tx/0xaee9bbcf3342d4e2a4aef906fbedd770dc08afa9aa8eb4a62155afbefa0bc47c) | Unsealed `$10,000.00 cUSDC` locally |
+| **`registerOrganization`** (`Org #2`) | `ADMIN` | [`0xffa9…af21`](https://testnet.bscscan.com/tx/0xffa9b25094eb2f2de2b1e55fe8d0ea364c72cd0e518be4f1ff087fd54c0faf21) | `SlipSeal QA Org` with `AUDITOR_1` |
+| **`confidentialTransferAndCall`** | `ADMIN` | [`0xcb65…c4ea`](https://testnet.bscscan.com/tx/0xcb653decc81736a45c10bd2185ef203f83595a8dc6de16df6bc32279471ac4ea) | Org `#2` vault funded (`$6,000.00 cUSDC`) |
+| **`upsertEmployee`** (`EMP_A`, `EMP_B`) | `ADMIN` | [`0x55c6…b6db`](https://testnet.bscscan.com/tx/0x55c646962b6f2bee319af80cc5bfc632f460c02cdc2e61987bae889e397bb6db), [`0x9f9c…7387`](https://testnet.bscscan.com/tx/0x9f9c92af9333669c9a311b295365b42c939ebe43a2c91a2f04de64ab902c7387) | Encrypted salary handles (`$2,000`, `$1,500`) |
+| **`runPayroll`** (Period `#1`) | `ADMIN` | [`0x4c11…f02e`](https://testnet.bscscan.com/tx/0x4c1196c2aafd8e9c072ab8ccafa7f28cd9c57f4b6acee1fa3631b26f813af02e) | Paid `$3,550.00` aggregate; vault `$2,450.00` left |
+| **`unwrap` + `finalizeUnwrap`** | `EMP_A` | [`0x90e9…57f8`](https://testnet.bscscan.com/tx/0x90e9abe7165447d09b871b37c9c2e0bf0ec6c81149dc441e929fa87f535c57f8), [`0x24b0…2009`](https://testnet.bscscan.com/tx/0x24b03448da3115ad683064537b4c8941ae61a502db4a7bd3874e145e63c52009) | `1,000.00 USDCMock` settled 1:1 (`$500` → `$1,500`) |
+| **`setAuditor`** (`AUDITOR_2`) | `ADMIN` | [`0x8ebd…edb0`](https://testnet.bscscan.com/tx/0x8ebd5cecfb2a148beb333b5460dd3e9071f72578656b69ba8b0d7e95de0bedb0) | Rotated Org `#2` auditor to `0x675c…199e` |
+| **`grantAuditorPeriodAccess`** (`#1`) | `ADMIN` | [`0x3776…652b`](https://testnet.bscscan.com/tx/0x377648de3a8ad7a963e1d40d59afcafd5bfd9a900e4e6d7cae949cefea8e652b) | Historical ACL grant; `AUDITOR_2` decrypted `$3,550.00` |
+
 ---
 
 ## Repository Layout
