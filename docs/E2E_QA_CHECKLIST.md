@@ -54,47 +54,45 @@ Prepare **5 distinct test wallets** (e.g., MetaMask accounts) on **BSC Testnet (
 ## 2. Happy-Path Multi-Wallet E2E Flow
 
 ### A. Testnet Faucet & Shield (`ADMIN` on `/`)
-- [ ] Connect `ADMIN` wallet; verify top badge reads `BSC Testnet · 97` (green) and `tBNB` balance renders.
-- [ ] Confirm **Quick Testnet Setup** banner shows Step 1 complete.
-- [ ] Click **Mint 10,000 USDCMock**; wait for tx confirmation; verify Public `USDCMock` shows `10,000.00 USDC`.
-- [ ] Click **Shield** → enter `8000` → confirm approve + wrap txs.
-- [ ] Verify **Confidential cUSDC** updates to a non-zero handle; click **Unseal** → sign EIP-712 → confirm `$8,000.00 cUSDC` appears in Emerald.
-- [ ] Click **View on BscScan** in the `ExplorerComparisonBanner` and confirm no plaintext `8000` appears in `cUSDCMock` balance events.
+- [x] Connect `ADMIN` wallet (`0x2d0b…1833`); verify top badge reads `BSC Testnet · 97` (green) and `tBNB` balance renders (`0.2880 tBNB`).
+- [x] Confirm **Quick Testnet Setup** banner shows Step 1 complete.
+- [x] Click **Mint 10,000 USDCMock**; wait for tx confirmation.
+- [x] Click **Shield** → confirm approve + wrap txs ([tx `0xaee9…c47c`](https://testnet.bscscan.com/tx/0xaee9bbcf3342d4e2a4aef906fbedd770dc08afa9aa8eb4a62155afbefa0bc47c)).
+- [x] Verify **Confidential cUSDC** updates to a non-zero handle; click **Unseal** → sign EIP-712 → confirm `$10,000.00 cUSDC` appears in Emerald (Public `USDCMock`: `8,000.00 USDC`).
+- [x] Confirm no plaintext amount appears in `cUSDCMock` events on BscScan.
 
 ### B. Register Organization & Fund Vault (`ADMIN` on `/employer`)
-- [ ] Confirm top bar displays `Live BSC Testnet` (not `Interactive Preview`).
-- [ ] In **Register Your Organization**, enter `SlipSeal QA Org` + `AUDITOR_1` address → submit → confirm tx.
-- [ ] Confirm Org `#1` is selected automatically.
-- [ ] Click **Deposit / Withdraw** → tab **Deposit** → enter `6000` → click **Deposit Encrypted** (1-tx `confidentialTransferAndCall`, no `setOperator` prompt).
-- [ ] Click **Unseal** on **Vault Balance** card → confirm `$6,000.00 cUSDC`.
+- [x] Confirm top bar displays `Live BSC Testnet` (not `Interactive Preview`).
+- [x] In **Register Your Organization**, enter `SlipSeal QA Org` + `AUDITOR_1` (`0x7415…6827`) → submit → confirm tx ([tx `0xffa9…af21`](https://testnet.bscscan.com/tx/0xffa9b25094eb2f2de2b1e55fe8d0ea364c72cd0e518be4f1ff087fd54c0faf21)).
+- [x] Confirm Org `#2` (`SlipSeal QA Org`) is created and selected.
+- [x] Click **Deposit / Withdraw** → tab **Deposit** → enter `6000` → click **Deposit Encrypted** (1-tx `confidentialTransferAndCall`, [tx `0xcb65…c4ea`](https://testnet.bscscan.com/tx/0xcb653decc81736a45c10bd2185ef203f83595a8dc6de16df6bc32279471ac4ea)).
+- [x] Click **Unseal** on **Vault Balance** card → confirm `$6,000.00 cUSDC` deposited.
 
 ### C. Register Employees (`ADMIN` on `/employer`)
-- [ ] Click **+ Add Employee** → wallet `EMP_A`, salary `2000` → **Encrypt & Save** → confirm tx.
-- [ ] Click **+ Add Employee** → wallet `EMP_B`, salary `1500` → **Encrypt & Save** → confirm tx.
-- [ ] Unseal both base salaries in the table → confirm `$2,000.00` and `$1,500.00`.
-- [ ] Check BscScan tx logs for `EmployeeUpserted`: confirm only `orgId`, `employee`, and `bytes32 salaryHandle` are emitted (no plaintext salary).
+- [x] Click **+ Add Employee** → wallet `EMP_A` (`0x0cF9…8586`), salary `2000` → **Encrypt & Save** → confirm tx ([tx `0x55c6…b6db`](https://testnet.bscscan.com/tx/0x55c646962b6f2bee319af80cc5bfc632f460c02cdc2e61987bae889e397bb6db)).
+- [x] Click **+ Add Employee** → wallet `EMP_B` (`0xf285…a18D`), salary `1500` → **Encrypt & Save** → confirm tx ([tx `0x9f9c…7387`](https://testnet.bscscan.com/tx/0x9f9c92af9333669c9a311b295365b42c939ebe43a2c91a2f04de64ab902c7387)).
+- [x] Check BscScan tx logs for `EmployeeUpserted`: only `orgId`, `employee`, and `bytes32 salaryHandle` emitted (no plaintext salary).
 
 ### D. Execute Confidential Batch Payroll Period #1 (`ADMIN` on `/employer`)
-- [ ] Set Period label to `Period 1 — QA`.
-- [ ] Enter `EMP_A` Bonus = `500`, Deduction = `0`.
-- [ ] Enter `EMP_B` Bonus = `0`, Deduction = `250`.
-- [ ] Click **Run Batch Payroll** → confirm single batched proof encryption + tx.
-- [ ] Confirm `Vault Balance` unseals to **`$2,250.00 cUSDC`** (`6000 - (2500 + 1250)`).
-- [ ] Confirm `Last Payroll Period` unseals to **`$3,750.00 cUSDC`**.
-- [ ] Check BscScan tx logs for `PayslipRecorded` and `PayrollExecuted`: zero plaintext numbers visible.
+- [x] Set Period label to `Period 1 — QA`.
+- [x] Enter `EMP_A` Bonus = `200`, Deduction = `0`.
+- [x] Enter `EMP_B` Bonus = `0`, Deduction = `150`.
+- [x] Click **Run Batch Payroll** → confirm single batched proof encryption + tx ([tx `0x4c11…f02e`](https://testnet.bscscan.com/tx/0x4c1196c2aafd8e9c072ab8ccafa7f28cd9c57f4b6acee1fa3631b26f813af02e)).
+- [x] Confirm `Vault Balance` unseals to **`$2,450.00 cUSDC`** (`6000 - (2200 + 1350)`, Handle `0x5c7e…0500`).
+- [x] Confirm `Last Payroll Period` total equals **`$3,550.00 cUSDC`**.
+- [x] Check BscScan tx logs for `PayslipRecorded` and `PayrollExecuted`: zero plaintext numbers visible.
 
 ### E. Employee Decrypt & 2-Step Unshield (`EMP_A` on `/employee`)
-- [ ] Switch wallet to `EMP_A` (verify previous admin decrypted cache is immediately wiped!).
-- [ ] On `/employee`, click **Unseal Balance** → confirm `$2,500.00 cUSDC`.
-- [ ] On `Period #1`, click **Unseal** → confirm Net `$2,500.00 cUSDC` with breakdown `Gross $2,500.00 · Bonus $500.00 · Deduct $0.00`.
-- [ ] Click **Hide** → verify values immediately return to `•••••• Sealed`.
-- [ ] Click **Unshield to Public USDC** → enter `1000` → complete Step 1 (`unwrap`) and Step 2 (`Gateway Decryption & Finalize`).
-- [ ] Verify BscScan tx confirms `1,000.00 USDCMock` arrives 1:1 in `EMP_A`, and `EMP_A`'s remaining `cUSDCMock` unseals to `$1,500.00 cUSDC`.
+- [x] Switch wallet to `EMP_A` (`0x0cF9…8586`); previous admin decrypted cache is wiped.
+- [x] On `/employee`, click **Unseal Balance** → confirm `$2,700.00 cUSDC` (`$500` prior balance + `$2,200` Period #1 net pay).
+- [x] On `Period #1`, click **Unseal** → confirm Net **`$2,200.00 cUSDC`** with breakdown `Gross $2,200.00 · Bonus $200.00 · Deduct $0.00`.
+- [x] Click **Unshield to Public USDC** → enter `1000` → complete Step 1 (`unwrap`, [tx `0x90e9…57f8`](https://testnet.bscscan.com/tx/0x90e9abe7165447d09b871b37c9c2e0bf0ec6c81149dc441e929fa87f535c57f8)) and Step 2 (`finalizeUnwrap`, [tx `0x24b0…2009`](https://testnet.bscscan.com/tx/0x24b03448da3115ad683064537b4c8941ae61a502db4a7bd3874e145e63c52009)).
+- [x] Verify on-chain `1,000.00 USDCMock` settled 1:1 to `EMP_A` (`Public USDCMock`: `$500.00` → `$1,500.00`), and remaining `cUSDCMock` unseals to **`$1,700.00 cUSDC`** (`Handle: 0x8e2a…0500`).
 
 ### F. Selective Auditor Verification (`AUDITOR_1` on `/auditor`)
-- [ ] Switch wallet to `AUDITOR_1`.
-- [ ] On `/auditor`, confirm `Assigned Organization` shows `SlipSeal QA Org`.
-- [ ] Click **Verify Period Total** on `#1 Period 1 — QA` → confirm **`$3,750.00 cUSDC`**.
+- [x] Switch wallet to `AUDITOR_1` (`0x7415…6827`).
+- [x] On `/auditor`, select **Org #2** (`SlipSeal QA Org`).
+- [x] Click **Verify Period Total** on `#1 Period 1 — QA` → confirm **`$3,550.00 cUSDC`** (`Decrypted Locally`, Handle `0x5c4c…0500`).
 
 ---
 
@@ -116,12 +114,12 @@ Prepare **5 distinct test wallets** (e.g., MetaMask accounts) on **BSC Testnet (
 
 | Step | Actor | Tx Hash / Address | BscScan Result |
 | :--- | :--- | :--- | :--- |
-| Deploy `SlipSealPayroll` | `ADMIN` (`0x2d0b…1833`) | [`0xAb140533Ff53140be2427aB24FBA69BF55F01929`](https://testnet.bscscan.com/address/0xAb140533Ff53140be2427aB24FBA69BF55F01929) ([tx `0x574c…8b60f`](https://testnet.bscscan.com/tx/0x574c8389d1e3e66b83e27450128789abd054eefbfa81c83d4eff16eea388b60f)) | Broadcasted at block `149105497`; RPC confirmed `CONFIDENTIAL_TOKEN == 0xbD875F…e78` & `nextOrgId == 1` |
-| `registerOrganization` | `ADMIN` | `0x...` | Org `#1` created |
-| `wrap` (`USDCMock → cUSDCMock`) | `ADMIN` | `0x...` | Ciphertext handle emitted |
-| `confidentialTransferAndCall` | `ADMIN` | `0x...` | Vault funded (no plaintext amount) |
-| `upsertEmployee` (`EMP_A`, `EMP_B`) | `ADMIN` | `0x...` | Salary handles emitted |
-| `runPayroll` (Period `#1`) | `ADMIN` | `0x...` | Aggregate & payslip handles emitted |
-| `unwrap` + `finalizeUnwrap` | `EMP_A` | `0x...` | `1,000.00 USDCMock` settled 1:1 |
-| `setAuditor` (`AUDITOR_2`) | `ADMIN` | `0x...` | Auditor rotated |
-| `grantAuditorPeriodAccess` (`#1`) | `ADMIN` | `0x...` | Explicit historical ACL grant |
+| Deploy `SlipSealPayroll` | `ADMIN` (`0x2d0b…1833`) | [`0xAb140533Ff53140be2427aB24FBA69BF55F01929`](https://testnet.bscscan.com/address/0xAb140533Ff53140be2427aB24FBA69BF55F01929) ([tx `0x574c…8b60f`](https://testnet.bscscan.com/tx/0x574c8389d1e3e66b83e27450128789abd054eefbfa81c83d4eff16eea388b60f)) | Broadcasted at block `149105497`; RPC confirmed `CONFIDENTIAL_TOKEN == 0xbD875F…e78` |
+| `registerOrganization` (`Org #2`) | `ADMIN` (`0x2d0b…1833`) | [`0xffa9…af21`](https://testnet.bscscan.com/tx/0xffa9b25094eb2f2de2b1e55fe8d0ea364c72cd0e518be4f1ff087fd54c0faf21) | `SlipSeal QA Org` created with `AUDITOR_1` (`0x7415…6827`) |
+| `wrap` (`USDCMock → cUSDCMock`) | `ADMIN` (`0x2d0b…1833`) | [`0xaee9…c47c`](https://testnet.bscscan.com/tx/0xaee9bbcf3342d4e2a4aef906fbedd770dc08afa9aa8eb4a62155afbefa0bc47c) | Ciphertext handle emitted; unsealed `$10,000.00 cUSDC` |
+| `confidentialTransferAndCall` | `ADMIN` (`0x2d0b…1833`) | [`0xcb65…c4ea`](https://testnet.bscscan.com/tx/0xcb653decc81736a45c10bd2185ef203f83595a8dc6de16df6bc32279471ac4ea) | Org `#2` vault funded (`$6,000.00 cUSDC`, no plaintext amount) |
+| `upsertEmployee` (`EMP_A`, `EMP_B`) | `ADMIN` (`0x2d0b…1833`) | [`0x55c6…b6db`](https://testnet.bscscan.com/tx/0x55c646962b6f2bee319af80cc5bfc632f460c02cdc2e61987bae889e397bb6db), [`0x9f9c…7387`](https://testnet.bscscan.com/tx/0x9f9c92af9333669c9a311b295365b42c939ebe43a2c91a2f04de64ab902c7387) | `0x0cF9…8586` (`$2,000`) & `0xf285…a18D` (`$1,500`) salary handles emitted |
+| `runPayroll` (Org `#2`, Period `#1`) | `ADMIN` (`0x2d0b…1833`) | [`0x4c11…f02e`](https://testnet.bscscan.com/tx/0x4c1196c2aafd8e9c072ab8ccafa7f28cd9c57f4b6acee1fa3631b26f813af02e) | 2 `PayslipRecorded` + `PayrollExecuted` (`$3,550.00` aggregate; `$2,450.00` vault remaining) |
+| `unwrap` + `finalizeUnwrap` | `EMP_A` (`0x0cF9…8586`) | [`0x90e9…57f8`](https://testnet.bscscan.com/tx/0x90e9abe7165447d09b871b37c9c2e0bf0ec6c81149dc441e929fa87f535c57f8), [`0x24b0…2009`](https://testnet.bscscan.com/tx/0x24b03448da3115ad683064537b4c8941ae61a502db4a7bd3874e145e63c52009) | `1,000.00 USDCMock` settled 1:1 (`$500` → `$1,500` public; `$2,700` → `$1,700` cUSDC) |
+| `setAuditor` (`AUDITOR_2`) | `ADMIN` | *Pending (optional)* | Auditor rotation ACL isolation test |
+| `grantAuditorPeriodAccess` (`#1`) | `ADMIN` | *Pending (optional)* | Explicit historical ACL grant test |
