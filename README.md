@@ -1,7 +1,8 @@
 # SlipSeal
 
 > **Confidential Web3 Payroll & Selective-Disclosure Treasury on BNB Chain**  
-> Built for the **BNB Privacy Hackathon** — Track **Zama: Confidential Onchain Finance**
+> Built for the **BNB Privacy Hackathon** — Track **Zama: Confidential Onchain Finance**  
+> **Live App:** [`https://slipseal.vercel.app`](https://slipseal.vercel.app) · **Contract (`SlipSealPayroll`):** [`0xAb14…1929`](https://testnet.bscscan.com/address/0xAb140533Ff53140be2427aB24FBA69BF55F01929)
 
 SlipSeal lets organizations, startups, and DAO teams hold treasury reserves and disburse batch payroll on **BNB Smart Chain Testnet (Chain ID 97)** using **Zama FHEVM** and **ERC-7984 (`cUSDCMock`)** — keeping vault balances, individual salaries, bonuses, deductions, and period totals encrypted as `euint64` ciphertexts on-chain.
 
