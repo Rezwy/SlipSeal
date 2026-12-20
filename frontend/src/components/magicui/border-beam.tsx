@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type Transition } from "motion/react";
+import { motion, useReducedMotion, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
 interface BorderBeamProps {
@@ -26,8 +26,12 @@ export function BorderBeam({
   reverse = false,
   transition,
 }: BorderBeamProps) {
+  const reduced = useReducedMotion();
+  if (reduced) return null;
+
   return (
     <div
+      aria-hidden="true"
       className="pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent [mask-clip:padding-box,border-box] [mask-composite:intersect] [mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000)]"
       style={{
         borderWidth: `${borderWidth}px`,

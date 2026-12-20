@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   useAccount,
   useBalance,
+  useConnect,
   usePublicClient,
   useReadContract,
   useSwitchChain,
@@ -22,6 +23,7 @@ import {
   LockOpen,
   Loader2,
   Shield,
+  Wallet,
 } from "lucide-react";
 import {
   CipherSplitIcon,
@@ -57,17 +59,44 @@ import { useSessionPrivacy } from "@/lib/session-decrypt";
 
 export default function OverviewPage() {
   const { address, isConnected, chainId } = useAccount();
+  const { connect, connectors, isPending: isConnecting } = useConnect();
   const publicClient = usePublicClient();
   const { switchChainAsync } = useSwitchChain();
   const { writeContractAsync } = useWriteContract();
   const { recordProof } = useSessionPrivacy();
 
+  const mintBtnRef = useRef<HTMLButtonElement>(null);
   const [shieldOpen, setShieldOpen] = useState(false);
   const [unshieldOpen, setUnshieldOpen] = useState(false);
   const [minting, setMinting] = useState(false);
   const [mintError, setMintError] = useState<string | null>(null);
 
   const wrongNetwork = isConnected && chainId !== BSC_TESTNET_CHAIN_ID;
+
+  const handleConnectWallet = () => {
+    setMintError(null);
+    const connector = connectors[0];
+    if (!connector) {
+      setMintError("No browser wallet detected. Install MetaMask or Rabby to continue.");
+      return;
+    }
+    connect({ connector });
+  };
+
+  const handleFocusMint = () => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const container = document.getElementById("testnet-controls");
+    container?.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      block: "center",
+    });
+    window.setTimeout(
+      () => mintBtnRef.current?.focus({ preventScroll: true }),
+      prefersReduced ? 0 : 280,
+    );
+  };
 
   const { data: bnbBalance } = useBalance({
     address,
@@ -137,16 +166,16 @@ export default function OverviewPage() {
           transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto max-w-3xl"
         >
-          <span className="relative inline-flex items-center gap-2.5 overflow-hidden rounded-lg border-[1.5px] border-line-strong bg-surface px-4 py-1.5 text-[13px] font-semibold text-ink shadow-2xs">
+          <span className="relative inline-flex cursor-default items-center gap-2 overflow-hidden rounded-full border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-1.5 text-[13px] font-medium text-emerald-950">
             <BorderBeam
               size={55}
               duration={4.5}
               colorFrom="#059669"
               colorTo="#34D399"
-              borderWidth={1.5}
+              borderWidth={1.25}
             />
-            <span className="relative z-10 flex h-5 w-5 items-center justify-center rounded-sm bg-emerald-accent text-white">
-              <DiamondKeyholeIcon className="h-3.5 w-3.5" accentColor="#A7F3D0" />
+            <span className="relative z-10 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-emerald-accent text-white">
+              <DiamondKeyholeIcon className="h-3 w-3" accentColor="#A7F3D0" />
             </span>
             <span className="relative z-10">Powered by Zama FHEVM on BNB Smart Chain</span>
           </span>
@@ -161,8 +190,12 @@ export default function OverviewPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
-            <Link href="/employer">
+            <Link
+              href="/employer"
+              className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
+            >
               <ShimmerButton
+                className="group"
                 shimmerColor="#10B981"
                 style={{
                   background: "linear-gradient(135deg, #09090B 0%, #0F172A 56%, #065F46 100%)",
@@ -170,10 +203,13 @@ export default function OverviewPage() {
                 }}
               >
                 <span>Open Employer Console</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-[3px]" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
               </ShimmerButton>
             </Link>
-            <Link href="/employee">
+            <Link
+              href="/employee"
+              className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
+            >
               <InteractiveHoverButton accent="emerald">View My Payslip</InteractiveHoverButton>
             </Link>
           </div>
@@ -202,18 +238,18 @@ export default function OverviewPage() {
           />
         </motion.div>
 
-        {/* Compact Capability Tags */}
-        <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-3 text-[13px] font-semibold text-ink">
-          <span className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-line-strong bg-surface px-3.5 py-2 shadow-2xs">
-            <Shield className="h-4 w-4 text-emerald-accent" />
+        {/* Compact Static Capability Chips */}
+        <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-neutral-600">
+          <span className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-neutral-200/70 bg-neutral-100/75 px-3 py-1.5">
+            <Shield className="h-3.5 w-3.5 text-emerald-accent" />
             <span>Zama FHEVM Encrypted</span>
           </span>
-          <span className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-line-strong bg-surface px-3.5 py-2 shadow-2xs">
-            <Lock className="h-4 w-4 text-ink-secondary" />
+          <span className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-neutral-200/70 bg-neutral-100/75 px-3 py-1.5">
+            <Lock className="h-3.5 w-3.5 text-neutral-500" />
             <span>On-Chain ACL Proofs</span>
           </span>
-          <span className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-line-strong bg-surface px-3.5 py-2 shadow-2xs">
-            <Layers className="h-4 w-4 text-ink-secondary" />
+          <span className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-neutral-200/70 bg-neutral-100/75 px-3 py-1.5">
+            <Layers className="h-3.5 w-3.5 text-neutral-500" />
             <span>BNB Chain Ecosystem</span>
           </span>
         </div>
@@ -230,7 +266,7 @@ export default function OverviewPage() {
               How Zero-Leakage Payroll Works
             </h2>
           </div>
-          <span className="rounded-md border border-line-strong bg-elevated px-3 py-1 font-mono text-xs font-semibold text-ink-secondary">
+          <span className="cursor-default rounded-full border border-neutral-200/70 bg-neutral-100/70 px-3 py-1 font-mono text-[11px] font-medium text-neutral-600">
             End-to-End Encrypted Pipeline
           </span>
         </div>
@@ -249,7 +285,7 @@ export default function OverviewPage() {
               Core Capabilities
             </h2>
           </div>
-          <span className="rounded-md border border-line-strong bg-elevated px-3 py-1 font-mono text-xs font-semibold text-ink-secondary">
+          <span className="cursor-default rounded-full border border-neutral-200/70 bg-neutral-100/70 px-3 py-1 font-mono text-[11px] font-medium text-neutral-600">
             ERC-7984 + FHE.allow ACL
           </span>
         </div>
@@ -264,7 +300,7 @@ export default function OverviewPage() {
                   <span className="unsealed-badge inline-flex h-10 w-10 items-center justify-center rounded-lg">
                     <CipherSplitIcon className="h-5 w-5" accentColor="#A7F3D0" />
                   </span>
-                  <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary">
+                  <span className="cursor-default rounded-full border border-neutral-200/70 bg-neutral-100/70 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-600">
                     Zero Amount Leakage
                   </span>
                 </div>
@@ -293,7 +329,7 @@ export default function OverviewPage() {
                   <span className="pending-badge inline-flex h-10 w-10 items-center justify-center rounded-lg">
                     <DiamondKeyholeIcon className="h-5 w-5" accentColor="#BAE6FD" />
                   </span>
-                  <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary">
+                  <span className="cursor-default rounded-full border border-neutral-200/70 bg-neutral-100/70 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-600">
                     Compliance ACL
                   </span>
                 </div>
@@ -321,7 +357,7 @@ export default function OverviewPage() {
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-cta bg-cta text-white">
                     <PeriodSealIcon className="h-5 w-5" accentColor="#10B981" />
                   </span>
-                  <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary">
+                  <span className="cursor-default rounded-full border border-neutral-200/70 bg-neutral-100/70 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-600">
                     Single Input Proof
                   </span>
                 </div>
@@ -347,7 +383,7 @@ export default function OverviewPage() {
                   <span className="unsealed-badge inline-flex h-10 w-10 items-center justify-center rounded-lg">
                     <SealedLedgerIcon className="h-5 w-5" accentColor="#A7F3D0" />
                   </span>
-                  <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary">
+                  <span className="cursor-default rounded-full border border-neutral-200/70 bg-neutral-100/70 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-600">
                     EIP-712 Signature
                   </span>
                 </div>
@@ -392,7 +428,7 @@ export default function OverviewPage() {
           >
             <Link
               href="/employer"
-              className="card-crisp group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-6 transition-colors hover:border-ink"
+              className="card-crisp group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-6 transition-all duration-150 hover:border-neutral-400 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
             >
               <CardAtmosphere tone="monochrome" />
               <div className="pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100">
@@ -407,15 +443,15 @@ export default function OverviewPage() {
 
               <div className="relative z-10">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-cta bg-cta text-white shadow-xs transition-transform duration-200 group-hover:scale-105">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-cta bg-cta text-white shadow-xs transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
                     <TeamLedgerIcon className="h-5 w-5" accentColor="#10B981" />
                   </span>
-                  <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary backdrop-blur-xs">
+                  <span className="rounded-full border border-neutral-200/70 bg-neutral-100/80 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-600">
                     /employer
                   </span>
                 </div>
 
-                <h3 className="mt-4 text-lg font-bold text-ink group-hover:text-emerald-accent">
+                <h3 className="mt-4 text-lg font-bold text-ink transition-colors group-hover:text-emerald-accent">
                   Employer Console
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
@@ -423,14 +459,14 @@ export default function OverviewPage() {
                 </p>
 
                 {/* Architectural Batch Preview */}
-                <div className="mt-4 rounded-xl border border-line-strong bg-surface/85 p-2.5 backdrop-blur-xs">
-                  <div className="rounded-lg border border-line-strong bg-surface p-3">
+                <div className="pointer-events-none mt-4 rounded-xl border border-neutral-200/80 bg-surface/80 p-2.5 backdrop-blur-xs">
+                  <div className="rounded-lg border border-neutral-200/70 bg-surface p-3">
                     <div className="flex items-center justify-between font-mono text-xs font-semibold">
                       <span className="text-ink">Batch #4 · 5/5</span>
                       <span className="text-emerald-accent">euint64</span>
                     </div>
                     <div className="mt-2.5 h-2 w-full overflow-hidden rounded-sm bg-muted-surface">
-                      <div className="h-full w-2/3 rounded-sm bg-cta transition-all duration-500 ease-out group-hover:w-full group-hover:bg-emerald-accent" />
+                      <div className="h-full w-2/3 rounded-sm bg-cta transition-all duration-500 ease-out group-hover:w-full group-hover:bg-emerald-accent motion-reduce:transition-none" />
                     </div>
                     <div className="mt-2 flex items-center justify-between text-xs font-medium text-ink-muted">
                       <span>Single proof</span>
@@ -443,11 +479,11 @@ export default function OverviewPage() {
               </div>
 
               <div className="relative z-10 mt-5 flex items-center justify-between border-t border-line-strong/80 pt-4">
-                <span className="text-sm font-bold text-ink group-hover:text-emerald-accent">
+                <span className="text-sm font-bold text-ink transition-colors group-hover:text-emerald-accent">
                   Open console
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink transition-all duration-200 group-hover:border-cta group-hover:bg-cta group-hover:text-white">
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink transition-all duration-150 group-hover:translate-x-0.5 group-hover:border-neutral-900 group-hover:bg-cta group-hover:text-white motion-reduce:transition-none">
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                 </span>
               </div>
             </Link>
@@ -460,7 +496,7 @@ export default function OverviewPage() {
           >
             <Link
               href="/employee"
-              className="card-crisp group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-6 transition-colors hover:border-emerald-accent"
+              className="card-crisp group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-6 transition-all duration-150 hover:border-neutral-400 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
             >
               <CardAtmosphere tone="emerald" />
               <div className="pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100">
@@ -475,15 +511,15 @@ export default function OverviewPage() {
 
               <div className="relative z-10">
                 <div className="flex items-center justify-between">
-                  <span className="unsealed-badge flex h-10 w-10 items-center justify-center rounded-lg shadow-xs transition-transform duration-200 group-hover:scale-105">
+                  <span className="unsealed-badge flex h-10 w-10 items-center justify-center rounded-lg shadow-xs transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
                     <SealedLedgerIcon className="h-5 w-5" accentColor="#A7F3D0" />
                   </span>
-                  <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary backdrop-blur-xs">
+                  <span className="rounded-full border border-neutral-200/70 bg-neutral-100/80 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-600">
                     /employee
                   </span>
                 </div>
 
-                <h3 className="mt-4 text-lg font-bold text-ink group-hover:text-emerald-accent">
+                <h3 className="mt-4 text-lg font-bold text-ink transition-colors group-hover:text-emerald-accent">
                   Employee Vault
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
@@ -492,8 +528,8 @@ export default function OverviewPage() {
                 </p>
 
                 {/* Architectural Payslip Unseal Preview */}
-                <div className="mt-4 rounded-xl border border-line-strong bg-surface/85 p-2.5 backdrop-blur-xs">
-                  <div className="rounded-lg border border-line-strong bg-surface p-3">
+                <div className="pointer-events-none mt-4 rounded-xl border border-neutral-200/80 bg-surface/80 p-2.5 backdrop-blur-xs">
+                  <div className="rounded-lg border border-neutral-200/70 bg-surface p-3">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs font-semibold text-ink-muted">
                         Net Payslip
@@ -521,11 +557,11 @@ export default function OverviewPage() {
               </div>
 
               <div className="relative z-10 mt-5 flex items-center justify-between border-t border-line-strong/80 pt-4">
-                <span className="text-sm font-bold text-ink group-hover:text-emerald-accent">
+                <span className="text-sm font-bold text-ink transition-colors group-hover:text-emerald-accent">
                   View payslips
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink transition-all duration-200 group-hover:border-emerald-accent group-hover:bg-emerald-accent group-hover:text-white">
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink transition-all duration-150 group-hover:translate-x-0.5 group-hover:border-neutral-900 group-hover:bg-emerald-accent group-hover:text-white motion-reduce:transition-none">
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                 </span>
               </div>
             </Link>
@@ -538,7 +574,7 @@ export default function OverviewPage() {
           >
             <Link
               href="/auditor"
-              className="card-crisp group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-6 transition-colors hover:border-[#0284C7]"
+              className="card-crisp group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-6 transition-all duration-150 hover:border-neutral-400 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
             >
               <CardAtmosphere tone="sky" />
               <div className="pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100">
@@ -553,15 +589,15 @@ export default function OverviewPage() {
 
               <div className="relative z-10">
                 <div className="flex items-center justify-between">
-                  <span className="pending-badge flex h-10 w-10 items-center justify-center rounded-lg shadow-xs transition-transform duration-200 group-hover:scale-105">
+                  <span className="pending-badge flex h-10 w-10 items-center justify-center rounded-lg shadow-xs transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
                     <DiamondKeyholeIcon className="h-5 w-5" accentColor="#BAE6FD" />
                   </span>
-                  <span className="rounded-md border border-line-strong bg-surface/90 px-2.5 py-1 font-mono text-xs font-semibold text-ink-secondary backdrop-blur-xs">
+                  <span className="rounded-full border border-neutral-200/70 bg-neutral-100/80 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-600">
                     /auditor
                   </span>
                 </div>
 
-                <h3 className="mt-4 text-lg font-bold text-ink group-hover:text-[#0284C7]">
+                <h3 className="mt-4 text-lg font-bold text-ink transition-colors group-hover:text-[#0284C7]">
                   Auditor View
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
@@ -569,12 +605,12 @@ export default function OverviewPage() {
                 </p>
 
                 {/* Architectural ACL Boundary Preview */}
-                <div className="mt-4 rounded-xl border border-line-strong bg-surface/85 p-2.5 backdrop-blur-xs">
-                  <div className="space-y-2 rounded-lg border border-line-strong bg-surface p-3 font-mono text-xs font-semibold">
+                <div className="pointer-events-none mt-4 rounded-xl border border-neutral-200/80 bg-surface/80 p-2.5 backdrop-blur-xs">
+                  <div className="space-y-2 rounded-lg border border-neutral-200/70 bg-surface p-3 font-mono text-xs font-semibold">
                     <div className="flex items-center justify-between">
                       <span className="text-ink">Period Total</span>
                       <span className="inline-flex items-center gap-1.5 text-[#0284C7]">
-                        <span className="h-2 w-2 rounded-xs bg-[#0284C7] transition-transform duration-300 group-hover:scale-125" />
+                        <span className="h-2 w-2 rounded-xs bg-[#0284C7] transition-transform duration-300 group-hover:scale-125 motion-reduce:transition-none" />
                         <span>Verified</span>
                       </span>
                     </div>
@@ -590,11 +626,11 @@ export default function OverviewPage() {
               </div>
 
               <div className="relative z-10 mt-5 flex items-center justify-between border-t border-line-strong/80 pt-4">
-                <span className="text-sm font-bold text-ink group-hover:text-[#0284C7]">
+                <span className="text-sm font-bold text-ink transition-colors group-hover:text-[#0284C7]">
                   Inspect audits
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink transition-all duration-200 group-hover:border-[#0284C7] group-hover:bg-[#0284C7] group-hover:text-white">
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink transition-all duration-150 group-hover:translate-x-0.5 group-hover:border-neutral-900 group-hover:bg-[#0284C7] group-hover:text-white motion-reduce:transition-none">
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                 </span>
               </div>
             </Link>
@@ -610,12 +646,14 @@ export default function OverviewPage() {
           hasUsdc={(usdcBalance ?? 0n) > 0n}
           hasCusdc={isInitializedHandle(cusdcHandle as string | undefined)}
           minting={minting}
+          onConnect={handleConnectWallet}
           onSwitchNetwork={() => switchChainAsync({ chainId: BSC_TESTNET_CHAIN_ID })}
           onMint={handleMintUsdc}
+          onFocusMint={handleFocusMint}
           onOpenShield={() => setShieldOpen(true)}
         />
 
-        <div className="card-crisp overflow-hidden rounded-2xl">
+        <div id="testnet-controls" className="card-crisp scroll-mt-24 overflow-hidden rounded-2xl">
           <div className="dot-matrix border-b border-line-strong px-6 py-4">
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line-strong bg-surface/95 px-5 py-3.5 backdrop-blur-xs">
               <div>
@@ -624,29 +662,67 @@ export default function OverviewPage() {
                 </h3>
                 <p className="mt-0.5 text-sm text-ink-secondary">
                   {IS_PAYROLL_DEPLOYED
-                    ? "Connected to live SlipSealPayroll on BSC Testnet (Chain ID 97)."
+                    ? isConnected
+                      ? "Connected to live SlipSealPayroll on BSC Testnet (Chain ID 97)."
+                      : "SlipSealPayroll is live on BSC Testnet (Chain ID 97). Connect a wallet to mint test USDCMock."
                     : "Mint test USDCMock or explore the interactive Employer, Employee, and Auditor workspaces."}
                 </p>
+                {wrongNetwork && (
+                  <p className="mt-1 font-mono text-[11px] font-medium text-amber-700">
+                    Wrong network detected — clicking Mint will prompt a switch to BSC Testnet (97).
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap gap-2.5">
-                <Button
-                  variant="outline"
-                  size="default"
-                  onClick={handleMintUsdc}
-                  disabled={!isConnected || minting}
-                >
-                  {minting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Droplets className="h-4 w-4 text-emerald-accent" />
-                  )}
-                  <span>{minting ? "Minting…" : "Mint 10,000 USDCMock"}</span>
-                </Button>
+                {!isConnected ? (
+                  <Button
+                    ref={mintBtnRef}
+                    variant="outline"
+                    size="default"
+                    onClick={handleConnectWallet}
+                    disabled={isConnecting}
+                    title="Connect BSC Testnet wallet to mint"
+                    className="border-neutral-300 hover:border-neutral-900 hover:bg-neutral-50"
+                  >
+                    {isConnecting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Wallet className="h-4 w-4 text-emerald-accent" />
+                    )}
+                    <span>{isConnecting ? "Connecting…" : "Connect Wallet to Mint"}</span>
+                  </Button>
+                ) : (
+                  <Button
+                    ref={mintBtnRef}
+                    variant="outline"
+                    size="default"
+                    onClick={handleMintUsdc}
+                    disabled={minting}
+                    title={
+                      wrongNetwork
+                        ? "Click to switch to BSC Testnet (97) and mint USDCMock"
+                        : "Mint 10,000 test USDCMock"
+                    }
+                    className="border-neutral-300 hover:border-neutral-900 hover:bg-neutral-50"
+                  >
+                    {minting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Droplets className="h-4 w-4 text-emerald-accent" />
+                    )}
+                    <span>{minting ? "Minting…" : "Mint 10,000 USDCMock"}</span>
+                  </Button>
+                )}
                 <Button variant="default" size="default" onClick={() => setShieldOpen(true)}>
                   <Shield className="h-4 w-4" />
                   <span>Shield</span>
                 </Button>
-                <Button variant="outline" size="default" onClick={() => setUnshieldOpen(true)}>
+                <Button
+                  variant="outline"
+                  size="default"
+                  onClick={() => setUnshieldOpen(true)}
+                  className="border-neutral-300 hover:border-neutral-900 hover:bg-neutral-50"
+                >
                   <ArrowDownToLine className="h-4 w-4 text-ink-secondary" />
                   <span>Unshield</span>
                 </Button>
@@ -766,8 +842,12 @@ export default function OverviewPage() {
               auditor ACLs, and 1:1 ERC-7984 unshielding.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
-              <Link href="/employer">
+              <Link
+                href="/employer"
+                className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
+              >
                 <ShimmerButton
+                  className="group"
                   shimmerColor="#10B981"
                   style={{
                     background: "linear-gradient(135deg, #09090B 0%, #0F172A 56%, #065F46 100%)",
@@ -775,10 +855,13 @@ export default function OverviewPage() {
                   }}
                 >
                   <span>Open Employer Console</span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-[3px]" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                 </ShimmerButton>
               </Link>
-              <Link href="/employee">
+              <Link
+                href="/employee"
+                className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
+              >
                 <InteractiveHoverButton accent="emerald">View My Payslip</InteractiveHoverButton>
               </Link>
             </div>
@@ -794,8 +877,11 @@ export default function OverviewPage() {
           <span>BNB Privacy Hackathon · Zama Confidential Onchain Finance</span>
         </div>
         <div className="flex flex-wrap items-center gap-4 font-mono text-xs font-semibold">
-          <span className="inline-flex items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 py-1 text-ink">
-            <span className="h-2 w-2 rounded-xs bg-emerald-accent" />
+          <span className="inline-flex cursor-default items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-50/80 px-2.5 py-1 text-xs font-mono text-emerald-800">
+            <span className="relative flex h-2 w-2 items-center justify-center">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            </span>
             <span>BSC Testnet · 97</span>
           </span>
           <a

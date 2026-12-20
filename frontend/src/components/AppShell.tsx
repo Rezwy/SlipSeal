@@ -13,6 +13,7 @@ import {
 import {
   AlertTriangle,
   Check,
+  ChevronDown,
   ChevronRight,
   Copy,
   ExternalLink,
@@ -67,21 +68,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [walletMenuOpen, setWalletMenuOpen] = useState(false);
+  const [networkMenuOpen, setNetworkMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const walletMenuRef = useRef<HTMLDivElement>(null);
+  const networkMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!walletMenuOpen) return;
+    if (!walletMenuOpen && !networkMenuOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (walletMenuRef.current && !walletMenuRef.current.contains(event.target as Node)) {
+      if (
+        walletMenuOpen &&
+        walletMenuRef.current &&
+        !walletMenuRef.current.contains(event.target as Node)
+      ) {
         setWalletMenuOpen(false);
+      }
+      if (
+        networkMenuOpen &&
+        networkMenuRef.current &&
+        !networkMenuRef.current.contains(event.target as Node)
+      ) {
+        setNetworkMenuOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setWalletMenuOpen(false);
+        setNetworkMenuOpen(false);
       }
     };
 
@@ -91,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [walletMenuOpen]);
+  }, [networkMenuOpen, walletMenuOpen]);
 
   const wrongNetwork = isConnected && chainId !== BSC_TESTNET_CHAIN_ID;
   const activeItem =
@@ -217,6 +232,127 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </span>
   );
 
+  const landingNetworkPopover = (
+    <div ref={networkMenuRef} className="relative hidden xl:block">
+      <button
+        type="button"
+        onClick={() => setNetworkMenuOpen((open) => !open)}
+        aria-expanded={networkMenuOpen}
+        aria-haspopup="dialog"
+        className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-neutral-200 bg-surface px-3 text-[13px] font-semibold text-ink shadow-2xs transition-all duration-150 hover:border-neutral-400 hover:bg-neutral-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
+      >
+        <span className="relative flex h-2 w-2 items-center justify-center">
+          <span
+            aria-hidden="true"
+            className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden"
+          />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-accent" />
+        </span>
+        <span>BNB Smart Chain</span>
+        <ChevronDown
+          className={cn(
+            "h-3.5 w-3.5 text-ink-muted transition-transform duration-150",
+            networkMenuOpen && "rotate-180",
+          )}
+        />
+      </button>
+
+      {networkMenuOpen && (
+        <div
+          role="dialog"
+          aria-label="Network and contract details"
+          className="absolute right-0 z-40 mt-2 w-80 rounded-xl border border-line-strong bg-surface p-3.5 shadow-lg"
+        >
+          <div className="flex items-start justify-between gap-2 border-b border-line pb-2.5">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                Target Network
+              </p>
+              <p className="mt-0.5 whitespace-nowrap text-sm font-bold text-ink">
+                BSC Testnet (Chain ID: 97)
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              RPC Live
+            </span>
+          </div>
+
+          <div className="mt-2.5 rounded-lg border border-line bg-elevated px-2.5 py-2 font-mono text-[11px] text-ink-secondary">
+            <span className="text-ink-muted">RPC: </span>
+            <span>bsc-testnet-rpc.publicnode.com</span>
+          </div>
+
+          <div className="mt-2.5 space-y-1">
+            <p className="px-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              Verified Contracts
+            </p>
+            {[
+              { label: "USDCMock", addr: ADDRESSES.usdcMock },
+              { label: "cUSDCMock (7984)", addr: ADDRESSES.cusdcMock },
+              { label: "Token Registry", addr: ADDRESSES.registry },
+              ...(IS_PAYROLL_DEPLOYED
+                ? [{ label: "SlipSealPayroll", addr: ADDRESSES.payroll }]
+                : []),
+            ].map((item) => (
+              <a
+                key={item.label}
+                href={bscScanAddressUrl(item.addr)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-xs transition-colors hover:bg-muted-surface"
+              >
+                <span className="font-medium text-ink">{item.label}</span>
+                <span className="inline-flex items-center gap-1 font-mono text-ink-muted">
+                  <span>{shortHex(item.addr, 4, 4)}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </span>
+              </a>
+            ))}
+          </div>
+
+          <div className="mt-3 border-t border-line pt-2.5">
+            {isConnected ? (
+              wrongNetwork ? (
+                <Button
+                  size="sm"
+                  className="w-full"
+                  disabled={isSwitching}
+                  onClick={() => {
+                    switchChain({ chainId: BSC_TESTNET_CHAIN_ID });
+                    setNetworkMenuOpen(false);
+                  }}
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <span>{isSwitching ? "Switching…" : "Switch to BSC Testnet"}</span>
+                </Button>
+              ) : (
+                <p className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-1.5 text-xs font-semibold text-emerald-800">
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Wallet connected on Chain 97</span>
+                </p>
+              )
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={isConnecting}
+                onClick={() => {
+                  handleConnect();
+                  setNetworkMenuOpen(false);
+                }}
+              >
+                <Wallet className="h-3.5 w-3.5" />
+                <span>{isConnecting ? "Connecting…" : "Switch to BSC Testnet"}</span>
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
   // Full-bleed Landing Layout (Solid Pure White + radial-masked hairline grid)
   if (isLanding) {
     return (
@@ -238,7 +374,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <nav
               aria-label="Landing navigation"
-              className="hidden items-center gap-6 text-sm font-semibold text-ink-secondary lg:flex"
+              className="hidden items-center gap-5 text-sm font-semibold text-ink-secondary lg:flex"
             >
               <a href="#how-it-works" className="transition-colors hover:text-ink">
                 How It Works
@@ -272,14 +408,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span>{isSwitching ? "Switching…" : "Switch Network"}</span>
                 </Button>
               ) : (
-                <span className="hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border-[1.5px] border-line-strong bg-surface px-3 text-[13px] font-semibold text-ink shadow-2xs xl:inline-flex">
-                  <span className="h-2 w-2 rounded-xs bg-emerald-accent" />
-                  <span>BNB Smart Chain</span>
-                </span>
+                landingNetworkPopover
               )}
 
               <Link href="/employee" className="hidden sm:inline-flex">
-                <Button variant="outline" size="sm">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-neutral-300 hover:border-neutral-900 hover:bg-neutral-50"
+                >
                   View Payslip
                 </Button>
               </Link>

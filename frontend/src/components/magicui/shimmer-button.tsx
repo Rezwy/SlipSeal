@@ -27,14 +27,14 @@ export function ShimmerButton({
         ...style,
       }}
       className={cn(
-        "group relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 overflow-hidden border border-ink px-6 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-[0.5px] hover:bg-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px]",
+        "group relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 overflow-hidden border border-ink px-6 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-[0.5px] hover:bg-cta-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px]",
         className,
       )}
       {...props}
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -translate-x-full animate-[shimmer-sweep_3.2s_ease-in-out_infinite] opacity-35"
+        className="pointer-events-none absolute inset-0 -translate-x-full animate-[shimmer-sweep_3.2s_ease-in-out_infinite] opacity-35 motion-reduce:hidden"
         style={{
           background: `linear-gradient(110deg, transparent 22%, ${shimmerColor} 50%, transparent 78%)`,
         }}
