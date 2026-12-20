@@ -166,18 +166,30 @@ export default function OverviewPage() {
           transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto max-w-3xl"
         >
-          <span className="relative inline-flex cursor-default items-center gap-2 overflow-hidden rounded-full border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-1.5 text-[13px] font-medium text-emerald-950">
-            <BorderBeam
-              size={55}
-              duration={4.5}
-              colorFrom="#059669"
-              colorTo="#34D399"
-              borderWidth={1.25}
+          <span className="relative inline-flex cursor-default items-center gap-2.5 rounded-md border border-neutral-200 bg-white px-3 py-1.5 font-mono text-[11.5px] font-medium text-neutral-600 sm:text-xs">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-px -left-px h-1.5 w-1.5 rounded-tl-[5px] border-t-[1.5px] border-l-[1.5px] border-emerald-600"
             />
-            <span className="relative z-10 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-emerald-accent text-white">
-              <DiamondKeyholeIcon className="h-3 w-3" accentColor="#A7F3D0" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-px -right-px h-1.5 w-1.5 rounded-tr-[5px] border-t-[1.5px] border-r-[1.5px] border-emerald-600"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-px -left-px h-1.5 w-1.5 rounded-bl-[5px] border-b-[1.5px] border-l-[1.5px] border-emerald-600"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-px -right-px h-1.5 w-1.5 rounded-br-[5px] border-r-[1.5px] border-b-[1.5px] border-emerald-600"
+            />
+            <span className="flex items-center border-r border-neutral-200 pr-2.5 text-emerald-accent">
+              <DiamondKeyholeIcon className="h-3.5 w-3.5" accentColor="#059669" />
             </span>
-            <span className="relative z-10">Powered by Zama FHEVM on BNB Smart Chain</span>
+            <span>
+              Powered by <strong className="font-semibold text-neutral-950">Zama FHEVM</strong> on{" "}
+              <strong className="font-semibold text-emerald-700">BNB Smart Chain</strong>
+            </span>
           </span>
 
           <h1 className="mt-4 text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-[54px] lg:leading-[1.06]">
