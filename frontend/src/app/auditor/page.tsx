@@ -2,7 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
-import { ExternalLink, Loader2, Lock, ShieldAlert } from "lucide-react";
+import {
+  Ban,
+  CalendarCheck2,
+  ExternalLink,
+  Globe,
+  KeyRound,
+  Loader2,
+  Lock,
+  LockOpen,
+  ShieldAlert,
+} from "lucide-react";
 import {
   CipherSplitIcon,
   DiamondKeyholeIcon,
@@ -76,6 +86,57 @@ const PRIVACY_MATRIX = [
     explorer: "Public",
   },
 ] as const;
+
+type AccessLevel = "Decrypt" | "Own only" | "Active period" | "Denied" | "Public";
+
+const ACCESS_META: Record<
+  AccessLevel,
+  {
+    chip: string;
+    iconBox: string;
+    icon: typeof Lock;
+  }
+> = {
+  Decrypt: {
+    chip: "border-[#059669]/40 bg-[#10B981]/[0.08] text-[#047857]",
+    iconBox: "bg-[#059669] text-white",
+    icon: LockOpen,
+  },
+  "Own only": {
+    chip: "border-[#09090B]/35 bg-[#09090B]/[0.04] text-[#09090B]",
+    iconBox: "bg-[#09090B] text-[#34D399]",
+    icon: KeyRound,
+  },
+  "Active period": {
+    chip: "border-[#0284C7]/40 bg-[#0284C7]/[0.08] text-[#0369A1]",
+    iconBox: "bg-[#0284C7] text-white",
+    icon: CalendarCheck2,
+  },
+  Denied: {
+    chip: "border-[#E11D48]/35 bg-[#E11D48]/[0.07] text-[#BE123C]",
+    iconBox: "bg-[#E11D48] text-white",
+    icon: Ban,
+  },
+  Public: {
+    chip: "border-line-strong bg-elevated text-ink-secondary",
+    iconBox: "border border-line-strong bg-surface text-ink-secondary",
+    icon: Globe,
+  },
+};
+
+function AclAccessBadge({ level }: { level: AccessLevel }) {
+  const { chip, iconBox, icon: Icon } = ACCESS_META[level];
+  return (
+    <span
+      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg border-[1.5px] py-1 pl-1 pr-2.5 text-[13px] font-semibold shadow-2xs transition-colors ${chip}`}
+    >
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] ${iconBox}`}>
+        <Icon className="h-3 w-3 stroke-[2.25]" />
+      </span>
+      <span>{level}</span>
+    </span>
+  );
+}
 
 export default function AuditorPage() {
   const { address, isConnected } = useAccount();
@@ -379,10 +440,32 @@ export default function AuditorPage() {
 
       {/* Privacy & ACL Matrix */}
       <section className="card-crisp rounded-xl p-6">
-        <h3 className="text-lg font-bold text-ink">Privacy &amp; ACL Matrix</h3>
-        <p className="mt-1 text-sm text-ink-secondary">
-          Transparent access-control boundaries enforced on BNB Smart Chain by Zama FHEVM ACL.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-bold text-ink">Privacy &amp; ACL Matrix</h3>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Transparent access-control boundaries enforced on BNB Smart Chain by Zama FHEVM ACL.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold text-ink-muted">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-elevated px-2.5 py-1">
+              <span className="h-2 w-2 rounded-[2px] bg-[#059669]" />
+              <span>Allow</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-elevated px-2.5 py-1">
+              <span className="h-2 w-2 rounded-[2px] bg-[#0284C7]" />
+              <span>Scoped</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-elevated px-2.5 py-1">
+              <span className="h-2 w-2 rounded-[2px] bg-[#E11D48]" />
+              <span>Blocked</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-elevated px-2.5 py-1">
+              <span className="h-2 w-2 rounded-[2px] bg-ink-muted" />
+              <span>Public</span>
+            </span>
+          </div>
+        </div>
 
         <div className="mt-5 overflow-x-auto rounded-lg border border-line-strong">
           <table className="w-full text-left text-sm">
@@ -398,49 +481,21 @@ export default function AuditorPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {PRIVACY_MATRIX.map((row) => (
-                <tr key={row.data} className="hover:bg-elevated">
+                <tr key={row.data} className="transition-colors hover:bg-elevated">
                   <td className="px-4 py-4 font-semibold text-ink">{row.data}</td>
-                  <td className="px-4 py-4 font-mono text-[13px] font-medium text-ink-secondary">
+                  <td className="px-4 py-4 font-mono text-[13px] font-medium whitespace-nowrap text-ink-secondary">
                     {row.onChain}
                   </td>
                   <td className="px-4 py-4">
-                    <span
-                      className={
-                        row.employer === "Decrypt"
-                          ? "unsealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
-                          : "sealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
-                      }
-                    >
-                      {row.employer}
-                    </span>
+                    <AclAccessBadge level={row.employer} />
                   </td>
                   <td className="px-4 py-4">
-                    <span
-                      className={
-                        row.employee === "Denied"
-                          ? "danger-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
-                          : row.employee === "Own only"
-                            ? "unsealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
-                            : "sealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
-                      }
-                    >
-                      {row.employee}
-                    </span>
+                    <AclAccessBadge level={row.employee} />
                   </td>
                   <td className="px-4 py-4">
-                    <span
-                      className={
-                        row.auditor === "Denied"
-                          ? "danger-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
-                          : row.auditor === "Active period"
-                            ? "pending-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
-                            : "sealed-badge inline-block rounded-md px-3 py-1 text-[13px] font-semibold"
-                      }
-                    >
-                      {row.auditor}
-                    </span>
+                    <AclAccessBadge level={row.auditor} />
                   </td>
-                  <td className="px-4 py-4 font-mono text-[13px] font-medium text-ink-muted">
+                  <td className="px-4 py-4 font-mono text-[13px] font-medium whitespace-nowrap text-ink-muted">
                     {row.explorer}
                   </td>
                 </tr>
