@@ -1,0 +1,192 @@
+1
+00:00:00,448 --> 00:00:01,221
+Meet SlipSeal —
+
+2
+00:00:01,277 --> 00:00:02,930
+confidential Web3 payroll
+
+3
+00:00:02,960 --> 00:00:05,382
+and selective-disclosure treasury,
+
+4
+00:00:05,412 --> 00:00:08,809
+built on BNB Smart Chain with Zama FHEVM and ERC-7984.
+
+5
+00:00:10,538 --> 00:00:12,275
+On public blockchains,
+
+6
+00:00:12,305 --> 00:00:14,174
+payroll leaks every teammate's
+
+7
+00:00:14,204 --> 00:00:16,107
+salary and treasury balance.
+
+8
+00:00:16,137 --> 00:00:20,170
+SlipSeal seals every amount as an euint64 ciphertext.
+
+9
+00:00:20,200 --> 00:00:22,009
+Watch the live comparison:
+
+10
+00:00:22,039 --> 00:00:24,028
+BscScan only sees opaque handles,
+
+11
+00:00:24,058 --> 00:00:25,975
+while Elena decrypts her exact
+
+12
+00:00:26,005 --> 00:00:27,896
+$4,500 cUSDC net payslip locally.
+
+13
+00:00:28,709 --> 00:00:30,218
+Switch to the Auditor role,
+
+14
+00:00:30,248 --> 00:00:33,583
+and only the $27,200 cUSDC aggregate total is visible —
+
+15
+00:00:33,613 --> 00:00:36,081
+zero individual salaries leaked.
+
+16
+00:00:36,894 --> 00:00:38,102
+Any unauthorized wallet is blocked
+
+17
+00:00:38,132 --> 00:00:40,784
+outright by the on-chain FHEVM ACL.
+
+18
+00:00:43,368 --> 00:00:45,165
+Inside the Employer Console,
+
+19
+00:00:45,195 --> 00:00:46,439
+the treasury vault and payroll
+
+20
+00:00:46,469 --> 00:00:48,985
+periods each hold independent encrypted handles.
+
+21
+00:00:49,784 --> 00:00:51,221
+Admins can onboard teammates
+
+22
+00:00:51,251 --> 00:00:53,298
+with client-side euint64 encryption,
+
+23
+00:00:53,450 --> 00:00:54,644
+adjust bonuses inline,
+
+24
+00:00:54,857 --> 00:00:56,762
+and execute confidential batch payroll
+
+25
+00:00:56,792 --> 00:00:58,262
+in a single proof transaction.
+
+26
+00:00:59,075 --> 00:01:00,690
+Confirmation appears right in view,
+
+27
+00:01:00,866 --> 00:01:02,206
+with an instant side-by-side
+
+28
+00:01:02,236 --> 00:01:04,696
+BscScan versus local decryption proof.
+
+29
+00:01:06,738 --> 00:01:08,054
+In the Employee Vault,
+
+30
+00:01:08,084 --> 00:01:09,917
+team members unseal their personal
+
+31
+00:01:09,947 --> 00:01:13,004
+payslips strictly in browser memory — revealing gross pay,
+
+32
+00:01:13,084 --> 00:01:16,009
+bonuses, deductions, and net disbursement.
+
+33
+00:01:16,039 --> 00:01:17,536
+Whenever they want public liquidity,
+
+34
+00:01:17,566 --> 00:01:20,745
+the 2-step Unshield flow validates available balance,
+
+35
+00:01:20,775 --> 00:01:23,329
+verifies the decentralized KMS decryption proof,
+
+36
+00:01:23,359 --> 00:01:25,842
+and settles 1:1 into public USDCMock.
+
+37
+00:01:27,868 --> 00:01:29,328
+For compliance teams,
+
+38
+00:01:29,358 --> 00:01:32,043
+the Auditor View enforces strict selective disclosure.
+
+39
+00:01:32,842 --> 00:01:33,906
+Auditors can verify aggregate
+
+40
+00:01:33,936 --> 00:01:36,584
+expenditure for authorized payroll periods,
+
+41
+00:01:36,760 --> 00:01:38,894
+while probing any individual salary handle is
+
+42
+00:01:38,924 --> 00:01:41,476
+immediately rejected by FHEVM access control —
+
+43
+00:01:41,544 --> 00:01:44,917
+all transparently documented in the Privacy & ACL Matrix.
+
+44
+00:01:46,938 --> 00:01:49,468
+SlipSeal is deployed and end-to-end verified
+
+45
+00:01:49,498 --> 00:01:52,038
+on BSC Testnet (Chain ID 97), with live wrap,
+
+46
+00:01:52,190 --> 00:01:54,576
+vault deposit, batch payroll, unshield,
+
+47
+00:01:54,606 --> 00:01:58,168
+and auditor rotation proofs on BscScan.
+
+48
+00:01:58,198 --> 00:02:00,742
+Confidential Web3 payroll — sealed on BNB Chain.
+
