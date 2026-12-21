@@ -11,6 +11,7 @@ import { wagmiConfig } from "@/lib/wagmi";
 import { BSC_TESTNET_CHAIN_ID, BSC_TESTNET_RPC_URL } from "@/lib/contracts";
 import { SessionPrivacyProvider } from "@/lib/session-decrypt";
 import { DemoStoreProvider } from "@/lib/demo-store";
+import { WalletPromptProvider } from "@/components/WalletPrompt";
 
 function makeZamaConfig() {
   const origin = typeof window === "undefined" ? "http://localhost:3000" : window.location.origin;
@@ -50,7 +51,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ZamaProvider config={zamaConfig}>
           <SessionPrivacyProvider>
-            <DemoStoreProvider>{children}</DemoStoreProvider>
+            <DemoStoreProvider>
+              <WalletPromptProvider>{children}</WalletPromptProvider>
+            </DemoStoreProvider>
           </SessionPrivacyProvider>
         </ZamaProvider>
       </QueryClientProvider>

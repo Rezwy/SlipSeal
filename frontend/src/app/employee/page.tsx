@@ -17,10 +17,11 @@ import { usdcMockAbi } from "@/lib/abis/usdcMock";
 import { formatTimestamp, formatUsdc } from "@/lib/format";
 import { useSlipSealDecrypt } from "@/hooks/useSlipSealDecrypt";
 import { InteractiveHoverButton } from "@/components/magicui/interactive-hover-button";
-import { UnsealToggleButton } from "@/components/magicui/shiny-button";
+import { PrivacySwitchPill } from "@/components/PrivacySwitchPill";
 import { SealedValue } from "@/components/SealedValue";
 import { UnshieldModal } from "@/components/UnshieldModal";
 import { useDemoStore } from "@/lib/demo-store";
+import { useSessionPrivacy } from "@/lib/session-decrypt";
 
 const PAYROLL_ADDR = (IS_PAYROLL_DEPLOYED
   ? ADDRESSES.payroll
@@ -30,6 +31,7 @@ export default function EmployeePage() {
   const { address, isConnected } = useAccount();
   const { decryptHandles, getDecrypted, clearHandle, pendingKey, error: decryptError } =
     useSlipSealDecrypt();
+  const { getDecrypted: getCachedDecrypted } = useSessionPrivacy();
   const demo = useDemoStore();
 
   const isLive = IS_PAYROLL_DEPLOYED && isConnected;
@@ -136,13 +138,19 @@ export default function EmployeePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-xs font-semibold text-ink-muted">/employee</p>
-          <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Employee Payslip Vault
-          </h2>
+          </h1>
         </div>
-        {!isLive && (
-          <span className="unsealed-badge rounded-md px-3.5 py-1.5 text-xs font-semibold">
+        {!isLive ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
             Interactive Preview
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            Live BSC Testnet
           </span>
         )}
       </div>
@@ -217,7 +225,7 @@ export default function EmployeePage() {
       {/* My Sealed Payslips Table */}
       <section className="card-crisp rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-lg font-bold text-ink">My Sealed Payslips</h3>
+          <h2 className="text-lg font-bold text-ink">My Sealed Payslips</h2>
           {isLive && employeeOrgIds && employeeOrgIds.length > 0 && (
             <select
               value={selectedOrgId?.toString() ?? ""}
@@ -298,10 +306,10 @@ export default function EmployeePage() {
                           )}
                         </td>
                         <td className="px-4 py-4 text-right">
-                          <UnsealToggleButton
+                          <PrivacySwitchPill
                             isUnsealed={unsealed}
                             isBusy={busy}
-                            onClick={() => {
+                            onToggle={() => {
                               if (unsealed) {
                                 clearHandle(slip.gross);
                                 clearHandle(slip.bonus);
@@ -375,10 +383,10 @@ export default function EmployeePage() {
                         )}
                       </td>
                       <td className="px-4 py-4 text-right">
-                        <UnsealToggleButton
+                        <PrivacySwitchPill
                           isUnsealed={revealed}
                           isBusy={busy}
-                          onClick={() => toggleDemoPayslip(slip.id)}
+                          onToggle={() => toggleDemoPayslip(slip.id)}
                         />
                       </td>
                       <td className="px-4 py-4 text-right">
@@ -404,6 +412,9 @@ export default function EmployeePage() {
       <UnshieldModal
         open={unshieldOpen}
         onClose={() => setUnshieldOpen(false)}
+        availableBalance={
+          isLive ? getCachedDecrypted(cusdcHandle as string | undefined) : demo.employeeBalance
+        }
         demoMode={!isLive}
         onSuccess={() => {
           if (isLive) {

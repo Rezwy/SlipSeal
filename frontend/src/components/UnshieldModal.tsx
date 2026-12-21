@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePendingUnshield, useResumeUnshield, useUnshield } from "@zama-fhe/react-sdk";
+import { formatUnits } from "viem";
 import { Check, ExternalLink, Loader2, RefreshCw, X } from "lucide-react";
-import { ADDRESSES, bscScanTxUrl } from "@/lib/contracts";
+import { ADDRESSES, USDC_DECIMALS, bscScanTxUrl } from "@/lib/contracts";
 import { formatUsdc, friendlyError, parseUsdc, shortHex } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { useDemoStore } from "@/lib/demo-store";
@@ -16,11 +17,18 @@ type UnshieldStep = "idle" | "submitting" | "awaiting_proof" | "finalizing" | "d
 interface UnshieldModalProps {
   open: boolean;
   onClose: () => void;
+  availableBalance?: bigint;
   demoMode?: boolean;
   onSuccess?: () => void;
 }
 
-export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: UnshieldModalProps) {
+export function UnshieldModal({
+  open,
+  onClose,
+  availableBalance,
+  demoMode = false,
+  onSuccess,
+}: UnshieldModalProps) {
   const { mutateAsync: unshield, isPending } = useUnshield(ADDRESSES.cusdcMock);
   const { mutateAsync: resumeUnshield, isPending: isResuming } = useResumeUnshield(
     ADDRESSES.cusdcMock,
@@ -41,22 +49,58 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
     step === "submitting" ||
     step === "awaiting_proof" ||
     step === "finalizing";
+  const effectiveBalance = availableBalance ?? (demoMode ? demo.employeeBalance : undefined);
+  const trimmedInput = amountInput.trim();
   const parsedPreview = parseUsdc(amountInput);
 
-  const resetAndClose = () => {
+  const inlineValidationError = (() => {
+    if (step !== "idle" || !trimmedInput) return null;
+    if (parsedPreview === null || parsedPreview <= 0n) {
+      return "Enter a valid positive cUSDCMock amount (up to 6 decimals).";
+    }
+    if (effectiveBalance !== undefined && parsedPreview > effectiveBalance) {
+      return `Amount exceeds available cUSDCMock balance (Max: ${formatUsdc(effectiveBalance)} cUSDC).`;
+    }
+    return null;
+  })();
+
+  const displayedError = error ?? inlineValidationError;
+  const canSubmit =
+    !busy &&
+    Boolean(trimmedInput) &&
+    parsedPreview !== null &&
+    parsedPreview > 0n &&
+    (effectiveBalance === undefined || parsedPreview <= effectiveBalance);
+
+  const resetAndClose = useCallback(() => {
     setStep("idle");
     setError(null);
     setUnwrapTxHash(null);
     setFinalizeTxHash(null);
     onClose();
-  };
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy) resetAndClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [busy, open, resetAndClose]);
 
   const handleUnshield = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const parsed = parseUsdc(amountInput);
     if (!parsed || parsed <= 0n) {
-      setError("Enter a valid positive cUSDCMock amount.");
+      setError("Enter a valid positive cUSDCMock amount (up to 6 decimals).");
+      return;
+    }
+    if (effectiveBalance !== undefined && parsed > effectiveBalance) {
+      setError(
+        `Amount exceeds available cUSDCMock balance (Max: ${formatUsdc(effectiveBalance)} cUSDC).`,
+      );
       return;
     }
 
@@ -148,19 +192,28 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-xs"
+          onClick={() => {
+            if (!busy) resetAndClose();
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
         >
           <motion.div
             layout
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="unshield-modal-title"
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ type: "spring", stiffness: 360, damping: 32 }}
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-ink">Unshield to Public USDC</h2>
+                <h2 id="unshield-modal-title" className="text-lg font-bold text-ink">
+                  Unshield to Public USDC
+                </h2>
                 <p className="mt-0.5 text-sm text-ink-secondary">
                   Convert confidential cUSDC to public unshielded USDCMock
                 </p>
@@ -176,32 +229,56 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
             </div>
 
             {/* Conversion Amount Box */}
-            <div className="mt-5 rounded-xl border border-line-strong bg-elevated p-4">
-              <label
-                htmlFor="unshield-amount"
-                className="text-xs font-bold uppercase tracking-wider text-ink-muted"
-              >
-                Conversion Amount
-              </label>
+            <form
+              id="unshield-form"
+              onSubmit={handleUnshield}
+              className="mt-5 rounded-xl border border-line-strong bg-elevated p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="unshield-amount"
+                  className="text-xs font-bold uppercase tracking-wider text-ink-muted"
+                >
+                  Conversion Amount
+                </label>
+                {effectiveBalance !== undefined && step === "idle" && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setError(null);
+                      setAmountInput(formatUnits(effectiveBalance, USDC_DECIMALS));
+                    }}
+                    className="cursor-pointer font-mono text-xs font-semibold text-emerald-accent hover:underline disabled:opacity-50"
+                  >
+                    Max: {formatUsdc(effectiveBalance)} cUSDC
+                  </button>
+                )}
+              </div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <input
                   id="unshield-amount"
                   type="text"
                   inputMode="decimal"
                   value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
+                  aria-invalid={Boolean(displayedError)}
+                  onChange={(e) => {
+                    setError(null);
+                    setAmountInput(e.target.value);
+                  }}
                   disabled={busy || step === "done"}
                   placeholder="1500"
-                  className="w-36 rounded-lg border-[1.5px] border-line-strong bg-surface px-3 py-1.5 font-mono text-base font-semibold tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-70"
+                  className="w-36 rounded-lg border-[1.5px] border-line-strong bg-white px-3 py-1.5 font-mono text-base font-semibold tabular-nums text-ink outline-none focus:border-emerald-accent disabled:opacity-70"
                 />
                 <span className="font-mono text-sm font-medium text-ink-secondary">cUSDC</span>
                 <span className="text-ink-muted">→</span>
                 <span className="font-mono text-sm font-bold tabular-nums text-ink">
-                  {parsedPreview ? formatUsdc(parsedPreview) : "0.00"} USDCMock
+                  {parsedPreview && parsedPreview > 0n ? formatUsdc(parsedPreview) : "0.00"}{" "}
+                  USDCMock
                 </span>
                 <span className="font-mono text-xs font-medium text-ink-muted">(1:1)</span>
               </div>
-            </div>
+            </form>
 
             {/* Pending unwrap recovery */}
             {!demoMode && pendingUnshield && step === "idle" && (
@@ -333,26 +410,27 @@ export function UnshieldModal({ open, onClose, demoMode = false, onSuccess }: Un
               FHE decryption proof is validated by decentralized threshold key-shares.
             </p>
 
-            {error && (
-              <p className="danger-badge mt-3 rounded-lg px-3.5 py-2.5 text-sm font-medium">
-                {error}
+            {displayedError && (
+              <p
+                role="alert"
+                className="danger-badge mt-3 rounded-lg px-3.5 py-2.5 text-sm font-medium"
+              >
+                {displayedError}
               </p>
             )}
 
             <div className="mt-5 flex items-center justify-between gap-3">
-              <Button variant="outline" onClick={resetAndClose}>
+              <Button variant="outline" onClick={resetAndClose} disabled={busy}>
                 {step === "done" ? "Close" : "Cancel"}
               </Button>
 
               {step === "done" ? (
                 <Button onClick={resetAndClose}>Done</Button>
               ) : (
-                <form onSubmit={handleUnshield}>
-                  <Button type="submit" disabled={busy}>
-                    {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                    <span>{busy ? "Processing FHE Proof…" : "Start Unshield"}</span>
-                  </Button>
-                </form>
+                <Button type="submit" form="unshield-form" disabled={!canSubmit}>
+                  {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+                  <span>{busy ? "Processing FHE Proof…" : "Start Unshield"}</span>
+                </Button>
               )}
             </div>
           </motion.div>

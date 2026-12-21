@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  CheckCircle2,
   ExternalLink,
-  Eye,
-  EyeOff,
   Loader2,
   Lock,
   LockKeyhole,
@@ -19,8 +18,9 @@ import { bscScanTxUrl } from "@/lib/contracts";
 import { shortHex } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { BorderBeam } from "@/components/magicui/border-beam";
-import { DecryptedText } from "@/components/magicui/decrypted-text";
 import { NumberTicker } from "@/components/magicui/number-ticker";
+import { PrivacySwitchPill } from "@/components/PrivacySwitchPill";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type Perspective = "employee" | "auditor" | "stranger";
@@ -47,94 +47,6 @@ const PERSPECTIVES: { id: Perspective; label: string; icon: typeof User }[] = [
   { id: "auditor", label: "Auditor (Aggregate)", icon: ShieldCheck },
   { id: "stranger", label: "Unauthorized", icon: LockKeyhole },
 ];
-
-interface PrivacySwitchPillProps {
-  isUnsealed: boolean;
-  isBusy: boolean;
-  isLocked: boolean;
-  onToggle: () => void;
-}
-
-function PrivacySwitchPill({ isUnsealed, isBusy, isLocked, onToggle }: PrivacySwitchPillProps) {
-  const reduced = useReducedMotion();
-
-  if (isLocked) {
-    return (
-      <button
-        type="button"
-        disabled
-        aria-pressed={false}
-        aria-label="ACL Locked — unauthorized wallet cannot decrypt this payload"
-        title="Unauthorized wallet lacks FHE.allow permission"
-        className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-red-200/90 bg-red-50/80 px-2.5 py-1 text-xs font-semibold text-red-700 select-none"
-      >
-        <span className="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-red-200/90 p-0.5">
-          <span className="flex h-3 w-3 items-center justify-center rounded-full bg-red-50 text-red-600 shadow-2xs">
-            <LockKeyhole className="h-2 w-2" />
-          </span>
-        </span>
-        <span className="inline-flex items-center gap-1 whitespace-nowrap">
-          <LockKeyhole className="h-3.5 w-3.5" />
-          <span>ACL Locked</span>
-        </span>
-      </button>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      disabled={isBusy}
-      aria-pressed={isUnsealed}
-      aria-label={isUnsealed ? "Hide decrypted values" : "Unseal encrypted values"}
-      className={cn(
-        "inline-flex cursor-pointer items-center gap-2 rounded-full border bg-white px-2.5 py-1 text-xs font-semibold shadow-2xs transition-all duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent disabled:cursor-wait disabled:opacity-80",
-        isBusy
-          ? "border-sky-200 text-sky-700"
-          : isUnsealed
-            ? "border-emerald-200 text-emerald-800 hover:border-emerald-400 hover:bg-emerald-50/40"
-            : "border-neutral-200 text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50",
-      )}
-    >
-      <span
-        className={cn(
-          "relative inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200",
-          isBusy ? "bg-sky-500" : isUnsealed ? "bg-[#059669]" : "bg-neutral-300",
-        )}
-      >
-        <motion.span
-          layout
-          transition={
-            reduced ? { duration: 0.01 } : { type: "spring", stiffness: 520, damping: 32 }
-          }
-          className={cn(
-            "h-3 w-3 rounded-full bg-white shadow-xs",
-            isUnsealed && !isBusy ? "ml-auto" : "mr-auto",
-          )}
-        />
-      </span>
-      <span className="inline-flex items-center gap-1 whitespace-nowrap">
-        {isBusy ? (
-          <>
-            <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
-            <span>Checking…</span>
-          </>
-        ) : isUnsealed ? (
-          <>
-            <Eye className="h-3.5 w-3.5 text-[#059669]" />
-            <span>Unsealed</span>
-          </>
-        ) : (
-          <>
-            <EyeOff className="h-3.5 w-3.5 text-neutral-500" />
-            <span>Sealed</span>
-          </>
-        )}
-      </span>
-    </button>
-  );
-}
 
 export function ExplorerComparisonCard({
   title = "What BscScan sees vs what you see",
@@ -203,7 +115,7 @@ export function ExplorerComparisonCard({
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       setPreviewState("unsealed");
-    }, reduced ? 40 : 280);
+    }, reduced ? 40 : 190);
   };
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -274,10 +186,10 @@ export function ExplorerComparisonCard({
           <span>{title}</span>
         </div>
 
-        <div className="flex max-w-full flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {showPerspectiveSwitch && isInteractive && (
             <div
-              className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-neutral-200 bg-neutral-100/90 p-1 sm:inline-flex sm:flex-nowrap"
+              className="flex w-full flex-col gap-1 rounded-xl border border-neutral-200 bg-neutral-100/90 p-1 sm:inline-flex sm:w-auto sm:flex-row sm:flex-nowrap"
               role="tablist"
               aria-label="Viewer ACL role"
               onKeyDown={handleTabKeyDown}
@@ -297,7 +209,7 @@ export function ExplorerComparisonCard({
                     aria-selected={selected}
                     onClick={() => switchPerspective(item.id)}
                     className={cn(
-                      "relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent",
+                      "relative inline-flex w-full shrink-0 cursor-pointer items-center justify-start gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent sm:w-auto sm:justify-center sm:py-1.5",
                       selected ? "text-white" : "text-neutral-600 hover:text-neutral-950",
                     )}
                   >
@@ -492,11 +404,7 @@ export function ExplorerComparisonCard({
                     className="flex w-full flex-wrap items-center justify-between gap-2"
                   >
                     <span className="font-mono text-xl font-bold tracking-tight text-[#DC2626] sm:text-2xl">
-                      <DecryptedText
-                        text="•••••• [CIPHERTEXT]"
-                        durationMs={260}
-                        triggerKey="denied"
-                      />
+                      •••••• [CIPHERTEXT]
                     </span>
                     <span className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-red-200/90 bg-red-50/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-red-700">
                       <ShieldAlert className="h-3 w-3" />
@@ -532,13 +440,13 @@ export function ExplorerComparisonCard({
                     transition={{ duration: reduced ? 0.01 : 0.18 }}
                     className="flex w-full flex-wrap items-center justify-between gap-2"
                   >
-                    <span className="font-mono text-2xl font-bold tracking-tight text-emerald-accent sm:text-3xl">
+                    <span className="min-w-[11ch] font-mono text-2xl font-bold tracking-tight tabular-nums text-emerald-accent sm:text-3xl">
                       {isInteractive ? (
                         <NumberTicker
                           value={activeAmount}
                           prefix="$"
                           suffix=" cUSDC"
-                          durationMs={reduced ? 1 : 280}
+                          durationMs={reduced ? 1 : 200}
                         />
                       ) : (
                         authorizedValue
@@ -576,11 +484,7 @@ export function ExplorerComparisonCard({
                       <div className="flex items-center justify-between gap-4">
                         <dt className="text-ink-muted">Payload</dt>
                         <dd className="font-mono font-semibold text-neutral-600">
-                          <DecryptedText
-                            text="0x9f3a...c21b (No FHE.allow)"
-                            durationMs={260}
-                            triggerKey="stranger-payload"
-                          />
+                          0x9f3a...c21b (No FHE.allow)
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-4">
@@ -602,15 +506,9 @@ export function ExplorerComparisonCard({
                               : "text-ink",
                           )}
                         >
-                          {isSealed ? (
-                            "•••••• Aggregate Total (•••)"
-                          ) : (
-                            <DecryptedText
-                              text="Period #4 Aggregate Total (5 Members)"
-                              durationMs={260}
-                              triggerKey="auditor-scope"
-                            />
-                          )}
+                          {isSealed
+                            ? "•••••• Aggregate Total (•••)"
+                            : "Period #4 Aggregate Total (5 Members)"}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-4">
@@ -638,11 +536,7 @@ export function ExplorerComparisonCard({
                       <div className="flex items-center justify-between gap-4">
                         <dt className="text-ink-muted">Recipient</dt>
                         <dd className="font-semibold text-ink">
-                          <DecryptedText
-                            text={recipientLabel ?? "Elena Rostova · Lead Engineer"}
-                            durationMs={240}
-                            triggerKey={`employee-recipient-${previewState}`}
-                          />
+                          {recipientLabel ?? "Elena Rostova · Lead Engineer"}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-4">
@@ -716,20 +610,120 @@ export function ExplorerComparisonCard({
 
 export function ExplorerComparisonBanner() {
   const { latestProof, dismissProof } = useSessionPrivacy();
+  const [detailsProofId, setDetailsProofId] = useState<string | null>(null);
+  const detailsOpen = Boolean(latestProof && detailsProofId === latestProof.id);
+  const setDetailsOpen = (open: boolean) => {
+    setDetailsProofId(open && latestProof ? latestProof.id : null);
+  };
 
-  if (!latestProof) return null;
+  useEffect(() => {
+    if (!detailsOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDetailsProofId(null);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [detailsOpen]);
 
   return (
-    <div className="mb-6">
-      <ExplorerComparisonCard
-        title={`${latestProof.action} confirmed on BSC Testnet`}
-        handle={latestProof.handle ?? latestProof.txHash}
-        txHash={latestProof.txHash}
-        txUrl={bscScanTxUrl(latestProof.txHash)}
-        authorizedValue={latestProof.localPlaintext || "Authorized state updated"}
-        roleNote={latestProof.roleNote}
-        onDismiss={dismissProof}
-      />
-    </div>
+    <>
+      <AnimatePresence>
+        {latestProof && (
+          <motion.div
+            key={latestProof.id}
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            className="fixed bottom-4 right-4 z-40 w-[calc(100vw-2rem)] max-w-md rounded-2xl border border-neutral-200 bg-white p-4 shadow-xl sm:bottom-5 sm:right-5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-2.5">
+                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700">
+                  <CheckCircle2 className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                    Confirmed on BSC Testnet
+                  </p>
+                  <p className="mt-0.5 truncate text-sm font-bold text-neutral-950">
+                    {latestProof.action}
+                  </p>
+                  <p className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-neutral-700">
+                    {latestProof.localPlaintext || "Authorized state updated"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={dismissProof}
+                aria-label="Dismiss confirmation"
+                className="cursor-pointer rounded-lg p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-accent"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3">
+              <a
+                href={bscScanTxUrl(latestProof.txHash)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-xs font-medium text-neutral-600 transition-colors hover:text-emerald-700"
+              >
+                <span>Tx: {shortHex(latestProof.txHash, 6, 4)}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={dismissProof}>
+                  Dismiss
+                </Button>
+                <Button size="sm" onClick={() => setDetailsOpen(true)}>
+                  View details
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {latestProof && detailsOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setDetailsOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Transaction privacy comparison"
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 6 }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-xl"
+            >
+              <ExplorerComparisonCard
+                title={`${latestProof.action} confirmed on BSC Testnet`}
+                handle={latestProof.handle ?? latestProof.txHash}
+                txHash={latestProof.txHash}
+                txUrl={bscScanTxUrl(latestProof.txHash)}
+                authorizedValue={latestProof.localPlaintext || "Authorized state updated"}
+                roleNote={latestProof.roleNote}
+                onDismiss={() => setDetailsOpen(false)}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

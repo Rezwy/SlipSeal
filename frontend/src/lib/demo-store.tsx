@@ -188,6 +188,7 @@ const INITIAL_PERIODS: DemoAuditPeriod[] = [
 
 interface DemoStoreValue {
   vaultBalance: bigint;
+  vaultBalanceHandle: `0x${string}`;
   employeeBalance: bigint;
   publicUsdcBalance: bigint;
   auditorAddress: `0x${string}`;
@@ -200,20 +201,53 @@ interface DemoStoreValue {
   setBonusAdjustment: (id: string, bonus: bigint) => void;
   shieldTokens: (amount: bigint) => void;
   unshieldTokens: (amount: bigint) => void;
-  runDemoPayroll: (periodLabel: string) => { totalPaid: bigint; recipients: number; txHash: `0x${string}` };
+  runDemoPayroll: (periodLabel: string) => { totalPaid: bigint; recipients: number; txHash: `0x${string}`; periodHandle: `0x${string}` };
   setAuditorAddress: (addr: `0x${string}`) => void;
 }
 
 const DemoStoreContext = createContext<DemoStoreValue | null>(null);
 
+const INITIAL_VAULT_HANDLE: `0x${string}` =
+  "0x3a81c4f9e20b6d5714c9a2e8b0f3d6c5a7e19b4d2f6a8c0e3d5b7a9c1e4f2d8a";
+
 function fakeHash(seed: string): `0x${string}` {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+  let out = "";
+  for (let round = 0; round < 8; round++) {
+    let h = (2166136261 + round * 2654435761) >>> 0;
+    const keyed = `${seed}:${round}`;
+    for (let i = 0; i < keyed.length; i++) {
+      h ^= keyed.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    out += h.toString(16).padStart(8, "0");
   }
-  const part = (h >>> 0).toString(16).padStart(8, "0");
-  return `0x${part.repeat(8)}` as `0x${string}`;
+  return `0x${out}` as `0x${string}`;
+}
+
+const MONTH_ABBR: Record<string, string> = {
+  january: "Jan",
+  february: "Feb",
+  march: "Mar",
+  april: "Apr",
+  may: "May",
+  june: "Jun",
+  july: "Jul",
+  august: "Aug",
+  september: "Sep",
+  october: "Oct",
+  november: "Nov",
+  december: "Dec",
+};
+
+function formatDemoPeriodDate(periodLabel: string): string {
+  const match = periodLabel.trim().match(/^([a-zA-Z]+)\s+(\d{4})$/);
+  if (match) {
+    const abbr = MONTH_ABBR[match[1].toLowerCase()];
+    if (abbr) {
+      return `Scheduled · ${abbr} ${match[2]}`;
+    }
+  }
+  return "Preview Batch";
 }
 
 function getInitials(name: string): string {
@@ -223,6 +257,7 @@ function getInitials(name: string): string {
 
 export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
   const [vaultBalance, setVaultBalance] = useState<bigint>(48_250_000_000n);
+  const [vaultBalanceHandle, setVaultBalanceHandle] = useState<`0x${string}`>(INITIAL_VAULT_HANDLE);
   const [employeeBalance, setEmployeeBalance] = useState<bigint>(4_500_000_000n);
   const [publicUsdcBalance, setPublicUsdcBalance] = useState<bigint>(12_000_000_000n);
   const [auditorAddress, setAuditorAddress] = useState<`0x${string}`>(
@@ -266,6 +301,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
   const shieldTokens = useCallback((amount: bigint) => {
     setPublicUsdcBalance((prev) => (prev >= amount ? prev - amount : 0n));
     setVaultBalance((prev) => prev + amount);
+    setVaultBalanceHandle(fakeHash(`vault-shield-${Date.now()}-${amount.toString()}`));
   }, []);
 
   const unshieldTokens = useCallback((amount: bigint) => {
@@ -288,20 +324,22 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
         total += paid;
         remaining -= paid;
       }
-      const txHash = fakeHash(`payroll-${periodLabel}-${Date.now()}`);
+      const nonce = Date.now();
+      const txHash = fakeHash(`payroll-tx-${periodLabel}-${nonce}`);
+      const periodHandle = fakeHash(`payroll-period-total-${periodLabel}-${nonce}`);
+      const nextVaultHandle = fakeHash(`vault-after-payroll-${periodLabel}-${nonce}-${remaining.toString()}`);
+      const displayDate = formatDemoPeriodDate(periodLabel);
+
       setVaultBalance(remaining);
+      setVaultBalanceHandle(nextVaultHandle);
       setPeriods((prev) => [
         {
           id: (prev[0]?.id ?? 0) + 1,
           label: periodLabel,
-          date: new Intl.DateTimeFormat("en-US", {
-            month: "short",
-            day: "2-digit",
-            year: "numeric",
-          }).format(new Date()),
+          date: displayDate,
           recipientCount: active.length,
           totalAmount: total,
-          totalHandle: txHash,
+          totalHandle: periodHandle,
           txHash,
         },
         ...prev,
@@ -311,25 +349,21 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
         const net = firstEmp.salaryAmount + firstEmp.bonusAmount - firstEmp.deductionAmount;
         setPayslips((prev) => [
           {
-            id: `ps-${Date.now()}`,
+            id: `ps-${nonce}`,
             periodLabel,
-            date: new Intl.DateTimeFormat("en-US", {
-              month: "short",
-              day: "2-digit",
-              year: "numeric",
-            }).format(new Date()),
+            date: displayDate,
             organization: "SlipSeal Labs",
             grossAmount: firstEmp.salaryAmount + firstEmp.bonusAmount,
             bonusAmount: firstEmp.bonusAmount,
             deductionAmount: firstEmp.deductionAmount,
             netAmount: net > 0n ? net : 0n,
-            handle: txHash,
+            handle: fakeHash(`payslip-${firstEmp.id}-${periodLabel}-${nonce}`),
             txHash,
           },
           ...prev,
         ]);
       }
-      return { totalPaid: total, recipients: active.length, txHash };
+      return { totalPaid: total, recipients: active.length, txHash, periodHandle };
     },
     [employees, vaultBalance],
   );
@@ -337,6 +371,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       vaultBalance,
+      vaultBalanceHandle,
       employeeBalance,
       publicUsdcBalance,
       auditorAddress,
@@ -367,6 +402,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       unshieldTokens,
       unshieldedHistoryCount,
       vaultBalance,
+      vaultBalanceHandle,
     ],
   );
 

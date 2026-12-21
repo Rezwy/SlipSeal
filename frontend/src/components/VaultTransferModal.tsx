@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAccount, usePublicClient, useReadContract, useWriteContract } from "wagmi";
 import { useEncrypt } from "@zama-fhe/react-sdk";
@@ -34,7 +34,7 @@ export function VaultTransferModal({
   const publicClient = usePublicClient();
   const { writeContractAsync } = useWriteContract();
   const encrypt = useEncrypt();
-  const { recordProof } = useSessionPrivacy();
+  const { recordProof, getDecrypted } = useSessionPrivacy();
 
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const [amountInput, setAmountInput] = useState("1000");
@@ -52,12 +52,36 @@ export function VaultTransferModal({
     query: { enabled: open && isConnected && Boolean(address) },
   });
 
-  const handleClose = () => {
+  const decryptedWalletBalance = getDecrypted(walletCusdcHandle as string | undefined);
+  const trimmedInput = amountInput.trim();
+  const parsedAmount = parseUsdc(amountInput);
+  const inlineValidationError = (() => {
+    if (!trimmedInput) return null;
+    if (parsedAmount === null || parsedAmount <= 0n) {
+      return "Enter a valid positive cUSDCMock amount (up to 6 decimals).";
+    }
+    if (mode === "deposit" && decryptedWalletBalance !== undefined && parsedAmount > decryptedWalletBalance) {
+      return `Amount exceeds available cUSDCMock balance (Max: ${formatUsdc(decryptedWalletBalance)} cUSDC).`;
+    }
+    return null;
+  })();
+  const displayedError = error ?? inlineValidationError;
+
+  const handleClose = useCallback(() => {
     if (busy) return;
     setError(null);
     setStepNote(null);
     onClose();
-  };
+  }, [busy, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy) handleClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [busy, handleClose, open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,6 +104,12 @@ export function VaultTransferModal({
     const parsed = parseUsdc(amountInput);
     if (!parsed || parsed <= 0n) {
       setError("Enter a valid positive cUSDCMock amount (up to 6 decimals).");
+      return;
+    }
+    if (mode === "deposit" && decryptedWalletBalance !== undefined && parsed > decryptedWalletBalance) {
+      setError(
+        `Amount exceeds available cUSDCMock balance (Max: ${formatUsdc(decryptedWalletBalance)} cUSDC).`,
+      );
       return;
     }
 
@@ -160,19 +190,24 @@ export function VaultTransferModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-xs"
+          onClick={handleClose}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
         >
           <motion.div
             layout
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vault-transfer-title"
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ type: "spring", stiffness: 360, damping: 32 }}
-            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-ink">
+                <h2 id="vault-transfer-title" className="text-lg font-bold text-ink">
                   {mode === "deposit" ? "Deposit to Payroll Vault" : "Withdraw from Payroll Vault"}
                 </h2>
                 <p className="mt-0.5 text-sm text-ink-secondary">
@@ -256,7 +291,11 @@ export function VaultTransferModal({
                     type="text"
                     inputMode="decimal"
                     value={amountInput}
-                    onChange={(e) => setAmountInput(e.target.value)}
+                    aria-invalid={Boolean(displayedError)}
+                    onChange={(e) => {
+                      setError(null);
+                      setAmountInput(e.target.value);
+                    }}
                     disabled={busy}
                     placeholder="1000"
                     className="w-full bg-transparent font-mono text-base font-medium tabular-nums text-ink outline-none placeholder:text-ink-muted"
@@ -276,9 +315,9 @@ export function VaultTransferModal({
                   {stepNote}
                 </p>
               )}
-              {error && (
-                <p className="danger-badge rounded-lg px-3.5 py-2.5 text-sm font-medium">
-                  {error}
+              {displayedError && (
+                <p role="alert" className="danger-badge rounded-lg px-3.5 py-2.5 text-sm font-medium">
+                  {displayedError}
                 </p>
               )}
 
@@ -286,7 +325,10 @@ export function VaultTransferModal({
                 <Button variant="outline" onClick={handleClose} disabled={busy}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={busy || !orgId}>
+                <Button
+                  type="submit"
+                  disabled={busy || !orgId || Boolean(inlineValidationError) || !trimmedInput}
+                >
                   {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>
                     {busy

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 interface NumberTickerProps {
@@ -13,7 +14,7 @@ interface NumberTickerProps {
   className?: string;
 }
 
-const HEX_CHARS = "0123456789ABCDEF";
+const SCRAMBLE_DIGITS = "0123456789";
 
 function formatNumber(val: number, decimals: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -31,17 +32,15 @@ export function NumberTicker({
   prefix = "",
   suffix = "",
   decimals = 2,
-  durationMs = 320,
+  durationMs = 200,
   className,
 }: NumberTickerProps) {
+  const reduced = useReducedMotion();
   const targetStr = formatNumber(value, decimals);
   const [display, setDisplay] = useState(targetStr);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (reduced) return;
 
     let frame = 0;
     const start = performance.now();
@@ -55,15 +54,15 @@ export function NumberTicker({
         return;
       }
 
-      // First 45%: brief hex scramble; final 55%: settle digits left-to-right
-      const revealedCount = Math.floor(targetStr.length * Math.max(0, (progress - 0.15) / 0.85));
+      // Brief numeric-only roll to prevent garbled hex width shifts.
+      const revealedCount = Math.floor(targetStr.length * Math.max(0, (progress - 0.1) / 0.9));
       let next = "";
       for (let i = 0; i < targetStr.length; i++) {
         const ch = targetStr[i];
         if (ch === "," || ch === "." || i < revealedCount) {
           next += ch;
         } else {
-          next += HEX_CHARS[(i * 7 + Math.floor(elapsed / 28)) % HEX_CHARS.length];
+          next += SCRAMBLE_DIGITS[(i * 7 + Math.floor(elapsed / 26)) % SCRAMBLE_DIGITS.length];
         }
       }
       setDisplay(next);
@@ -72,12 +71,12 @@ export function NumberTicker({
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [durationMs, targetStr]);
+  }, [durationMs, reduced, targetStr]);
 
   return (
-    <span className={cn("font-mono tabular-nums", className)}>
+    <span className={cn("inline-block font-mono tabular-nums", className)}>
       {prefix}
-      {display}
+      {reduced ? targetStr : display}
       {suffix}
     </span>
   );

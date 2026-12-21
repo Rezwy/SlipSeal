@@ -49,7 +49,11 @@ export function TestnetSetupBanner({
   };
 
   const handleStep2 = () => {
-    if (isConnected && onRightNetwork && !hasUsdc) {
+    if (!isConnected) {
+      onConnect();
+      return;
+    }
+    if (onRightNetwork && !hasUsdc) {
       onMint();
       return;
     }

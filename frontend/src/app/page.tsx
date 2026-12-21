@@ -6,7 +6,6 @@ import { motion } from "motion/react";
 import {
   useAccount,
   useBalance,
-  useConnect,
   usePublicClient,
   useReadContract,
   useSwitchChain,
@@ -56,14 +55,15 @@ import { UnshieldModal } from "@/components/UnshieldModal";
 import { TestnetSetupBanner } from "@/components/TestnetSetupBanner";
 import { Button } from "@/components/ui/button";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
+import { useWalletPrompt } from "@/components/WalletPrompt";
 
 export default function OverviewPage() {
   const { address, isConnected, chainId } = useAccount();
-  const { connect, connectors, isPending: isConnecting } = useConnect();
+  const { connectOrPrompt, isConnecting } = useWalletPrompt();
   const publicClient = usePublicClient();
   const { switchChainAsync } = useSwitchChain();
   const { writeContractAsync } = useWriteContract();
-  const { recordProof } = useSessionPrivacy();
+  const { recordProof, getDecrypted } = useSessionPrivacy();
 
   const mintBtnRef = useRef<HTMLButtonElement>(null);
   const [shieldOpen, setShieldOpen] = useState(false);
@@ -75,12 +75,7 @@ export default function OverviewPage() {
 
   const handleConnectWallet = () => {
     setMintError(null);
-    const connector = connectors[0];
-    if (!connector) {
-      setMintError("No browser wallet detected. Install MetaMask or Rabby to continue.");
-      return;
-    }
-    connect({ connector });
+    connectOrPrompt();
   };
 
   const handleFocusMint = () => {
@@ -193,7 +188,7 @@ export default function OverviewPage() {
           </span>
 
           <h1 className="mt-4 text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-[54px] lg:leading-[1.06]">
-            <DecryptedText text="Confidential" durationMs={600} /> Web3 Payroll.
+            <DecryptedText text="Confidential" durationMs={600} />{" "}Web3 Payroll.
             <br />
             Sealed on <span className="text-emerald-accent">BNB Chain</span>.
           </h1>
@@ -780,9 +775,11 @@ export default function OverviewPage() {
                     href={bscScanAddressUrl(ADDRESSES.usdcMock)}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-ink-muted hover:text-ink"
+                    aria-label="View USDCMock contract on BscScan"
+                    className="inline-flex items-center gap-1 font-semibold text-ink-muted transition-colors hover:text-emerald-accent hover:underline"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>BscScan</span>
+                    <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
                 <p className="mt-2 font-mono text-xl font-bold tabular-nums text-ink">
@@ -936,6 +933,11 @@ export default function OverviewPage() {
       <UnshieldModal
         open={unshieldOpen}
         onClose={() => setUnshieldOpen(false)}
+        availableBalance={
+          !IS_PAYROLL_DEPLOYED || !isConnected
+            ? undefined
+            : getDecrypted(cusdcHandle as string | undefined)
+        }
         demoMode={!IS_PAYROLL_DEPLOYED || !isConnected}
         onSuccess={() => {
           refetchUsdc();

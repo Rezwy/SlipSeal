@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   useAccount,
@@ -41,7 +41,7 @@ import { SealedValue } from "@/components/SealedValue";
 import { ShieldModal } from "@/components/ShieldModal";
 import { VaultTransferModal } from "@/components/VaultTransferModal";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
-import { UnsealToggleButton } from "@/components/magicui/shiny-button";
+import { PrivacySwitchPill } from "@/components/PrivacySwitchPill";
 import { Button } from "@/components/ui/button";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { useDemoStore } from "@/lib/demo-store";
@@ -91,6 +91,19 @@ export default function EmployerPage() {
   const [empAddress, setEmpAddress] = useState("");
   const [empSalary, setEmpSalary] = useState("");
   const [empBusy, setEmpBusy] = useState(false);
+  const [empError, setEmpError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!addModalOpen && !createOrgOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (addModalOpen && !empBusy) setAddModalOpen(false);
+        if (createOrgOpen && !orgBusy) setCreateOrgOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [addModalOpen, createOrgOpen, empBusy, orgBusy]);
 
   const [newAuditor, setNewAuditor] = useState("");
   const [grantPeriodId, setGrantPeriodId] = useState("1");
@@ -326,14 +339,15 @@ export default function EmployerPage() {
   const handleAddEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setEmpError(null);
     setStatusMsg(null);
     const parsedSalary = parseUsdc(empSalary);
     if (!isAddress(empAddress.trim())) {
-      setError("Enter a valid EVM wallet address.");
+      setEmpError("Enter a valid EVM wallet address.");
       return;
     }
     if (!parsedSalary || parsedSalary <= 0n) {
-      setError("Enter a valid positive monthly base salary.");
+      setEmpError("Enter a valid positive monthly base salary (up to 6 decimals).");
       return;
     }
 
@@ -347,17 +361,18 @@ export default function EmployerPage() {
       setEmpName("");
       setEmpAddress("");
       setEmpSalary("");
+      setEmpError(null);
       setAddModalOpen(false);
       setStatusMsg("Added employee with sealed ciphertext handle (Interactive Preview).");
       return;
     }
 
     if (!selectedOrgId || !address) {
-      setError("Create or select an organization first.");
+      setEmpError("Create or select an organization first.");
       return;
     }
     if (wrongNetwork) {
-      setError("Switch your wallet to BSC Testnet (Chain ID 97) first.");
+      setEmpError("Switch your wallet to BSC Testnet (Chain ID 97) first.");
       return;
     }
 
@@ -385,10 +400,11 @@ export default function EmployerPage() {
       setEmpName("");
       setEmpAddress("");
       setEmpSalary("");
+      setEmpError(null);
       setAddModalOpen(false);
       setStatusMsg("Employee salary saved on-chain as euint64 ciphertext.");
     } catch (err) {
-      setError(friendlyError(err));
+      setEmpError(friendlyError(err));
     } finally {
       setEmpBusy(false);
     }
@@ -412,7 +428,7 @@ export default function EmployerPage() {
           recordProof({
             action: `Run Batch Payroll (${periodLabel.trim() || "January 2027"})`,
             txHash: res.txHash,
-            handle: res.txHash,
+            handle: res.periodHandle,
             localPlaintext: `$${formatUsdc(res.totalPaid)} cUSDC`,
             roleNote:
               "Individual payslips stay encrypted for each recipient + Admin. Aggregate total shared with Auditor.",
@@ -562,11 +578,13 @@ export default function EmployerPage() {
           </h1>
         </div>
         {!isLive ? (
-          <span className="unsealed-badge rounded-md px-3.5 py-1.5 text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
             Interactive Preview
           </span>
         ) : (
-          <span className="unsealed-badge rounded-md px-3.5 py-1.5 text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
             Live BSC Testnet
           </span>
         )}
@@ -575,12 +593,19 @@ export default function EmployerPage() {
       {!isLive && (
         <div className="card-crisp flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-3 text-sm">
           <p className="text-ink-secondary">
-            <span className="font-bold text-emerald-accent">Preview Workspace</span> — adjust
-            bonuses inline, toggle team members, or run batch payroll locally. Set{" "}
-            <code className="font-mono text-[13px] font-semibold text-ink">
-              NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS
-            </code>{" "}
-            for live BSC Testnet contracts.
+            <span className="font-bold text-amber-700">Preview Workspace</span> — adjust bonuses
+            inline, toggle team members, or run batch payroll locally.{" "}
+            {IS_PAYROLL_DEPLOYED ? (
+              "Connect a wallet on BSC Testnet (97) to interact with live contracts."
+            ) : (
+              <>
+                Set{" "}
+                <code className="font-mono text-[13px] font-semibold text-ink">
+                  NEXT_PUBLIC_SLIPSEAL_PAYROLL_ADDRESS
+                </code>{" "}
+                for live BSC Testnet contracts.
+              </>
+            )}
           </p>
           <span className="font-mono text-xs font-medium text-ink-muted">Session memory only</span>
         </div>
@@ -655,7 +680,7 @@ export default function EmployerPage() {
                 />
               ) : (
                 <SealedValue
-                  handle={latestPeriod?.totalHandle}
+                  handle={demo.vaultBalanceHandle}
                   demoValue={demo.vaultBalance}
                   defaultUnsealed={true}
                   size="md"
@@ -815,7 +840,14 @@ export default function EmployerPage() {
                 placeholder="Period label"
                 className="h-11 w-40 rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 text-sm font-medium text-ink outline-none focus:border-emerald-accent"
               />
-              <Button variant="outline" size="lg" onClick={() => setAddModalOpen(true)}>
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  setEmpError(null);
+                  setAddModalOpen(true);
+                }}
+              >
                 <Plus className="h-4 w-4" />
                 <span>Add Employee</span>
               </Button>
@@ -995,10 +1027,9 @@ export default function EmployerPage() {
                                   <LockOpen className="h-3.5 w-3.5" />
                                   <span>Decrypted Locally</span>
                                 </span>
-                                <UnsealToggleButton
+                                <PrivacySwitchPill
                                   isUnsealed={true}
-                                  onClick={() => toggleDemoRow(emp.id)}
-                                  size="sm"
+                                  onToggle={() => toggleDemoRow(emp.id)}
                                 />
                               </>
                             ) : (
@@ -1010,10 +1041,9 @@ export default function EmployerPage() {
                                   <Lock className="h-3.5 w-3.5" />
                                   <span>Sealed</span>
                                 </span>
-                                <UnsealToggleButton
+                                <PrivacySwitchPill
                                   isUnsealed={false}
-                                  onClick={() => toggleDemoRow(emp.id)}
-                                  size="sm"
+                                  onToggle={() => toggleDemoRow(emp.id)}
                                 />
                               </>
                             )}
@@ -1145,20 +1175,30 @@ export default function EmployerPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-xs"
+            transition={{ duration: 0.16 }}
+            onClick={() => {
+              if (!empBusy) setAddModalOpen(false);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
           >
             <motion.div
               layout
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="add-employee-title"
               initial={{ opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 6 }}
               transition={{ type: "spring", stiffness: 360, damping: 32 }}
-              className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-ink">Add Employee</h2>
-                  <p className="mt-0.5 text-sm text-ink-secondary">
+                  <h2 id="add-employee-title" className="text-lg font-bold text-neutral-950">
+                    Add Employee
+                  </h2>
+                  <p className="mt-0.5 text-sm text-neutral-600">
                     Salary is encrypted client-side as euint64 before sending on-chain.
                   </p>
                 </div>
@@ -1166,7 +1206,7 @@ export default function EmployerPage() {
                   type="button"
                   onClick={() => setAddModalOpen(false)}
                   aria-label="Close modal"
-                  className="rounded-lg p-1.5 text-ink-muted hover:bg-muted-surface hover:text-ink"
+                  className="cursor-pointer rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1174,53 +1214,91 @@ export default function EmployerPage() {
 
               <form onSubmit={handleAddEmployee} className="mt-5 space-y-3.5">
                 <div>
-                  <label className="text-sm font-semibold text-ink-secondary">Display name</label>
+                  <label
+                    htmlFor="emp-display-name"
+                    className="text-sm font-semibold text-neutral-700"
+                  >
+                    Display name
+                  </label>
                   <input
+                    id="emp-display-name"
                     type="text"
                     value={empName}
                     onChange={(e) => setEmpName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 text-sm text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-neutral-300 bg-neutral-50 px-3.5 text-sm text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-emerald-accent focus:bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-ink-secondary">Department</label>
+                  <label
+                    htmlFor="emp-department"
+                    className="text-sm font-semibold text-neutral-700"
+                  >
+                    Department
+                  </label>
                   <input
+                    id="emp-department"
                     type="text"
                     value={empDept}
                     onChange={(e) => setEmpDept(e.target.value)}
                     placeholder="Core Protocol"
-                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 text-sm text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-neutral-300 bg-neutral-50 px-3.5 text-sm text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-emerald-accent focus:bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-ink-secondary">Wallet address</label>
+                  <label
+                    htmlFor="emp-wallet-address"
+                    className="text-sm font-semibold text-neutral-700"
+                  >
+                    Wallet address
+                  </label>
                   <input
+                    id="emp-wallet-address"
                     type="text"
                     value={empAddress}
-                    onChange={(e) => setEmpAddress(e.target.value)}
+                    onChange={(e) => {
+                      setEmpError(null);
+                      setEmpAddress(e.target.value);
+                    }}
                     placeholder="0x…"
                     required
-                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-sm text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-neutral-300 bg-neutral-50 px-3.5 font-mono text-sm text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-emerald-accent focus:bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-ink-secondary">
+                  <label
+                    htmlFor="emp-base-salary"
+                    className="text-sm font-semibold text-neutral-700"
+                  >
                     Monthly base salary (cUSDC)
                   </label>
                   <input
+                    id="emp-base-salary"
                     type="text"
                     inputMode="decimal"
                     value={empSalary}
-                    onChange={(e) => setEmpSalary(e.target.value)}
+                    onChange={(e) => {
+                      setEmpError(null);
+                      setEmpSalary(e.target.value);
+                    }}
                     placeholder="4500"
                     required
-                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-line-strong bg-elevated px-3.5 font-mono text-sm font-medium tabular-nums text-ink outline-none focus:border-emerald-accent"
+                    className="mt-1 h-10 w-full rounded-lg border-[1.5px] border-neutral-300 bg-neutral-50 px-3.5 font-mono text-sm font-medium tabular-nums text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-emerald-accent focus:bg-white"
                   />
                 </div>
 
+                {empError && (
+                  <p role="alert" className="danger-badge rounded-lg px-3.5 py-2.5 text-sm font-medium">
+                    {empError}
+                  </p>
+                )}
+
                 <div className="flex items-center justify-end gap-2.5 pt-2">
-                  <Button variant="outline" onClick={() => setAddModalOpen(false)}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setAddModalOpen(false)}
+                    disabled={empBusy}
+                  >
                     Cancel
                   </Button>
                   <Button type="submit" disabled={empBusy}>
@@ -1266,20 +1344,30 @@ export default function EmployerPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-xs"
+            transition={{ duration: 0.16 }}
+            onClick={() => {
+              if (!orgBusy) setCreateOrgOpen(false);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
           >
             <motion.div
               layout
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="new-org-title"
               initial={{ opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 6 }}
               transition={{ type: "spring", stiffness: 360, damping: 32 }}
-              className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-ink">New Organization</h2>
-                  <p className="mt-0.5 text-sm text-ink-secondary">
+                  <h2 id="new-org-title" className="text-lg font-bold text-neutral-950">
+                    New Organization
+                  </h2>
+                  <p className="mt-0.5 text-sm text-neutral-600">
                     Creates an isolated encrypted vault on BSC Testnet.
                   </p>
                 </div>

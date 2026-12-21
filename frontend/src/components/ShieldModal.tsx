@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useShield } from "@zama-fhe/react-sdk";
+import { formatUnits } from "viem";
 import { Loader2, X } from "lucide-react";
 import { CipherSplitIcon } from "@/components/SlipSealIcons";
-import { ADDRESSES } from "@/lib/contracts";
+import { ADDRESSES, USDC_DECIMALS } from "@/lib/contracts";
 import { formatUsdc, friendlyError, parseUsdc } from "@/lib/format";
 import { useSessionPrivacy } from "@/lib/session-decrypt";
 import { useDemoStore } from "@/lib/demo-store";
@@ -36,12 +37,46 @@ export function ShieldModal({
   const busy = isPending || simPending;
   const effectivePublic = publicBalance ?? (demoMode ? demo.publicUsdcBalance : undefined);
 
+  const trimmedInput = amountInput.trim();
+  const parsedAmount = parseUsdc(amountInput);
+  const inlineValidationError = (() => {
+    if (!trimmedInput) return null;
+    if (parsedAmount === null || parsedAmount <= 0n) {
+      return "Enter a valid positive USDCMock amount (up to 6 decimals).";
+    }
+    if (effectivePublic !== undefined && parsedAmount > effectivePublic) {
+      return `Amount exceeds available balance (Max: ${formatUsdc(effectivePublic)} USDCMock).`;
+    }
+    return null;
+  })();
+
+  const displayedError = error ?? inlineValidationError;
+  const canSubmit =
+    !busy &&
+    Boolean(trimmedInput) &&
+    parsedAmount !== null &&
+    parsedAmount > 0n &&
+    (effectivePublic === undefined || parsedAmount <= effectivePublic);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy) onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [busy, onClose, open]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const parsed = parseUsdc(amountInput);
     if (!parsed || parsed <= 0n) {
       setError("Enter a valid positive USDCMock amount (up to 6 decimals).");
+      return;
+    }
+    if (effectivePublic !== undefined && parsed > effectivePublic) {
+      setError(`Amount exceeds available balance (Max: ${formatUsdc(effectivePublic)} USDCMock).`);
       return;
     }
 
@@ -85,15 +120,22 @@ export function ShieldModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-xs"
+          onClick={() => {
+            if (!busy) onClose();
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
         >
           <motion.div
             layout
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shield-modal-title"
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ type: "spring", stiffness: 360, damping: 32 }}
-            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -101,7 +143,9 @@ export function ShieldModal({
                   <CipherSplitIcon className="h-5 w-5" accentColor="#A7F3D0" />
                 </span>
                 <div>
-                  <h2 className="text-lg font-bold text-ink">Shield USDCMock</h2>
+                  <h2 id="shield-modal-title" className="text-lg font-bold text-ink">
+                    Shield USDCMock
+                  </h2>
                   <p className="text-sm text-ink-secondary">
                     Wrap public ERC-20 into confidential cUSDCMock (1:1)
                   </p>
@@ -126,7 +170,10 @@ export function ShieldModal({
                   {effectivePublic !== undefined && (
                     <button
                       type="button"
-                      onClick={() => setAmountInput((Number(effectivePublic) / 1e6).toString())}
+                      onClick={() => {
+                        setError(null);
+                        setAmountInput(formatUnits(effectivePublic, USDC_DECIMALS));
+                      }}
                       className="cursor-pointer font-mono text-xs font-semibold text-emerald-accent hover:underline"
                     >
                       Max: {formatUsdc(effectivePublic)}
@@ -139,7 +186,11 @@ export function ShieldModal({
                     type="text"
                     inputMode="decimal"
                     value={amountInput}
-                    onChange={(e) => setAmountInput(e.target.value)}
+                    aria-invalid={Boolean(displayedError)}
+                    onChange={(e) => {
+                      setError(null);
+                      setAmountInput(e.target.value);
+                    }}
                     placeholder="2500"
                     className="w-full bg-transparent font-mono text-base font-medium tabular-nums text-ink outline-none placeholder:text-ink-muted"
                   />
@@ -153,15 +204,20 @@ export function ShieldModal({
                   : "Wallet will prompt to approve USDCMock spending (if needed), then confirm the 1:1 wrap into confidential cUSDCMock."}
               </p>
 
-              {error && (
-                <p className="danger-badge rounded-lg px-3.5 py-2.5 text-sm font-medium">{error}</p>
+              {displayedError && (
+                <p
+                  role="alert"
+                  className="danger-badge rounded-lg px-3.5 py-2.5 text-sm font-medium"
+                >
+                  {displayedError}
+                </p>
               )}
 
               <div className="flex items-center justify-end gap-2.5 pt-1">
-                <Button variant="outline" onClick={onClose}>
+                <Button variant="outline" onClick={onClose} disabled={busy}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" disabled={!canSubmit}>
                   {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{busy ? "Shielding…" : "Shield USDCMock"}</span>
                 </Button>

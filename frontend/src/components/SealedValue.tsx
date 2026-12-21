@@ -7,7 +7,7 @@ import type { Address } from "viem";
 import { isInitializedHandle, shortHex } from "@/lib/format";
 import { useSlipSealDecrypt } from "@/hooks/useSlipSealDecrypt";
 import { NumberTicker } from "@/components/magicui/number-ticker";
-import { UnsealToggleButton } from "@/components/magicui/shiny-button";
+import { PrivacySwitchPill } from "@/components/PrivacySwitchPill";
 import { cn } from "@/lib/utils";
 
 interface SealedValueProps {
@@ -154,7 +154,10 @@ export function SealedValue({
                   <span>Decrypted Locally</span>
                 </span>
               )}
-              <UnsealToggleButton isUnsealed={true} onClick={handleHide} size="sm" />
+              <PrivacySwitchPill
+                isUnsealed={true}
+                onToggle={handleHide}
+              />
             </div>
             {!inline && size !== "sm" && (
               <div className="flex flex-wrap items-center gap-2.5">
@@ -205,11 +208,10 @@ export function SealedValue({
                   <span>Sealed</span>
                 </span>
               )}
-              <UnsealToggleButton
+              <PrivacySwitchPill
                 isUnsealed={false}
-                onClick={handleUnseal}
-                unsealLabel={buttonLabel}
-                size="sm"
+                onToggle={handleUnseal}
+                sealedLabel={buttonLabel === "Unseal" ? "Sealed" : buttonLabel}
               />
             </div>
             {!inline && size !== "sm" && (

@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAccount } from "wagmi";
 import type { Address } from "viem";
 
@@ -11,6 +12,7 @@ export interface TxReceiptProof {
   handle?: `0x${string}`;
   localPlaintext?: string;
   roleNote: string;
+  route: string;
   timestamp: number;
 }
 
@@ -20,9 +22,9 @@ interface SessionPrivacyContextValue {
   setDecryptedMany: (entries: Record<string, bigint>) => void;
   clearHandle: (handle: string) => void;
   clearAll: () => void;
-  /** Most recent explorer comparison entries (no plaintext persisted to storage) */
+  /** Most recent explorer comparison entry scoped to the current route */
   latestProof: TxReceiptProof | null;
-  recordProof: (proof: Omit<TxReceiptProof, "id" | "timestamp">) => void;
+  recordProof: (proof: Omit<TxReceiptProof, "id" | "timestamp" | "route">) => void;
   dismissProof: () => void;
 }
 
@@ -35,8 +37,20 @@ function SessionPrivacyState({
   address: Address | undefined;
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const prevPathRef = useRef(pathname);
   const [cache, setCache] = useState<Map<string, bigint>>(() => new Map());
-  const [latestProof, setLatestProof] = useState<TxReceiptProof | null>(null);
+  const [proofState, setProofState] = useState<TxReceiptProof | null>(null);
+
+  // Clear any route-scoped transaction confirmation when navigating to another page.
+  useEffect(() => {
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
+      setProofState(null);
+    }
+  }, [pathname]);
+
+  const latestProof = proofState && proofState.route === pathname ? proofState : null;
 
   const scopeKey = useCallback(
     (handle: string, wallet: Address | undefined = address) =>
@@ -82,15 +96,19 @@ function SessionPrivacyState({
     setCache(new Map());
   }, []);
 
-  const recordProof = useCallback((proof: Omit<TxReceiptProof, "id" | "timestamp">) => {
-    setLatestProof({
-      ...proof,
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      timestamp: Date.now(),
-    });
-  }, []);
+  const recordProof = useCallback(
+    (proof: Omit<TxReceiptProof, "id" | "timestamp" | "route">) => {
+      setProofState({
+        ...proof,
+        route: pathname,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        timestamp: Date.now(),
+      });
+    },
+    [pathname],
+  );
 
-  const dismissProof = useCallback(() => setLatestProof(null), []);
+  const dismissProof = useCallback(() => setProofState(null), []);
 
   const value = useMemo(
     () => ({

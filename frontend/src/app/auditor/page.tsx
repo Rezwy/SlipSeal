@@ -216,13 +216,19 @@ export default function AuditorPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-xs font-semibold text-ink-muted">/auditor</p>
-          <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Selective Audit &amp; Privacy Matrix
-          </h2>
+          </h1>
         </div>
-        {!isLive && (
-          <span className="unsealed-badge rounded-md px-3.5 py-1.5 text-xs font-semibold">
+        {!isLive ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
             Interactive Preview
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            Live BSC Testnet
           </span>
         )}
       </div>
@@ -288,7 +294,7 @@ export default function AuditorPage() {
           <div>
             <div className="flex items-center gap-2">
               <CipherSplitIcon className="h-5 w-5 text-ink" accentColor="#0284C7" />
-              <h3 className="text-lg font-bold text-ink">Period Expenditure Verification</h3>
+              <h2 className="text-lg font-bold text-ink">Period Expenditure Verification</h2>
             </div>
             <p className="mt-1 text-sm text-ink-secondary">
               Auditor only has ACL permission for period aggregates. Individual salaries remain
@@ -408,9 +414,9 @@ export default function AuditorPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-danger-text" />
-            <h3 className="text-base font-bold text-ink">
+            <h2 className="text-base font-bold text-ink">
               Verify Individual Salary Isolation (Negative ACL Check)
-            </h3>
+            </h2>
           </div>
           <p className="text-sm text-ink-secondary">
             {aclProbe === "denied"
@@ -442,7 +448,7 @@ export default function AuditorPage() {
       <section className="card-crisp rounded-xl p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h3 className="text-lg font-bold text-ink">Privacy &amp; ACL Matrix</h3>
+            <h2 className="text-lg font-bold text-ink">Privacy &amp; ACL Matrix</h2>
             <p className="mt-1 text-sm text-ink-secondary">
               Transparent access-control boundaries enforced on BNB Smart Chain by Zama FHEVM ACL.
             </p>
