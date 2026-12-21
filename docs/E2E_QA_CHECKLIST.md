@@ -98,15 +98,22 @@ Prepare **5 distinct test wallets** (e.g., MetaMask accounts) on **BSC Testnet (
 
 ## 3. Negative ACL & Security Verification (Must Fail / Stay Sealed)
 
-- [ ] **Cross-Employee Denial**: While connected as `EMP_B`, confirm `/employee` shows only `EMP_B`'s payslip (`$1,250.00 cUSDC`). Attempting to decrypt `EMP_A`'s payslip handle via SDK/relayer fails ACL authorization.
-- [ ] **Auditor Cannot Read Individual Salaries**: While connected as `AUDITOR_1`, attempting to decrypt `EMP_A`'s `salaryHandle` or `payslip.encryptedNetAmount` fails ACL authorization.
+- [x] **Cross-Employee Denial** *(Verified live read-only on `ZAMA_ACL` `0x9Adac8…ac36` at BSC Testnet block `149717093` + `test_aclIsolationAcrossRoles`)*:
+  - `EMP_B` (`0xf285…a18D`) against ALL 5 `EMP_A` (`0x0cF9…8586`) handles (`baseSalary` `0xa2cf…0500`, `payslipGross`, `payslipBonus`, `payslipDed`, `payslipNet` `0x9d43…0500`): `isAllowed == false` and `persistAllowed == false`.
+  - Positive control: `EMP_A` on own `baseSalary` & `payslipNet` returned `isAllowed == true`, `persistAllowed == true`.
+- [x] **Auditor Cannot Read Individual Salaries** *(Verified live read-only on `ZAMA_ACL` `0x9Adac8…ac36` at BSC Testnet block `149717093` + `test_aclIsolationAcrossRoles`)*:
+  - Both `AUDITOR_1` (`0x7415…6827`) and `AUDITOR_2` (`0x675C…199E`) returned `isAllowed == false` and `persistAllowed == false` on `EMP_A` `baseSalary`, `payslipNet` (plus `gross`/`bonus`/`ded` for `AUDITOR_2`), `vaultBalance` (`0x5c7e…0500`), and `allTimeTotal` (`0x29f0…0500`).
+  - Positive control: both `AUDITOR_1` and `AUDITOR_2` returned `isAllowed == true` on `Period #1` aggregate total (`0x5c4c…0500`).
 - [x] **Auditor Rotation (`ADMIN` → `AUDITOR_2` `0x675c…199e` on `Org #2`)**:
   1. Switched to `ADMIN` on `/employer` → tab **Auditor & ACL** → updated auditor from `0x7415…6827` to `0x675c…199e` ([tx `0x8ebd…edb0`](https://testnet.bscscan.com/tx/0x8ebd5cecfb2a148beb333b5460dd3e9071f72578656b69ba8b0d7e95de0bedb0)).
   2. Verified ungranted historical periods return `ACL denied or signature rejected` (also confirmed on `Org #1` Period `#2` prior to grant).
   3. Switched to `ADMIN` → **Explicit Historical Grant** → period `1` → clicked **Grant Period Total** ([tx `0x3776…652b`](https://testnet.bscscan.com/tx/0x377648de3a8ad7a963e1d40d59afcafd5bfd9a900e4e6d7cae949cefea8e652b)).
   4. Switched back to `AUDITOR_2` (`0x675c…199e`) → selected `Org #2` → clicked **Verify Period Total** on `#1 Period 1 — QA` → confirmed **`$3,550.00 cUSDC`** (`Decrypted Locally`, Handle `0x5c4c…0500`).
-- [ ] **Unauthorized Admin Rejection**: From `EMP_A`, confirm calls to `setAuditor`, `upsertEmployee`, or `runPayroll` revert with `UnauthorizedAdmin`.
-- [ ] **Overdraft Non-Revert**: From `ADMIN`, request `withdrawConfidential` for `99999` (above remaining vault balance `$2,250.00`); verify tx **succeeds** (no revert) and transfers encrypted `0`, leaving vault balance unchanged at `$2,250.00`.
+- [x] **Unauthorized Admin Rejection** *(Verified live via `eth_call` simulation from `EMP_A` against `0xAb14…1929` at BSC Testnet block `149717093` + `test_nonAdminRejectedEverywhere`)*:
+  - `setAuditor(2, EMP_A)` → reverted `UnauthorizedAdmin(2, 0x0cF9F7a662D73896C792Ff323E42238958E28586)` (`0x932eb78c…`).
+  - `upsertEmployee(2, EMP_B, …)` → reverted `UnauthorizedAdmin(2, 0x0cF9F7a662D73896C792Ff323E42238958E28586)` (`0x932eb78c…`).
+  - `runPayroll(2, "Hack", …)` → reverted `UnauthorizedAdmin(2, 0x0cF9F7a662D73896C792Ff323E42238958E28586)` (`0x932eb78c…`).
+- [ ] **Overdraft Non-Revert (Optional Live Broadcast — Covered by Foundry FHEVM Tests)**: Verified passing in `forge test` (`test_withdrawConfidentialPartialAndOverdraft` & `test_insufficientVaultDoesNotRevertAndPaysZero`, confirming branchless `FHE.select` transfers encrypted `0` with no revert and leaves vault balance unchanged). Live BSC Testnet broadcast requires a signed wallet tx + client-side relayer proof for `withdrawConfidential(2, enc(99999), proof)`.
 
 ---
 
